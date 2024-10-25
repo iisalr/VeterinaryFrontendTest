@@ -30,7 +30,7 @@ public class UserService implements Serializable{
     public UserService() {
     }
     
-    public AuthResponse login(String userPram, String passwordParam) {
+    public AuthResponse login(String userParam, String passwordParam) {
         AuthResponse authResponseLogin = null;
         try {
             HttpHeaders headers = new HttpHeaders();
@@ -43,7 +43,7 @@ public class UserService implements Serializable{
             RestTemplate restTemplate = new RestTemplate();
 
             ResponseEntity<AuthResponse> response
-                    = restTemplate.exchange("http://localhost:8080/VeterinaryBackendTest/api/users/verifiedUser?userPram="+userPram+"&passwordParam="+passwordParam, HttpMethod.GET, request,
+                    = restTemplate.exchange("http://localhost:8080/VeterinaryBackendTest/api/users/verifiedUser?userParam="+userParam+"&passwordParam="+passwordParam, HttpMethod.GET, request,
                             
                             new ParameterizedTypeReference<AuthResponse>() {
                     });
