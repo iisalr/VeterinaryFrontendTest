@@ -23,7 +23,6 @@ import org.springframework.web.client.RestTemplate;
  */
 @Named
 @ApplicationScoped
-//@Service
 public class UserService implements Serializable{
     
     private static final Logger LOGGER = Logger.getLogger(UserService.class.getName());
