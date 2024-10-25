@@ -9,7 +9,6 @@ import java.util.logging.Logger;
 import model.AuthResponse;
 import model.UserTO;
 import service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  *
@@ -22,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class UserController implements Serializable {
     private static final Logger logger = Logger.getLogger(UserController.class.getName());
     
-    //@Autowired
     @Inject
     private UserService userService;
     
