@@ -1,5 +1,6 @@
-controller\UserController.class
 service\UserService$1.class
-service\UserService.class
 configuration\SecurityConfig.class
+controller\UserController.class
+service\UserService$2.class
+service\UserService.class
 Application.class
