@@ -11,6 +11,19 @@
     </h:head>
     <h:body>
         <h:form>
+            <p:commandButton value="Mostrar Usuario" 
+                           action="#{userController.showUser()}"
+                           update="@form"/>
+            <br/>
+            <br/>
+            <p:commandButton value="Crear Usuario" 
+                           action="#{userController.createUser()}"
+                           update="@form"/>
+            <br/>
+            <br/>
+            <p:commandButton value="Cambiar contraseña" 
+                           action="#{userController.changePassword()}"
+                           update="@form"/>
         </h:form>
     </h:body>
 </html>

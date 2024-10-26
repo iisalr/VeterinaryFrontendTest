@@ -38,6 +38,17 @@ public class UserController implements Serializable {
         System.out.println(authResponse.getToken());
         System.out.println(authResponse.getUser().getNameUser());
     }
+    
+    public void createUser() {
+        UserTO user = new UserTO("Alberto", "alberto@gmmail.com", "77777", "88888", "image", "MyPass");
+        Integer response = userService.register(user);
+        System.out.println(response);
+    }
+    
+    public void changePassword() {
+        Integer response = userService.changePassword(3, "contra12345678");
+        System.out.println(response);
+    }
 
     public UserService getUserService() {
         return userService;
