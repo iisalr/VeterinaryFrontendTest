@@ -1,6 +1,9 @@
 service\UserService$1.class
 configuration\SecurityConfig.class
+controller\LoginController.class
 controller\UserController.class
 service\UserService$2.class
 service\UserService.class
+service\UserService$3.class
+controller\RegisterController.class
 Application.class
