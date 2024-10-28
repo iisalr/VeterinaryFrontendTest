@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    
+    <h:head>
+        <title>Registro</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Arial, sans-serif;
+                background: white;
+            }
+            
+            .container {
+                display: flex;
+                min-height: 100vh;
+                flex-direction: row-reverse;
+            }
+            
+            .right-panel {
+                background-color: #8B7BF7;
+                width: 40%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+                clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
+            }
+            
+            .logo {
+                color: white;
+                font-size: 2.5em;
+                font-weight: bold;
+            }
+            
+            .left-panel {
+                width: 60%;
+                padding: 40px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            
+            .register-form {
+                max-width: 600px;
+                margin: 0 auto;
+                width: 100%;
+            }
+            
+            .title {
+                color: #8B7BF7;
+                font-size: 2em;
+                margin-bottom: 30px;
+            }
+            
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+            
+            .input-field {
+                width: 100% !important;
+                margin-bottom: 20px !important;
+            }
+            
+            .input-field input {
+                width: 100% !important;
+                padding: 12px !important;
+                border: 2px solid #8B7BF7 !important;
+                border-radius: 8px !important;
+                box-sizing: border-box !important;
+            }
+            
+            .full-width {
+                grid-column: 1 / -1;
+            }
+            
+            .button-container {
+                display: flex;
+                gap: 20px;
+                margin-top: 20px;
+                grid-column: 1 / -1;
+            }
+            
+            .purple-button {
+                background-color: #8B7BF7 !important;
+                border: none !important;
+                color: white !important;
+                padding: 12px 24px !important;
+                border-radius: 8px !important;
+                cursor: pointer !important;
+                font-weight: bold !important;
+            }
+            
+            .outline-button {
+                background-color: transparent !important;
+                border: 2px solid #8B7BF7 !important;
+                color: #8B7BF7 !important;
+                padding: 12px 24px !important;
+                border-radius: 8px !important;
+                cursor: pointer !important;
+                font-weight: bold !important;
+            }
+        </style>
+    </h:head>
+    
+    <h:body>
+        <div class="container">
+            <div class="right-panel">
+                <div class="logo">LOGO</div>
+            </div>
+            
+            <div class="left-panel">
+                <h:form styleClass="register-form" enctype="multipart/form-data">
+                    <h1 class="title">Registrarse</h1>
+                    
+                    <p:messages id="messages" showDetail="false" closable="true">
+                        <p:autoUpdate />
+                    </p:messages>
+                    
+                    <div class="form-grid">
+                        <div class="input-field">
+                            <p:outputLabel for="nameUser" value="Nombre" />
+                            <p:inputText id="nameUser" 
+                                       value="#{registerController.userRegister.nameUser}"
+                                       required="true"/>
+                        </div>
+                        
+                        <div class="input-field">
+                            <p:outputLabel for="idDocumentUser" value="Cédula de Identidad" />
+                            <p:inputText id="idDocumentUser" 
+                                       value="#{registerController.userRegister.idDocumentUser}"
+                                       required="true"/>
+                        </div>
+                        
+                        <div class="input-field">
+                            <p:outputLabel for="phoneUser" value="Numero telefónico" />
+                            <p:inputText id="phoneUser" 
+                                       value="#{registerController.userRegister.phoneUser}"
+                                       required="true"/>
+                        </div>
+                        
+                        <div class="input-field full-width">
+                            <p:outputLabel for="emailUser" value="Correo Electrónico" />
+                            <p:inputText id="emailUser" 
+                                       value="#{registerController.userRegister.emailUser}"
+                                       required="true">
+                                <f:validateRegex pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"/>
+                            </p:inputText>
+                        </div>
+                        
+                        <div class="input-field">
+                            <p:outputLabel for="passwordUser" value="Contraseña" />
+                            <p:password id="passwordUser" 
+                                      value="#{registerController.userRegister.passwordUser}"
+                                      required="true"
+                                      toggleMask="true"/>
+                        </div>
+                        
+                        <div class="input-field">
+                            <p:outputLabel for="confirmPassword" value="Confirmar Contraseña" />
+                            <p:password id="confirmPassword" 
+                                      value="#{registerController.confirmPassword}"
+                                      required="true"
+                                      toggleMask="true"/>
+                        </div>
+                        
+                        <div class="button-container">
+                            <p:button value="Iniciar Sesión" 
+                                    outcome="login"
+                                    styleClass="outline-button"/>
+                            
+                            <p:commandButton value="Registrarme"
+                                           action="#{registerController.register()}"
+                                           update="@form"
+                                           styleClass="purple-button"/>
+                        </div>
+                    </div>
+                </h:form>
+            </div>
+        </div>
+    </h:body>
+</html>
