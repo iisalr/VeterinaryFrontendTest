@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
@@ -7,7 +6,7 @@
       xmlns:f="http://xmlns.jcp.org/jsf/core">
     
     <h:head>
-        <title>Registro</title>
+        <title>Registro - Veterinaria La Central</title>
         <style>
             body {
                 margin: 0;
@@ -19,43 +18,51 @@
             .container {
                 display: flex;
                 min-height: 100vh;
-                flex-direction: row-reverse;
-            }
-            
-            .right-panel {
-                background-color: #8B7BF7;
-                width: 40%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                position: relative;
-                clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
-            }
-            
-            .logo {
-                color: white;
-                font-size: 2.5em;
-                font-weight: bold;
             }
             
             .left-panel {
                 width: 60%;
-                padding: 40px;
+                padding: 40px 60px;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
             }
             
+            .right-panel {
+                background-color: #023D77;
+                width: 40%;
+                position: relative;
+                clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .logo-container {
+                width: 250px;
+                height: 250px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-left: 40px;
+            }
+            
+            .logo-image {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+            
             .register-form {
                 max-width: 600px;
-                margin: 0 auto;
                 width: 100%;
             }
             
             .title {
-                color: #8B7BF7;
-                font-size: 2em;
-                margin-bottom: 30px;
+                color: #023D77;
+                font-size: 2.5em;
+                margin-bottom: 40px;
+                font-weight: bold;
             }
             
             .form-grid {
@@ -66,15 +73,30 @@
             
             .input-field {
                 width: 100% !important;
-                margin-bottom: 20px !important;
+            }
+            
+            .input-field label {
+                color: #023D77 !important;
+                font-weight: 600 !important;
+                margin-bottom: 8px !important;
+                display: block !important;
+                font-size: 0.9rem !important;
             }
             
             .input-field input {
                 width: 100% !important;
-                padding: 12px !important;
-                border: 2px solid #8B7BF7 !important;
-                border-radius: 8px !important;
+                padding: 10px !important;
+                border: 2px solid #023D77 !important;
+                border-radius: 6px !important;
                 box-sizing: border-box !important;
+                transition: all 0.3s ease !important;
+                background-color: white !important;
+                font-size: 0.9rem !important;
+            }
+            
+            .input-field input:focus {
+                box-shadow: 0 0 0 2px rgba(2, 61, 119, 0.1) !important;
+                outline: none !important;
             }
             
             .full-width {
@@ -83,91 +105,190 @@
             
             .button-container {
                 display: flex;
-                gap: 20px;
-                margin-top: 20px;
+                gap: 15px;
+                margin-top: 30px;
+                justify-content: flex-start;
                 grid-column: 1 / -1;
             }
             
-            .purple-button {
-                background-color: #8B7BF7 !important;
+            .primary-button, .outline-button {
+                min-width: 130px !important;
+                max-width: 130px !important;
+                height: 36px !important;
+                padding: 0 !important;
+                border-radius: 6px !important;
+                font-size: 0.9rem !important;
+                font-weight: 500 !important;
+                text-align: center !important;
+                cursor: pointer !important;
+                transition: all 0.2s ease !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                box-shadow: none !important;
+            }
+            
+            .primary-button {
+                background-color: #023D77 !important;
                 border: none !important;
                 color: white !important;
-                padding: 12px 24px !important;
-                border-radius: 8px !important;
-                cursor: pointer !important;
-                font-weight: bold !important;
+            }
+            
+            .primary-button:hover {
+                background-color: #5fb83d !important;
+                box-shadow: 0 2px 4px rgba(112, 205, 70, 0.2) !important;
             }
             
             .outline-button {
-                background-color: transparent !important;
-                border: 2px solid #8B7BF7 !important;
-                color: #8B7BF7 !important;
-                padding: 12px 24px !important;
-                border-radius: 8px !important;
-                cursor: pointer !important;
-                font-weight: bold !important;
+                background-color: white !important;
+                border: 1.5px solid #023D77 !important;
+                color: #023D77 !important;
+            }
+            
+            .outline-button:hover {
+                background-color: rgba(2, 61, 119, 0.05) !important;
+            }
+            
+            .ui-button-text {
+                padding: 0 !important;
+                display: block !important;
+                line-height: 34px !important;
+            }
+            
+            .ui-button {
+                margin: 0 !important;
+            }
+            
+            .ui-messages {
+                margin-bottom: 20px !important;
+            }
+            
+            .ui-messages .ui-messages-error {
+                background-color: #fff !important;
+                border-left: 4px solid #ff4444 !important;
+                color: #333 !important;
+                margin: 0 !important;
+                padding: 10px !important;
+                border-radius: 4px !important;
+            }
+            
+            .required-field::after {
+                content: " *";
+                color: #ff4444;
+            }
+            
+            @media (max-width: 768px) {
+                .container {
+                    flex-direction: column-reverse;
+                }
+                
+                .left-panel, .right-panel {
+                    width: 100%;
+                    padding: 20px;
+                }
+                
+                .right-panel {
+                    clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+                    height: 200px;
+                }
+                
+                .logo-container {
+                    width: 150px;
+                    height: 150px;
+                    margin-left: 0;
+                }
+                
+                .form-grid {
+                    grid-template-columns: 1fr;
+                }
+                
+                .button-container {
+                    flex-direction: row;
+                    gap: 12px;
+                }
+                
+                .primary-button, .outline-button {
+                    min-width: 120px !important;
+                    max-width: 120px !important;
+                }
             }
         </style>
     </h:head>
     
     <h:body>
         <div class="container">
-            <div class="right-panel">
-                <div class="logo">LOGO</div>
-            </div>
-            
             <div class="left-panel">
-                <h:form styleClass="register-form" enctype="multipart/form-data">
-                    <h1 class="title">Registrarse</h1>
+                <h:form styleClass="register-form">
+                    <h1 class="title">Regístrate</h1>
                     
-                    <p:messages id="messages" showDetail="false" closable="true">
+                    <p:messages id="messages" showDetail="true" closable="true">
                         <p:autoUpdate />
                     </p:messages>
                     
                     <div class="form-grid">
                         <div class="input-field">
-                            <p:outputLabel for="nameUser" value="Nombre" />
+                            <p:outputLabel for="nameUser" value="Nombre" styleClass="required-field"/>
                             <p:inputText id="nameUser" 
                                        value="#{registerController.userRegister.nameUser}"
-                                       required="true"/>
+                                       required="true"
+                                       requiredMessage="El nombre es requerido"
+                                       placeholder="Ingrese su nombre"/>
                         </div>
                         
                         <div class="input-field">
-                            <p:outputLabel for="idDocumentUser" value="Cédula de Identidad" />
-                            <p:inputText id="idDocumentUser" 
-                                       value="#{registerController.userRegister.idDocumentUser}"
-                                       required="true"/>
-                        </div>
-                        
-                        <div class="input-field">
-                            <p:outputLabel for="phoneUser" value="Numero telefónico" />
-                            <p:inputText id="phoneUser" 
-                                       value="#{registerController.userRegister.phoneUser}"
-                                       required="true"/>
+                            <p:outputLabel for="apellidoUser" value="Apellido" styleClass="required-field"/>
+                            <p:inputText id="apellidoUser" 
+                                       required="true"
+                                       requiredMessage="El apellido es requerido"
+                                       placeholder="Ingrese su apellido"/>
                         </div>
                         
                         <div class="input-field full-width">
-                            <p:outputLabel for="emailUser" value="Correo Electrónico" />
+                            <p:outputLabel for="idDocumentUser" value="Cédula de Identidad" styleClass="required-field"/>
+                            <p:inputText id="idDocumentUser" 
+                                       value="#{registerController.userRegister.idDocumentUser}"
+                                       required="true"
+                                       requiredMessage="La cédula es requerida"
+                                       placeholder="Ingrese su cédula"/>
+                        </div>
+                        
+                        <div class="input-field full-width">
+                            <p:outputLabel for="phoneUser" value="Número telefónico" styleClass="required-field"/>
+                            <p:inputText id="phoneUser" 
+                                       value="#{registerController.userRegister.phoneUser}"
+                                       required="true"
+                                       requiredMessage="El teléfono es requerido"
+                                       placeholder="Ingrese su número telefónico"/>
+                        </div>
+                        
+                        <div class="input-field full-width">
+                            <p:outputLabel for="emailUser" value="Correo Electrónico" styleClass="required-field"/>
                             <p:inputText id="emailUser" 
                                        value="#{registerController.userRegister.emailUser}"
-                                       required="true">
+                                       required="true"
+                                       requiredMessage="El correo es requerido"
+                                       placeholder="ejemplo@correo.com">
                                 <f:validateRegex pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"/>
                             </p:inputText>
                         </div>
                         
                         <div class="input-field">
-                            <p:outputLabel for="passwordUser" value="Contraseña" />
+                            <p:outputLabel for="passwordUser" value="Contraseña" styleClass="required-field"/>
                             <p:password id="passwordUser" 
                                       value="#{registerController.userRegister.passwordUser}"
                                       required="true"
+                                      requiredMessage="La contraseña es requerida"
+                                      placeholder="Ingrese su contraseña"
                                       toggleMask="true"/>
                         </div>
                         
                         <div class="input-field">
-                            <p:outputLabel for="confirmPassword" value="Confirmar Contraseña" />
+                            <p:outputLabel for="confirmPassword" value="Verificar Contraseña" styleClass="required-field"/>
                             <p:password id="confirmPassword" 
                                       value="#{registerController.confirmPassword}"
                                       required="true"
+                                      requiredMessage="Debe confirmar la contraseña"
+                                      placeholder="Confirme su contraseña"
                                       toggleMask="true"/>
                         </div>
                         
@@ -176,13 +297,22 @@
                                     outcome="login"
                                     styleClass="outline-button"/>
                             
-                            <p:commandButton value="Registrarme"
+                            <p:commandButton value="Regístrame"
                                            action="#{registerController.register()}"
                                            update="@form"
-                                           styleClass="purple-button"/>
+                                           styleClass="primary-button"/>
                         </div>
                     </div>
                 </h:form>
+            </div>
+            
+            <div class="right-panel">
+                <div class="logo-container">
+                    <h:graphicImage name="/images/logo.png" 
+                                  library="demo"
+                                  styleClass="logo-image"
+                                  alt="Veterinaria La Central"/>
+                </div>
             </div>
         </div>
     </h:body>

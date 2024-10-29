@@ -1,7 +1,9 @@
+service\ProductService$1.class
 service\UserService$1.class
 configuration\SecurityConfig.class
 controller\LoginController.class
-controller\UserController.class
+controller\ProductAdministratorController.class
+service\ProductService.class
 service\UserService$2.class
 service\UserService.class
 service\UserService$3.class
