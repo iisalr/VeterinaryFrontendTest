@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{productAdministratorController.onViewLoad}" />
+    </f:metadata>
+    <h:head>
+        <title>Administrar Inventario</title>
+        <style type="text/css">
+            .ui-datatable {
+                margin-top: 20px;
+                width: 100%;
+            }
+
+            .header-section {
+                background-color: #003366;
+                color: white;
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .header-text {
+                font-size: 2em;
+                text-align: center;
+                color: white;
+                margin: 0;
+            }
+
+            .button-container {
+                margin-top: 20px;
+                display: flex;
+                gap: 40px;
+                justify-content: center;
+            }
+
+            .add-button {
+                background-color: #003366 !important;
+                border-color: #003366 !important;
+            }
+
+            .edit-button {
+                background-color: #003366 !important;
+                border-color: #003366 !important;
+            }
+
+            .delete-button {
+                background-color: #dc3545 !important;
+                border-color: #dc3545 !important;
+            }
+
+            .product-image {
+                width: 170px;
+                height: auto;
+            }
+
+            .ui-datatable .ui-datatable-header {
+                background-color: #003366;
+                color: white;
+                padding: 10px;
+            }
+
+            .ui-column-title {
+                font-weight: bold;
+            }
+        </style>
+    </h:head>
+
+    <h:body>
+        <div class="header-section">
+            <h1 class="header-text">Administrar Inventario</h1>
+            <div class="filter-container" style="display: flex; justify-content: flex-end; margin-bottom: 5px; margin-top: 20px;">
+                
+
+                <p:selectOneMenu value="#{productAdministratorController.typeParam}" 
+                                 style="width: 150px; margin-right: 10px;" onchange="PF('inventoryTable').filter()">
+                    <f:selectItem itemLabel="Categoría" itemValue="EMPTY" />
+                </p:selectOneMenu>
+
+                <p:selectOneMenu value="#{productAdministratorController.statusParam}" 
+                                 style="width: 150px; margin-right: 10px;" onchange="PF('inventoryTable').filter()">
+                    <f:selectItem itemLabel="Estado" itemValue="EMPTY" />
+                </p:selectOneMenu>
+
+                <p:selectOneMenu value="#{productAdministratorController.stockParam}" 
+                                 style="width: 150px; margin-right: 10px;" onchange="PF('inventoryTable').filter()">
+                    <f:selectItem itemLabel="Existencias" itemValue="EMPTY" />
+                </p:selectOneMenu>
+                <p:inputText placeholder="Buscar producto..." 
+                             value="#{productAdministratorController.search}" 
+                             style="width: 300px;"
+                             onchange="PF('inventoryTable').filter()"/>
+            </div>
+        </div>
+
+        <h:form id="form">
+            <p:dataTable var="product" value="#{productAdministratorController.productList}"
+                         styleClass="inventory-table"
+                         selection="#{productAdministratorController.selectedProduct}"
+                         rowKey="#{product.idProduct}"
+                         selectionMode="single">
+                <p:column headerText="Imagen" style="width:150px">
+                    <p:graphicImage name="#{product.imageProduct}" library="demo" styleClass="product-image"/>
+                </p:column>
+                <p:column headerText="Nombre">
+                    <h:outputText value="#{product.nameProduct}" />
+                </p:column>
+
+                <p:column headerText="Marca">
+                    <h:outputText value="#{product.brandProduct}" />
+                </p:column>
+
+                <p:column headerText="Precio">
+                    <h:outputText value="₡#{product.priceProduct}" />
+                </p:column>
+
+                <p:column headerText="Detalles">
+                    <h:outputText value="#{product.descriptionProduct}" />
+                </p:column>
+                <p:column headerText="Acciones">
+                    <p:commandButton id="active-button"
+                                     styleClass="add-button"
+                                     icon="pi pi-eye" rendered="#{!productAdministratorController.productStatus(product)}"/>
+                    <p:tooltip for="active-button" value="Activar Producto" autoHide="true" position="left"/>
+                    <p:commandButton id="deactive-button"
+                                     styleClass="delete-button"
+                                     icon="pi pi-trash" rendered="#{productAdministratorController.productStatus(product)}"/>
+                    <p:tooltip for="deactive-button" value="Desactivar Producto" autoHide="true" position="left"/>
+                    <p:commandButton id="active-stock-button"
+                                     styleClass="add-button"
+                                     icon="pi pi-cart-plus" style="margin-left: 5px" rendered="#{!productAdministratorController.productStock(product)}"/>
+                    <p:tooltip for="active-stock-button" value="Activar Existencias" autoHide="true" position="right"/>
+                    <p:commandButton id="deactive-stock-button"
+                                     styleClass="delete-button"
+                                     icon="pi pi-shopping-cart" style="margin-left: 5px" rendered="#{productAdministratorController.productStock(product)}"/>
+                    <p:tooltip for="deactive-stock-button" value="Desactivar Existencias" autoHide="true" position="right"/>
+                </p:column>
+            </p:dataTable>
+            <div class="button-container">
+                <p:commandButton value="Agregar Producto"
+                                 styleClass="add-button"
+                                 onclick="PF('addDialog').show()"
+                                 icon="pi pi-plus" style="height: 52px"/>
+
+                <p:commandButton value="Modificar Producto"
+                                 styleClass="edit-button"
+                                 onclick="PF('editDialog').show()"
+                                 icon="pi pi-pencil" style="height: 52px"/>
+
+            </div>
+        </h:form>
+
+        <!-- Diálogo para Agregar Producto -->
+        <p:dialog header="Agregar Producto" widgetVar="addDialog" modal="true" width="500">
+            <h:form>
+                <!-- Formulario para agregar producto -->
+            </h:form>
+        </p:dialog>
+
+        <!-- Diálogo para Modificar Producto -->
+        <p:dialog header="Modificar Producto" widgetVar="editDialog" modal="true" width="500">
+            <h:form>
+                <!-- Formulario para modificar producto -->
+            </h:form>
+        </p:dialog>
+
+        <!-- Diálogo para Desactivar Producto -->
+        <p:dialog header="Desactivar Producto" widgetVar="deleteDialog" modal="true" width="500">
+            <h:form>
+                <!-- Confirmación para desactivar producto -->
+            </h:form>
+        </p:dialog>
+    </h:body>
+</html>
