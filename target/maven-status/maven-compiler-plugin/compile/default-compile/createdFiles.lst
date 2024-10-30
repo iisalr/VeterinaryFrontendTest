@@ -2,6 +2,7 @@ service\UserService$1.class
 configuration\SecurityConfig.class
 controller\ProductAdministratorController.class
 service\DetailService$2.class
+service\ProductService$3.class
 service\UserService.class
 controller\RegisterController.class
 service\ProductService$1.class

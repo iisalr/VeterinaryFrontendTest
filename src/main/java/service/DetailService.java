@@ -65,7 +65,7 @@ public class DetailService implements Serializable {
         return detailList;
     }
     
-    public DetailTO detailsByCode(String detailCodeParam) {
+    public DetailTO detailByCode(String detailCodeParam) {
         DetailTO detail = null;
         try {
             HttpHeaders headers = new HttpHeaders();
