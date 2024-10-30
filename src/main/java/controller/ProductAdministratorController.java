@@ -1,16 +1,18 @@
 package controller;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.ServletContext;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.PrintWriter;
 import java.io.Serializable;
+import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -18,11 +20,12 @@ import java.util.logging.Logger;
 import model.DetailTO;
 import model.ProductTO;
 import org.primefaces.model.file.UploadedFile;
+import org.springframework.util.StringUtils;
 import service.DetailService;
 import service.ProductService;
 
 @Named("productAdministratorController")
-@SessionScoped
+@ViewScoped
 public class ProductAdministratorController implements Serializable {
 
     private static final Logger logger = Logger.getLogger(ProductAdministratorController.class.getName());
@@ -39,12 +42,12 @@ public class ProductAdministratorController implements Serializable {
     private ProductTO newProduct;
     private ProductTO selectedProduct;
     private ProductTO switchStatusProduct;
+    private String productTypeCreate;
     private String search;
     private String searchParam;
     private String statusParam;
     private String stockParam;
     private String typeParam;
-    private String typeCreateParam;
 
     @PostConstruct
     public void init() {
@@ -52,12 +55,12 @@ public class ProductAdministratorController implements Serializable {
         newProduct = new ProductTO();
         selectedProduct = new ProductTO();
         switchStatusProduct = new ProductTO();
+        productTypeCreate = "";
         search = "";
         searchParam = "EMPTY";
         statusParam = "EMPTY";
         stockParam = "EMPTY";
         typeParam = "EMPTY";
-        typeCreateParam = "EMPTY";
         uploadedFile = null;
     }
 
@@ -121,9 +124,17 @@ public class ProductAdministratorController implements Serializable {
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "El tamaño debe ser mayor a 0"));
                 return;
             }
+
+            if (!StringUtils.hasText(productTypeCreate)) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "El texto no puede estar vacío"));
+                return;
+            }
+            DetailTO typeProduct = this.detailService.detailByCode(productTypeCreate);
+            this.newProduct.setTypeProduct(typeProduct);
             ServletContext servletContext = (ServletContext) FacesContext.getCurrentInstance()
                     .getExternalContext().getContext();
-            String imagesPath = servletContext.getRealPath("/resources/demo/images/");
+            String imagesPath = servletContext.getRealPath("/resources/demo/images");
             File directory = new File(imagesPath);
             if (!directory.exists()) {
                 directory.mkdirs();
@@ -190,10 +201,10 @@ public class ProductAdministratorController implements Serializable {
 
             switch (param) {
                 case "ACTIVE":
-                    switchStatusProduct.setStockStatusProduct(detailService.detailsByCode("IN_STOCK_PRODUCT"));
+                    switchStatusProduct.setStockStatusProduct(detailService.detailByCode("IN_STOCK_PRODUCT"));
                     break;
                 case "INACTIVE":
-                    switchStatusProduct.setStockStatusProduct(detailService.detailsByCode("NOT_IN_STOCK_PRODUCT"));
+                    switchStatusProduct.setStockStatusProduct(detailService.detailByCode("NOT_IN_STOCK_PRODUCT"));
                     break;
                 default:
                     FacesContext.getCurrentInstance().addMessage(null,
@@ -228,10 +239,10 @@ public class ProductAdministratorController implements Serializable {
 
             switch (param) {
                 case "ACTIVE":
-                    switchStatusProduct.setStatusProduct(detailService.detailsByCode("ACTIVED_PRODUCT"));
+                    switchStatusProduct.setStatusProduct(detailService.detailByCode("ACTIVED_PRODUCT"));
                     break;
                 case "INACTIVE":
-                    switchStatusProduct.setStatusProduct(detailService.detailsByCode("INACTIVED_PRODUCT"));
+                    switchStatusProduct.setStatusProduct(detailService.detailByCode("INACTIVED_PRODUCT"));
                     break;
                 default:
                     FacesContext.getCurrentInstance().addMessage(null,
@@ -378,12 +389,12 @@ public class ProductAdministratorController implements Serializable {
         this.uploadedFile = uploadedFile;
     }
 
-    public String getTypeCreateParam() {
-        return typeCreateParam;
+    public String getProductTypeCreate() {
+        return productTypeCreate;
     }
 
-    public void setTypeCreateParam(String typeCreateParam) {
-        this.typeCreateParam = typeCreateParam;
+    public void setProductTypeCreate(String productTypeCreate) {
+        this.productTypeCreate = productTypeCreate;
     }
 
 }

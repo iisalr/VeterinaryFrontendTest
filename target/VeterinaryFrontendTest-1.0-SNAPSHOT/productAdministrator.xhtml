@@ -234,94 +234,100 @@
 
         <h:form id="addProductForm" enctype="multipart/form-data">
             <p:dialog header="Agregar Producto" widgetVar="addDialog" modal="true" width="700" style="max-width: 90%;">
+                <p:messages id="messages" showDetail="true" closable="true">
+                    <p:autoUpdate />
+                </p:messages>
+
                 <div class="p-grid">
-                    <!-- Primera columna: Campos del producto -->
                     <div class="p-col-6">
                         <div class="p-field" style="margin-bottom: 1rem">
                             <p:outputLabel for="name" value="Nombre del Producto" />
                             <p:inputText id="name" 
                                          value="#{productAdministratorController.newProduct.nameProduct}" 
+                                         style="width: 100%;"
                                          required="true"
-                                         requiredMessage="El nombre del producto es requerido"
-                                         style="width: 100%;"/>
+                                         requiredMessage="El nombre es requerido">
+                            </p:inputText>
                         </div>
 
                         <div class="p-field" style="margin-bottom: 1rem">
                             <p:outputLabel for="description" value="Descripción" />
                             <p:inputTextarea id="description" 
                                              value="#{productAdministratorController.newProduct.descriptionProduct}"
+                                             style="width: 100%;"
                                              required="true"
-                                             requiredMessage="La descripción del producto es requerida"
-                                             style="width: 100%;"/>
+                                             requiredMessage="La descripcion es requerido">
+                            </p:inputTextarea>
                         </div>
 
                         <div class="p-field" style="margin-bottom: 1rem">
-                            <p:outputLabel for="price" value="Precio" />
+                            <p:outputLabel for="price" value="Precio" /><br/>
                             <p:inputNumber id="price" 
-                                           value="#{productAdministratorController.newProduct.priceProduct}" 
-                                           symbolPosition="p"
-                                           decimalSeparator="."
-                                           decimalPlaces="2"
-                                           required="true"
-                                           requiredMessage="El precio es requerido"
+                                           value="#{productAdministratorController.newProduct.priceProduct}"
                                            minValue="0"
-                                           style="width: 100%;"/>
+                                           style="width: 100%;"
+                                           required="true"
+                                           requiredMessage="El precio es requerido">
+                            </p:inputNumber>
                         </div>
 
                         <div class="p-field" style="margin-bottom: 1rem">
-                            <p:outputLabel for="stock" value="Existencias" />
+                            <p:outputLabel for="stock" value="Existencias" /><br/>
                             <p:inputNumber id="stock" 
                                            value="#{productAdministratorController.newProduct.stockProduct}"
-                                           decimalPlaces="0"
-                                           required="true"
-                                           requiredMessage="Las existencias son requeridas"
                                            minValue="0"
-                                           style="width: 100%;"/>
+                                           style="width: 100%;"
+                                           required="true"
+                                           requiredMessage="Las exitencias son requeridas">
+                            </p:inputNumber>
                         </div>
 
                         <div class="p-field" style="margin-bottom: 1rem">
-                            <p:outputLabel for="size" value="Tamaño" />
+                            <p:outputLabel for="size" value="Tamaño" /><br/>
                             <p:inputNumber id="size" 
                                            value="#{productAdministratorController.newProduct.sizeProduct}"
-                                           decimalSeparator="."
-                                           decimalPlaces="2"
                                            minValue="0"
-                                           style="width: 100%;"/>
+                                           style="width: 100%;"
+                                           required="true"
+                                         requiredMessage="El tamaño es requerido">
+                            </p:inputNumber>
                         </div>
 
                         <div class="p-field" style="margin-bottom: 1rem">
                             <p:outputLabel for="brand" value="Marca" />
                             <p:inputText id="brand" 
                                          value="#{productAdministratorController.newProduct.brandProduct}"
+                                         style="width: 100%;"
                                          required="true"
-                                         requiredMessage="La marca es requerida"
-                                         style="width: 100%;"/>
+                                         requiredMessage="La marca es requerida">
+                            </p:inputText>
                         </div>
 
                         <div class="p-field" style="margin-bottom: 1rem">
                             <p:outputLabel for="type" value="Categoría" />
                             <p:selectOneMenu id="type" 
-                                             value="#{productAdministratorController.typeCreateParam}"
-                                             style="width: 100%;">
-                                <f:selectItem itemLabel="Seleccione una categoría" itemValue="EMPTY" />
+                                             value="#{productAdministratorController.productTypeCreate}"
+                                             style="width: 100%;"
+                                             required="true"
+                                             requiredMessage="La categoría es requerida">
                                 <f:selectItems value="#{productAdministratorController.typeProductList}"
                                                var="category"
                                                itemLabel="#{category.valueDetail}"
                                                itemValue="#{category.codeDetail}" />
                             </p:selectOneMenu>
                         </div>
-                    </div>
-
-                    <!-- Segunda columna: Imagen del producto -->
-                    <div class="p-col-6" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
-                        <p:outputLabel for="image" value="Imagen del Producto" style="margin-bottom: 0.5rem;" />
-                        <p:fileUpload id="image"
-                                      value="#{productAdministratorController.uploadedFile}"
-                                      mode="simple"
-                                      skinSimple="true"
-                                      allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
-                                      invalidFileMessage="Solo se permiten imágenes (gif, jpg, jpeg, png)"
-                                      style="width: 80%;"/>
+                        <div class="p-col-6" style="display: flex; flex-direction: column;">
+                            <p:outputLabel for="image" value="Imagen del Producto" style="margin-bottom: 0.5rem;" />
+                            <p:fileUpload id="image"
+                                          value="#{productAdministratorController.uploadedFile}"
+                                          mode="simple"
+                                          skinSimple="true"
+                                          allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
+                                          invalidFileMessage="Solo se permiten imágenes (gif, jpg, jpeg, png)"
+                                          style="width: 80%;" 
+                                          required="true"
+                                         requiredMessage="La iamgen es requerida"/>
+                        </div>
                     </div>
                 </div>
 
@@ -331,26 +337,19 @@
                                      type="button"
                                      styleClass="ui-button-secondary"
                                      immediate="true"
+                                     process="@this"
                                      style="margin-right: 10px"/>
 
                     <p:commandButton value="Guardar"
-                                     actionListener="#{productAdministratorController.saveProduct()}"
-                                     update="@form :form:productTable"
-                                     styleClass="add-button"/>
+                                     action="#{productAdministratorController.saveProduct()}"
+                                     update="@form messages"
+                                     process="@form"
+                                     styleClass="add-button">
+                    </p:commandButton>
                 </div>
             </p:dialog>
         </h:form>
 
-
-
-
-        <!-- Diálogo para Modificar Producto -->
-        <p:dialog header="Modificar Producto" widgetVar="editDialog" modal="true" width="500">
-            <h:form>
-                <!-- Formulario para modificar producto -->
-            </h:form>
-        </p:dialog>
-        <!-- Diálogos de confirmación -->
         <h:form id="confirmForm">
             <p:dialog header="Confirmar Activación" 
                       widgetVar="activateProductDialog" 
