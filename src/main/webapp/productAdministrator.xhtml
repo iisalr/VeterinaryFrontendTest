@@ -42,6 +42,12 @@
                 border-color: #003366 !important;
             }
 
+            .add-button:hover {
+                background-color: #5fb83d !important;
+                border-color: #5fb83d !important;
+                box-shadow: 0 2px 4px rgba(112, 205, 70, 0.2) !important;
+            }
+
             .edit-button {
                 background-color: #003366 !important;
                 border-color: #003366 !important;
@@ -71,94 +77,272 @@
 
     <h:body>
         <div class="header-section">
+            <p:sidebar widgetVar="sidebar2">
+                <h3>Opciones</h3>
+                <div style="position: absolute; bottom: 20px; width: 100%; padding: 0 20px;">
+                    <p:commandButton value="Cerrar Sesión" 
+                                     icon="pi pi-sign-out" 
+                                     style="background-color: transparent;
+                                     border: none;
+                                     color: #003366;
+                                     width: 100%;
+                                     text-align: left;
+                                     margin-top: auto;"
+                                     action="#{loginController.logout}"/>
+                </div>
+            </p:sidebar>
+            <p:commandButton icon="pi pi pi-bars px-2" type="button" onclick="PF('sidebar2').show()" style="background-color: transparent; border-color: transparent" />
             <h1 class="header-text">Administrar Inventario</h1>
-            <div class="filter-container" style="display: flex; justify-content: flex-end; margin-bottom: 5px; margin-top: 20px;">
-                
+            <h:form id="filterForm">
+                <div class="filter-container" style="display: flex; justify-content: flex-end; margin-bottom: 5px; margin-top: 20px;">
+                    <p:selectOneMenu value="#{productAdministratorController.typeParam}" 
+                                     style="width: 150px; margin-right: 10px;">
+                        <f:selectItem itemLabel="Categoría" itemValue="EMPTY" />
+                        <f:selectItems value="#{productAdministratorController.typeProductList}" var="category"
+                                       itemLabel="#{category.valueDetail}" itemValue="#{category.codeDetail}" />
+                        <p:ajax listener="#{productAdministratorController.updateProductData()}" update=":form:productTable"/>
+                    </p:selectOneMenu>
 
-                <p:selectOneMenu value="#{productAdministratorController.typeParam}" 
-                                 style="width: 150px; margin-right: 10px;" onchange="PF('inventoryTable').filter()">
-                    <f:selectItem itemLabel="Categoría" itemValue="EMPTY" />
-                </p:selectOneMenu>
+                    <p:selectOneMenu value="#{productAdministratorController.statusParam}" 
+                                     style="width: 150px; margin-right: 10px;">
+                        <f:selectItem itemLabel="Estado" itemValue="EMPTY" />
+                        <f:selectItems value="#{productAdministratorController.statusProductList}" var="status"
+                                       itemLabel="#{status.valueDetail}" itemValue="#{status.codeDetail}" />
+                        <p:ajax listener="#{productAdministratorController.updateProductData()}" update=":form:productTable"/>
+                    </p:selectOneMenu>
 
-                <p:selectOneMenu value="#{productAdministratorController.statusParam}" 
-                                 style="width: 150px; margin-right: 10px;" onchange="PF('inventoryTable').filter()">
-                    <f:selectItem itemLabel="Estado" itemValue="EMPTY" />
-                </p:selectOneMenu>
+                    <p:selectOneMenu value="#{productAdministratorController.stockParam}" 
+                                     style="width: 150px; margin-right: 10px;">
+                        <f:selectItem itemLabel="Existencias" itemValue="EMPTY" />
+                        <f:selectItems value="#{productAdministratorController.stockStatusProductList}" var="stock"
+                                       itemLabel="#{stock.valueDetail}" itemValue="#{stock.codeDetail}" />
+                        <p:ajax listener="#{productAdministratorController.updateProductData()}" update=":form:productTable"/>
+                    </p:selectOneMenu>
 
-                <p:selectOneMenu value="#{productAdministratorController.stockParam}" 
-                                 style="width: 150px; margin-right: 10px;" onchange="PF('inventoryTable').filter()">
-                    <f:selectItem itemLabel="Existencias" itemValue="EMPTY" />
-                </p:selectOneMenu>
-                <p:inputText placeholder="Buscar producto..." 
-                             value="#{productAdministratorController.search}" 
-                             style="width: 300px;"
-                             onchange="PF('inventoryTable').filter()"/>
-            </div>
+                    <p:inputText placeholder="Buscar producto..." 
+                                 value="#{productAdministratorController.search}" 
+                                 style="width: 300px;">
+                        <p:ajax event="keyup" 
+                                listener="#{productAdministratorController.updateProductData()}" 
+                                update=":form:productTable"
+                                delay="300"/>
+                    </p:inputText>
+                </div>
+            </h:form>
         </div>
 
         <h:form id="form">
-            <p:dataTable var="product" value="#{productAdministratorController.productList}"
+            <p:dataTable id="productTable"
+                         var="product" 
+                         value="#{productAdministratorController.productList}"
                          styleClass="inventory-table"
                          selection="#{productAdministratorController.selectedProduct}"
                          rowKey="#{product.idProduct}"
-                         selectionMode="single">
+                         selectionMode="single"
+                         paginator="true"
+                         rows="5"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                         currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords} productos"
+                         paginatorPosition="bottom">
+
+                <p:ajax event="rowSelect" update=":form:modifyButton"/>
+                <p:ajax event="rowUnselect" update=":form:modifyButton"/>
+
                 <p:column headerText="Imagen" style="width:150px">
                     <p:graphicImage name="#{product.imageProduct}" library="demo" styleClass="product-image"/>
                 </p:column>
                 <p:column headerText="Nombre">
                     <h:outputText value="#{product.nameProduct}" />
                 </p:column>
-
                 <p:column headerText="Marca">
                     <h:outputText value="#{product.brandProduct}" />
                 </p:column>
-
+                <p:column headerText="Categría">
+                    <h:outputText value="#{product.typeProduct.valueDetail}" />
+                </p:column>
                 <p:column headerText="Precio">
                     <h:outputText value="₡#{product.priceProduct}" />
                 </p:column>
-
                 <p:column headerText="Detalles">
                     <h:outputText value="#{product.descriptionProduct}" />
                 </p:column>
+                <p:column headerText="Existencias">
+                    <h:outputText value="#{product.stockProduct}" />
+                </p:column>
                 <p:column headerText="Acciones">
                     <p:commandButton id="active-button"
-                                     styleClass="add-button"
-                                     icon="pi pi-eye" rendered="#{!productAdministratorController.productStatus(product)}"/>
-                    <p:tooltip for="active-button" value="Activar Producto" autoHide="true" position="left"/>
+                                     styleClass="edit-button"
+                                     icon="pi pi-eye" 
+                                     rendered="#{!productAdministratorController.productStatus(product)}"
+                                     onclick="PF('activateProductDialog').show()">
+
+                        <f:setPropertyActionListener value="#{product}" 
+                                                     target="#{productAdministratorController.switchStatusProduct}" />
+                    </p:commandButton>
+                    <p:tooltip for="active-button" value="Activar Producto" autoHide="true" position="top"/>
+
                     <p:commandButton id="deactive-button"
                                      styleClass="delete-button"
-                                     icon="pi pi-trash" rendered="#{productAdministratorController.productStatus(product)}"/>
-                    <p:tooltip for="deactive-button" value="Desactivar Producto" autoHide="true" position="left"/>
+                                     icon="pi pi-trash" 
+                                     rendered="#{productAdministratorController.productStatus(product)}"
+                                     onclick="PF('deactivateProductDialog').show()">
+                        <f:setPropertyActionListener value="#{product}" 
+                                                     target="#{productAdministratorController.switchStatusProduct}" />
+                    </p:commandButton>
+                    <p:tooltip for="deactive-button" value="Desactivar Producto" autoHide="true" position="top"/>
+
                     <p:commandButton id="active-stock-button"
-                                     styleClass="add-button"
-                                     icon="pi pi-cart-plus" style="margin-left: 5px" rendered="#{!productAdministratorController.productStock(product)}"/>
-                    <p:tooltip for="active-stock-button" value="Activar Existencias" autoHide="true" position="right"/>
+                                     styleClass="edit-button"
+                                     icon="pi pi-cart-plus" 
+                                     style="margin-left: 5px" 
+                                     rendered="#{!productAdministratorController.productStock(product)}"
+                                     onclick="PF('activateStockDialog').show()">
+                        <f:setPropertyActionListener value="#{product}" 
+                                                     target="#{productAdministratorController.switchStatusProduct}" />
+                    </p:commandButton>
+                    <p:tooltip for="active-stock-button" value="Activar Existencias" autoHide="true" position="top"/>
+
                     <p:commandButton id="deactive-stock-button"
                                      styleClass="delete-button"
-                                     icon="pi pi-shopping-cart" style="margin-left: 5px" rendered="#{productAdministratorController.productStock(product)}"/>
-                    <p:tooltip for="deactive-stock-button" value="Desactivar Existencias" autoHide="true" position="right"/>
+                                     icon="pi pi-shopping-cart" 
+                                     style="margin-left: 5px" 
+                                     rendered="#{productAdministratorController.productStock(product)}"
+                                     onclick="PF('deactivateStockDialog').show()">
+                        <f:setPropertyActionListener value="#{product}" 
+                                                     target="#{productAdministratorController.switchStatusProduct}" />
+                    </p:commandButton>
+                    <p:tooltip for="deactive-stock-button" value="Desactivar Existencias" autoHide="true" position="top"/>
                 </p:column>
             </p:dataTable>
             <div class="button-container">
                 <p:commandButton value="Agregar Producto"
                                  styleClass="add-button"
                                  onclick="PF('addDialog').show()"
-                                 icon="pi pi-plus" style="height: 52px"/>
+                                 icon="pi pi-plus" 
+                                 style="height: 52px"/>
 
-                <p:commandButton value="Modificar Producto"
-                                 styleClass="edit-button"
+                <p:commandButton id="modifyButton"
+                                 value="Modificar Producto"
+                                 styleClass="add-button"
                                  onclick="PF('editDialog').show()"
-                                 icon="pi pi-pencil" style="height: 52px"/>
-
+                                 icon="pi pi-pencil" 
+                                 style="height: 52px"
+                                 disabled="#{productAdministratorController.selectedProduct == null}"/>
             </div>
         </h:form>
 
-        <!-- Diálogo para Agregar Producto -->
-        <p:dialog header="Agregar Producto" widgetVar="addDialog" modal="true" width="500">
-            <h:form>
-                <!-- Formulario para agregar producto -->
-            </h:form>
-        </p:dialog>
+
+        <h:form id="addProductForm" enctype="multipart/form-data">
+            <p:dialog header="Agregar Producto" widgetVar="addDialog" modal="true" width="700" style="max-width: 90%;">
+                <div class="p-grid">
+                    <!-- Primera columna: Campos del producto -->
+                    <div class="p-col-6">
+                        <div class="p-field" style="margin-bottom: 1rem">
+                            <p:outputLabel for="name" value="Nombre del Producto" />
+                            <p:inputText id="name" 
+                                         value="#{productAdministratorController.newProduct.nameProduct}" 
+                                         required="true"
+                                         requiredMessage="El nombre del producto es requerido"
+                                         style="width: 100%;"/>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem">
+                            <p:outputLabel for="description" value="Descripción" />
+                            <p:inputTextarea id="description" 
+                                             value="#{productAdministratorController.newProduct.descriptionProduct}"
+                                             required="true"
+                                             requiredMessage="La descripción del producto es requerida"
+                                             style="width: 100%;"/>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem">
+                            <p:outputLabel for="price" value="Precio" />
+                            <p:inputNumber id="price" 
+                                           value="#{productAdministratorController.newProduct.priceProduct}" 
+                                           symbolPosition="p"
+                                           decimalSeparator="."
+                                           decimalPlaces="2"
+                                           required="true"
+                                           requiredMessage="El precio es requerido"
+                                           minValue="0"
+                                           style="width: 100%;"/>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem">
+                            <p:outputLabel for="stock" value="Existencias" />
+                            <p:inputNumber id="stock" 
+                                           value="#{productAdministratorController.newProduct.stockProduct}"
+                                           decimalPlaces="0"
+                                           required="true"
+                                           requiredMessage="Las existencias son requeridas"
+                                           minValue="0"
+                                           style="width: 100%;"/>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem">
+                            <p:outputLabel for="size" value="Tamaño" />
+                            <p:inputNumber id="size" 
+                                           value="#{productAdministratorController.newProduct.sizeProduct}"
+                                           decimalSeparator="."
+                                           decimalPlaces="2"
+                                           minValue="0"
+                                           style="width: 100%;"/>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem">
+                            <p:outputLabel for="brand" value="Marca" />
+                            <p:inputText id="brand" 
+                                         value="#{productAdministratorController.newProduct.brandProduct}"
+                                         required="true"
+                                         requiredMessage="La marca es requerida"
+                                         style="width: 100%;"/>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem">
+                            <p:outputLabel for="type" value="Categoría" />
+                            <p:selectOneMenu id="type" 
+                                             value="#{productAdministratorController.typeCreateParam}"
+                                             style="width: 100%;">
+                                <f:selectItem itemLabel="Seleccione una categoría" itemValue="EMPTY" />
+                                <f:selectItems value="#{productAdministratorController.typeProductList}"
+                                               var="category"
+                                               itemLabel="#{category.valueDetail}"
+                                               itemValue="#{category.codeDetail}" />
+                            </p:selectOneMenu>
+                        </div>
+                    </div>
+
+                    <!-- Segunda columna: Imagen del producto -->
+                    <div class="p-col-6" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                        <p:outputLabel for="image" value="Imagen del Producto" style="margin-bottom: 0.5rem;" />
+                        <p:fileUpload id="image"
+                                      value="#{productAdministratorController.uploadedFile}"
+                                      mode="simple"
+                                      skinSimple="true"
+                                      allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
+                                      invalidFileMessage="Solo se permiten imágenes (gif, jpg, jpeg, png)"
+                                      style="width: 80%;"/>
+                    </div>
+                </div>
+
+                <div style="text-align: right; margin-top: 20px">
+                    <p:commandButton value="Cancelar"
+                                     onclick="PF('addDialog').hide()"
+                                     type="button"
+                                     styleClass="ui-button-secondary"
+                                     immediate="true"
+                                     style="margin-right: 10px"/>
+
+                    <p:commandButton value="Guardar"
+                                     actionListener="#{productAdministratorController.saveProduct()}"
+                                     update="@form :form:productTable"
+                                     styleClass="add-button"/>
+                </div>
+            </p:dialog>
+        </h:form>
+
+
+
 
         <!-- Diálogo para Modificar Producto -->
         <p:dialog header="Modificar Producto" widgetVar="editDialog" modal="true" width="500">
@@ -166,12 +350,91 @@
                 <!-- Formulario para modificar producto -->
             </h:form>
         </p:dialog>
+        <!-- Diálogos de confirmación -->
+        <h:form id="confirmForm">
+            <p:dialog header="Confirmar Activación" 
+                      widgetVar="activateProductDialog" 
+                      modal="true" 
+                      width="400"
+                      showEffect="fade">
+                <div id="confirmContent">
+                    <p>¿Está seguro que desea activar este producto?</p>
+                    <div style="text-align: right; margin-top: 20px">
+                        <p:commandButton value="Cancelar" 
+                                         onclick="PF('activateProductDialog').hide()" 
+                                         type="button"
+                                         styleClass="ui-button-secondary"/>
+                        <p:commandButton value="Activar" 
+                                         action="#{productAdministratorController.switchStatus('ACTIVE')}"
+                                         oncomplete="PF('activateProductDialog').hide()"
+                                         update=":form:productTable"
+                                         styleClass="add-button" />
+                    </div>
+                </div>
+            </p:dialog>
 
-        <!-- Diálogo para Desactivar Producto -->
-        <p:dialog header="Desactivar Producto" widgetVar="deleteDialog" modal="true" width="500">
-            <h:form>
-                <!-- Confirmación para desactivar producto -->
-            </h:form>
-        </p:dialog>
+            <p:dialog header="Confirmar Desactivación" 
+                      widgetVar="deactivateProductDialog" 
+                      modal="true" 
+                      width="400"
+                      showEffect="fade">
+                <div id="confirmContent">
+                    <p>¿Está seguro que desea desactivar este producto?</p>
+                    <div style="text-align: right; margin-top: 20px">
+                        <p:commandButton value="Cancelar" 
+                                         onclick="PF('deactivateProductDialog').hide()" 
+                                         type="button"
+                                         styleClass="ui-button-secondary" />
+                        <p:commandButton value="Desactivar" 
+                                         action="#{productAdministratorController.switchStatus('INACTIVE')}"
+                                         oncomplete="PF('deactivateProductDialog').hide()"
+                                         update=":form:productTable"
+                                         styleClass="add-button" />
+                    </div>
+                </div>
+            </p:dialog>
+
+            <p:dialog header="Confirmar Activación de Existencias" 
+                      widgetVar="activateStockDialog" 
+                      modal="true" 
+                      width="400"
+                      showEffect="fade">
+                <div id="confirmContent">
+                    <p>¿Está seguro que desea activar las existencias de este producto?</p>
+                    <div style="text-align: right; margin-top: 20px">
+                        <p:commandButton value="Cancelar" 
+                                         onclick="PF('activateStockDialog').hide()" 
+                                         type="button"
+                                         styleClass="ui-button-secondary" />
+                        <p:commandButton value="Activar" 
+                                         action="#{productAdministratorController.switchStock('ACTIVE')}"
+                                         oncomplete="PF('activateStockDialog').hide()"
+                                         update=":form:productTable"
+                                         styleClass="add-button" />
+                    </div>
+                </div>
+            </p:dialog>
+
+            <p:dialog header="Confirmar Desactivación de Existencias" 
+                      widgetVar="deactivateStockDialog" 
+                      modal="true" 
+                      width="400"
+                      showEffect="fade">
+                <div id="confirmContent">
+                    <p>¿Está seguro que desea desactivar las existencias de este producto?</p>
+                    <div style="text-align: right; margin-top: 20px">
+                        <p:commandButton value="Cancelar" 
+                                         onclick="PF('deactivateStockDialog').hide()" 
+                                         type="button"
+                                         styleClass="ui-button-secondary" />
+                        <p:commandButton value="Desactivar" 
+                                         action="#{productAdministratorController.switchStock('INACTIVE')}"
+                                         oncomplete="PF('deactivateStockDialog').hide()"
+                                         update=":form:productTable"
+                                         styleClass="add-button"/>
+                    </div>
+                </div>
+            </p:dialog>
+        </h:form>
     </h:body>
 </html>

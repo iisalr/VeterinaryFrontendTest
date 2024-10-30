@@ -39,6 +39,22 @@ public class LoginController implements Serializable {
         this.clearLoginFields();
     }
 
+    public void checkExpiredSession() {
+        FacesContext context = FacesContext.getCurrentInstance();
+        HttpSession session = (HttpSession) context.getExternalContext().getSession(false);
+
+        String expired = context.getExternalContext()
+                .getRequestParameterMap()
+                .get("expired");
+
+        if (expired != null && expired.equals("true") && (session == null || session.isNew())) {
+            context.addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN,
+                            "Sesión Expirada",
+                            "Su sesión ha expirado. Por favor, inicie sesión nuevamente."));
+        }
+    }
+
     public String login() {
         if (!validateLogin()) {
             return null;
@@ -54,7 +70,7 @@ public class LoginController implements Serializable {
                 if (userLogged.getTypeUser().getCodeDetail().equals("CLIENT_USER")) {
                     try {
                         HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
-                session.setAttribute("authToken", authResponse.getToken());
+                        session.setAttribute("authToken", authResponse.getToken());
                         context.getExternalContext().redirect(
                                 context.getExternalContext().getRequestContextPath() + "/catalog.xhtml");
                         return null;
@@ -83,6 +99,42 @@ public class LoginController implements Serializable {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
                             "Error al iniciar sesión. Por favor, intente más tarde."));
+            return null;
+        }
+    }
+
+    public String logout() {
+        try {
+            FacesContext context = FacesContext.getCurrentInstance();
+            HttpSession session = (HttpSession) context.getExternalContext().getSession(false);
+
+            if (session != null) {
+                UserTO user = (UserTO) session.getAttribute("userLogged");
+                if (user != null) {
+                    logger.log(Level.INFO, "Usuario {0} ha cerrado sesión", user.getNameUser());
+                }
+                session.removeAttribute("userLogged");
+                session.removeAttribute("authToken");
+                session.invalidate();
+            }
+            context.getExternalContext().invalidateSession();
+
+            try {
+
+                context.getExternalContext().redirect(
+                        context.getExternalContext().getRequestContextPath() + "/login.xhtml"
+                );
+                return null;
+            } catch (IOException e) {
+                logger.log(Level.SEVERE, "Error al redireccionar después del logout", e);
+                return "/login?faces-redirect=true";
+            }
+
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error durante el proceso de logout", e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+                            "Error al cerrar sesión. Por favor, intente nuevamente."));
             return null;
         }
     }
