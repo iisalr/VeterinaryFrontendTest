@@ -34,7 +34,6 @@ public class ProductService implements Serializable {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             
-            // Manejo seguro del token de autenticación
             String authenticationToken = getAuthenticationToken();
             if (authenticationToken != null) {
                 headers.set("Authorization", "Bearer " + authenticationToken);
@@ -61,6 +60,74 @@ public class ProductService implements Serializable {
             LOGGER.log(Level.SEVERE, "Error al obtener productos del servidor", e);
         }
         return productList;
+    }
+    
+    public ProductTO updateProduct(ProductTO product) {
+        ProductTO prodcutUpdated = null;
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            
+            String authenticationToken = getAuthenticationToken();
+            if (authenticationToken != null) {
+                headers.set("Authorization", "Bearer " + authenticationToken);
+            }
+            
+            HttpEntity<ProductTO> request = new HttpEntity<>(product, headers);
+            RestTemplate restTemplate = new RestTemplate();
+            
+            String url = String.format("%s/products/updateProduct",
+                    BASEURL);
+            
+            ResponseEntity<ProductTO> response = restTemplate.exchange(
+                url,
+                HttpMethod.PUT,
+                request,
+                new ParameterizedTypeReference<ProductTO>() {}
+            );
+            
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                return response.getBody();
+            }
+            
+        } catch (RestClientException e) {
+            LOGGER.log(Level.SEVERE, "Error al obtener el productos del servidor", e);
+        }
+        return prodcutUpdated;
+    }
+    
+    public ProductTO createProduct(ProductTO product) {
+        ProductTO prodcutUpdated = null;
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            
+            String authenticationToken = getAuthenticationToken();
+            if (authenticationToken != null) {
+                headers.set("Authorization", "Bearer " + authenticationToken);
+            }
+            
+            HttpEntity<ProductTO> request = new HttpEntity<>(product, headers);
+            RestTemplate restTemplate = new RestTemplate();
+            
+            String url = String.format("%s/products/createProduct",
+                    BASEURL);
+            
+            ResponseEntity<ProductTO> response = restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                request,
+                new ParameterizedTypeReference<ProductTO>() {}
+            );
+            
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                return response.getBody();
+            }
+            
+        } catch (RestClientException e) {
+            LOGGER.log(Level.SEVERE, "Error al obtener el producto del servidor", e);
+        }
+        return prodcutUpdated;
     }
     
     private String getAuthenticationToken() {

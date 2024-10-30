@@ -4,7 +4,9 @@
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:p="http://primefaces.org/ui"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
-    
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{loginController.checkExpiredSession}"/>
+    </f:metadata>
     <h:head>
         <title>Veterinaria La Central - Iniciar Sesión</title>
         <style>
@@ -14,12 +16,12 @@
                 font-family: Arial, sans-serif;
                 background: white;
             }
-            
+
             .container {
                 display: flex;
                 min-height: 100vh;
             }
-            
+
             .left-panel {
                 background-color: #023D77;
                 width: 45%;
@@ -29,7 +31,7 @@
                 position: relative;
                 clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
             }
-            
+
             .logo-container {
                 width: 220px;
                 height: 220px;
@@ -37,13 +39,13 @@
                 align-items: center;
                 justify-content: center;
             }
-            
+
             .logo-image {
                 width: 100%;
                 height: 100%;
                 object-fit: contain;
             }
-            
+
             .right-panel {
                 width: 55%;
                 padding: 40px;
@@ -53,19 +55,19 @@
                 align-items: flex-start;
                 padding-left: 80px;
             }
-            
+
             .login-form {
                 width: 100%;
                 max-width: 450px;
             }
-            
+
             .title {
                 color: #023D77;
                 font-size: 2.8em;
                 margin-bottom: 40px;
                 font-weight: bold;
             }
-            
+
             .input-label {
                 color: #023D77;
                 font-size: 1.1em;
@@ -73,12 +75,12 @@
                 display: block;
                 font-weight: 500;
             }
-            
+
             .input-field {
                 width: 100% !important;
                 margin-bottom: 30px !important;
             }
-            
+
             .input-field input {
                 width: 100% !important;
                 height: 45px !important;
@@ -90,30 +92,30 @@
                 transition: all 0.3s ease !important;
                 background-color: white !important;
             }
-            
+
             .input-field .ui-inputtext {
                 width: 100% !important;
                 height: 45px !important;
                 padding: 0 15px !important;
             }
-            
+
             .input-field input:focus {
                 outline: none !important;
                 box-shadow: 0 0 0 2px rgba(2, 61, 119, 0.1) !important;
                 border-color: #023D77 !important;
             }
-            
+
             .ui-password {
                 width: 100% !important;
                 display: block !important;
             }
-            
+
             .ui-password input {
                 width: 100% !important;
                 height: 45px !important;
                 padding: 0 15px !important;
             }
-            
+
             .forgot-password {
                 color: #666;
                 text-decoration: none;
@@ -122,13 +124,13 @@
                 margin-bottom: 30px;
                 display: block;
             }
-            
+
             .button-container {
                 display: flex;
                 gap: 15px;
                 margin-top: 30px;
             }
-            
+
             .primary-button, .outline-button {
                 height: 45px !important;
                 min-width: 150px !important;
@@ -143,108 +145,122 @@
                 align-items: center !important;
                 justify-content: center !important;
             }
-            
+
             .primary-button {
                 background-color: #023D77 !important;
                 border: none !important;
                 color: white !important;
             }
-            
+
+            .primary-button:hover {
+                background-color: #5fb83d !important;
+                border-color: #5fb83d !important;
+                box-shadow: 0 2px 4px rgba(112, 205, 70, 0.2) !important;
+            }
+
             .outline-button {
                 background-color: transparent !important;
                 border: 2px solid #023D77 !important;
                 color: #023D77 !important;
             }
-            
+
+            .outline-button:hover {
+                background-color: rgba(2, 61, 119, 0.05) !important;
+            }
+
             .messages {
                 margin-bottom: 20px;
             }
-            
+
             @media (max-width: 768px) {
                 .container {
                     flex-direction: column;
                 }
-                
+
                 .left-panel {
                     width: 100%;
                     height: 200px;
                     clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
                 }
-                
+
                 .right-panel {
                     width: 100%;
                     padding: 40px 20px;
                     align-items: center;
                 }
-                
+
                 .login-form {
                     padding: 0 20px;
                     max-width: 400px;
                 }
-                
+
                 .input-field input,
                 .ui-password input,
                 .primary-button,
                 .outline-button {
                     height: 45px !important;
                 }
+
+                .primary-button, .outline-button {
+                    min-width: 120px !important;
+                    max-width: 120px !important;
+                }
             }
         </style>
     </h:head>
-    
+
     <h:body>
         <div class="container">
             <div class="left-panel">
                 <div class="logo-container">
-                    <h:graphicImage name="/images/logo.png" 
-                                  library="demo"
-                                  styleClass="logo-image"
-                                  alt="Veterinaria La Central"/>
+                    <h:graphicImage value="/resources/demo/images/logo.png"
+                                    styleClass="logo-image"
+                                    alt="Veterinaria La Central"/>
                 </div>
             </div>
-            
+
             <div class="right-panel">
                 <h:form styleClass="login-form">
                     <h1 class="title">Iniciar Sesión</h1>
-                    
+
                     <p:messages id="messages" showDetail="true" closable="true" styleClass="messages">
                         <p:autoUpdate />
                     </p:messages>
-                    
+
                     <div class="input-field">
                         <p:outputLabel for="loginIdentifier" 
-                                     value="Correo Electrónico, Cédula o Teléfono" 
-                                     styleClass="input-label"/>
+                                       value="Correo Electrónico, Cédula o Teléfono" 
+                                       styleClass="input-label"/>
                         <p:inputText id="loginIdentifier" 
-                                   value="#{loginController.loginIdentifier}"
-                                   required="true"
-                                   placeholder="Ingrese su correo, cedula o telefono"
-                                   requiredMessage="Por favor, ingrese su información de acceso"/>
+                                     value="#{loginController.loginIdentifier}"
+                                     required="true"
+                                     placeholder="Ingrese su correo, cedula o telefono"
+                                     requiredMessage="Por favor, ingrese su información de acceso"/>
                     </div>
-                    
+
                     <div class="input-field">
                         <p:outputLabel for="loginPassword" 
-                                     value="Contraseña" 
-                                     styleClass="input-label"/>
+                                       value="Contraseña" 
+                                       styleClass="input-label"/>
                         <p:password id="loginPassword" 
-                                  value="#{loginController.loginPassword}"
-                                  required="true"
-                                  placeholder="Ingrese su contrasena"
-                                  requiredMessage="Por favor, ingrese su contraseña"
-                                  toggleMask="true"/>
+                                    value="#{loginController.loginPassword}"
+                                    required="true"
+                                    placeholder="Ingrese su contrasena"
+                                    requiredMessage="Por favor, ingrese su contraseña"
+                                    toggleMask="true"/>
                     </div>
-                    
+
                     <a href="#" class="forgot-password">Olvidé mi contraseña</a>
-                    
+
                     <div class="button-container">
                         <p:button value="Regístrate" 
-                                outcome="register"
-                                styleClass="outline-button"/>
-                        
+                                  outcome="register"
+                                  styleClass="outline-button"/>
+
                         <p:commandButton value="Iniciar Sesión"
-                                       action="#{loginController.login()}"
-                                       update="@form"
-                                       styleClass="primary-button"/>
+                                         action="#{loginController.login()}"
+                                         update="@form"
+                                         styleClass="primary-button"/>
                     </div>
                 </h:form>
             </div>
