@@ -10,15 +10,15 @@ import jakarta.servlet.ServletContext;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.PrintWriter;
 import java.io.Serializable;
-import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.DetailTO;
 import model.ProductTO;
+import org.primefaces.PrimeFaces;
+import org.primefaces.event.SelectEvent;
 import org.primefaces.model.file.UploadedFile;
 import org.springframework.util.StringUtils;
 import service.DetailService;
@@ -53,7 +53,7 @@ public class ProductAdministratorController implements Serializable {
     public void init() {
         productList = new ArrayList<>();
         newProduct = new ProductTO();
-        selectedProduct = new ProductTO();
+        selectedProduct = null;
         switchStatusProduct = new ProductTO();
         productTypeCreate = "";
         search = "";
@@ -151,6 +151,8 @@ public class ProductAdministratorController implements Serializable {
                 }
                 newProduct.setImageProduct("/images/" + fileName);
                 productService.createProduct(newProduct);
+                PrimeFaces.current().ajax().update("form");
+                PrimeFaces.current().ajax().update("addProductForm");
                 updateProductData();
                 newProduct = new ProductTO();
                 uploadedFile = null;
@@ -158,6 +160,72 @@ public class ProductAdministratorController implements Serializable {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Producto guardado correctamente"));
             }
+
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error al guardar el producto", e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo guardar el producto"));
+        }
+    }
+
+    public void updateProduct() {
+        try {
+            if (selectedProduct.getPriceProduct() <= 0) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "El precio debe ser mayor a 0"));
+                return;
+            }
+
+            if (selectedProduct.getStockProduct() < 0) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Las existencias no pueden ser negativas"));
+                return;
+            }
+
+            if (selectedProduct.getSizeProduct() <= 0) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "El tamaño debe ser mayor a 0"));
+                return;
+            }
+
+            if (!StringUtils.hasText(selectedProduct.getTypeProduct().getCodeDetail())) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "El texto no puede estar vacío"));
+                return;
+            }
+            DetailTO typeProduct = this.detailService.detailByCode(selectedProduct.getTypeProduct().getCodeDetail());
+            this.selectedProduct.setTypeProduct(typeProduct);
+            ServletContext servletContext = (ServletContext) FacesContext.getCurrentInstance()
+                    .getExternalContext().getContext();
+            String imagesPath = servletContext.getRealPath("/resources/demo/images");
+            File directory = new File(imagesPath);
+            if (!directory.exists()) {
+                directory.mkdirs();
+            }
+            if (uploadedFile != null) {
+                String fileName = System.currentTimeMillis() + "_"
+                        + uploadedFile.getFileName().replaceAll("\\s+", "_");
+                File file = new File(imagesPath + File.separator + fileName);
+                try ( InputStream input = uploadedFile.getInputStream();  FileOutputStream output = new FileOutputStream(file)) {
+
+                    byte[] buffer = new byte[1024];
+                    int length;
+                    while ((length = input.read(buffer)) > 0) {
+                        output.write(buffer, 0, length);
+                    }
+                    selectedProduct.setImageProduct("/images/" + fileName);
+                }
+            }
+            
+            productService.updateProduct(selectedProduct);
+            PrimeFaces.current().ajax().update("form");
+            PrimeFaces.current().ajax().update("updateProductForm");
+            updateProductData();
+            selectedProduct = null;
+            uploadedFile = null;
+
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Producto guardado correctamente"));
 
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error al guardar el producto", e);
