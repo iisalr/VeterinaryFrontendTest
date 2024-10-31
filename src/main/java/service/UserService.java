@@ -52,6 +52,29 @@ public class UserService implements Serializable {
         }
         return authResponseLogin;
     }
+    
+    public Integer getIdByMail(String emailUserParam) {
+        Integer userIdParam = null;
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity request = new HttpEntity<>(headers);
+            RestTemplate restTemplate = new RestTemplate();
+
+            ResponseEntity<Integer> response
+                    = restTemplate.exchange(BASEURL + "/users/userByMail?emailUserParam=" + emailUserParam, HttpMethod.GET, request,
+                            new ParameterizedTypeReference<Integer>() {
+                    });
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                userIdParam = response.getBody();
+            } else {
+                return null;
+            }
+        } catch (RestClientException e) {
+            LOGGER.log(Level.SEVERE, null, e);
+        }
+        return userIdParam;
+    }
 
     public Integer register(UserTO user) {
         if (user == null) {
