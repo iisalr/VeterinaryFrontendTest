@@ -2,9 +2,11 @@ service\UserService$1.class
 configuration\SecurityConfig.class
 controller\ProductAdministratorController.class
 service\DetailService$2.class
+service\EmailService.class
 service\ProductService$3.class
 service\UserService.class
 controller\RegisterController.class
+entity\PasswordResetToken.class
 service\UserService$4.class
 service\ProductService$1.class
 controller\LoginController.class
@@ -12,6 +14,7 @@ service\DetailService.class
 service\ProductService.class
 service\UserService$2.class
 service\UserService$3.class
+controller\PasswordResetController.class
 filter\SessionFilter.class
 Application.class
 service\DetailService$1.class
