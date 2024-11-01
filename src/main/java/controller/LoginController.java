@@ -15,9 +15,8 @@ import model.UserTO;
 import service.UserService;
 import java.io.IOException;
 
-/**
- *
- * @author Isabella Lozano Ramos
+/*
+@author Isabella Lozano Ramos
  */
 @Named("loginController")
 @ViewScoped
@@ -40,68 +39,78 @@ public class LoginController implements Serializable {
     }
 
     public void checkExpiredSession() {
-        FacesContext context = FacesContext.getCurrentInstance();
-        HttpSession session = (HttpSession) context.getExternalContext().getSession(false);
+        try {
+            FacesContext context = FacesContext.getCurrentInstance();
+            HttpSession session = (HttpSession) context.getExternalContext().getSession(false);
 
-        String expired = context.getExternalContext()
-                .getRequestParameterMap()
-                .get("expired");
+            String expired = context.getExternalContext()
+                    .getRequestParameterMap()
+                    .get("expired");
 
-        if (expired != null && expired.equals("true") && (session == null || session.isNew())) {
-            context.addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN,
-                            "Sesión Expirada",
-                            "Su sesión ha expirado. Por favor, inicie sesión nuevamente."));
+            if (expired != null && expired.equals("true") && (session == null || session.isNew())) {
+                context.addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN,
+                                "Sesión Expirada",
+                                "Su sesión ha expirado. Por favor, inicie sesión nuevamente."));
+            }
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error al verificar la sesión expirada", e);
         }
     }
 
     public String login() {
-        if (!validateLogin()) {
-            return null;
-        }
-        try {
-            this.authResponse = userService.login(loginIdentifier, loginPassword);
-            if (authResponse != null && authResponse.getToken() != null) {
-                userLogged = authResponse.getUser();
-                logger.log(Level.INFO, "Usuario {0} ha iniciado sesión exitosamente", userLogged.getNameUser());
-                FacesContext context = FacesContext.getCurrentInstance();
-                context.getExternalContext().getSessionMap().put("userLogged", userLogged);
-                clearLoginFields();
-                if (userLogged.getTypeUser().getCodeDetail().equals("CLIENT_USER")) {
-                    try {
-                        HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
-                        session.setAttribute("authToken", authResponse.getToken());
-                        context.getExternalContext().redirect(
-                                context.getExternalContext().getRequestContextPath() + "/catalog.xhtml");
-                        return null;
-                    } catch (IOException e) {
-                        return "/catalog?faces-redirect=true";
-                    }
-                } else {
-                    try {
-                        HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
-                        session.setAttribute("authToken", authResponse.getToken());
-                        context.getExternalContext().redirect(
-                                context.getExternalContext().getRequestContextPath() + "/productAdministrator.xhtml");
-                        return null;
-                    } catch (IOException e) {
-                        return "/productAdministrator?faces-redirect=true";
-                    }
+    if (!validateLogin()) {
+        return null;
+    }
+    try {
+        this.authResponse = userService.login(loginIdentifier, loginPassword);
+        if (authResponse != null && authResponse.getToken() != null) {
+            userLogged = authResponse.getUser();
+            logger.log(Level.INFO, "Usuario {0} ha iniciado sesión exitosamente", userLogged.getNameUser());
+            
+            FacesContext context = FacesContext.getCurrentInstance();
+            HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
+            
+            context.getExternalContext().getSessionMap().put("userLogged", userLogged);
+            session.setAttribute("authToken", authResponse.getToken());
+            String redirectUrl = (String) session.getAttribute("login_redirect");
+            session.removeAttribute("login_redirect");
+            
+            clearLoginFields();
+            if (redirectUrl != null && !redirectUrl.equals("/login.xhtml")) {
+                try {
+                    context.getExternalContext().redirect(
+                            context.getExternalContext().getRequestContextPath() + redirectUrl);
+                    return null;
+                } catch (IOException e) {
+                    logger.log(Level.WARNING, "Error en redirección a {0}", redirectUrl);
                 }
-            } else {
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                                "Credenciales inválidas. Por favor, verifique sus datos."));
-                return null;
             }
-        } catch (Exception e) {
-            logger.log(Level.SEVERE, "Error en el login", e);
+            String defaultRedirect = userLogged.getTypeUser().getCodeDetail().equals("CLIENT_USER") 
+                    ? "/catalog.xhtml" 
+                    : "/productAdministrator.xhtml";
+            
+            try {
+                context.getExternalContext().redirect(
+                        context.getExternalContext().getRequestContextPath() + defaultRedirect);
+                return null;
+            } catch (IOException e) {
+                return defaultRedirect + "?faces-redirect=true";
+            }
+        } else {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "Error al iniciar sesión. Por favor, intente más tarde."));
+                            "Credenciales inválidas. Por favor, verifique sus datos."));
             return null;
         }
+    } catch (Exception e) {
+        logger.log(Level.SEVERE, "Error en el login", e);
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+                        "Error al iniciar sesión. Por favor, intente más tarde."));
+        return null;
     }
+}
 
     public String logout() {
         try {
@@ -120,10 +129,8 @@ public class LoginController implements Serializable {
             context.getExternalContext().invalidateSession();
 
             try {
-
                 context.getExternalContext().redirect(
-                        context.getExternalContext().getRequestContextPath() + "/login.xhtml"
-                );
+                        context.getExternalContext().getRequestContextPath() + "/login.xhtml");
                 return null;
             } catch (IOException e) {
                 logger.log(Level.SEVERE, "Error al redireccionar después del logout", e);
@@ -133,8 +140,9 @@ public class LoginController implements Serializable {
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error durante el proceso de logout", e);
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "Error al cerrar sesión. Por favor, intente nuevamente."));
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "Error al Cerrar Sesión",
+                            "No se pudo cerrar la sesión correctamente. Por favor, intente nuevamente."));
             return null;
         }
     }
@@ -145,15 +153,17 @@ public class LoginController implements Serializable {
 
         if (loginIdentifier == null || loginIdentifier.trim().isEmpty()) {
             context.addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "El identificador de usuario es requerido"));
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "Campo Requerido",
+                            "Por favor, ingrese su correo electrónico, cédula o teléfono"));
             isValid = false;
         }
 
         if (loginPassword == null || loginPassword.trim().isEmpty()) {
             context.addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "La contraseña es requerida"));
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "Campo Requerido",
+                            "Por favor, ingrese su contraseña"));
             isValid = false;
         }
 
@@ -169,6 +179,7 @@ public class LoginController implements Serializable {
         }
     }
 
+    // Getters y Setters
     public UserService getUserService() {
         return userService;
     }
@@ -208,5 +219,4 @@ public class LoginController implements Serializable {
     public void setLoginPassword(String loginPassword) {
         this.loginPassword = loginPassword;
     }
-
 }

@@ -153,8 +153,7 @@
             }
 
             .primary-button:hover {
-                background-color: #5fb83d !important;
-                border-color: #5fb83d !important;
+                background-color: #70CD46 !important;
                 box-shadow: 0 2px 4px rgba(112, 205, 70, 0.2) !important;
             }
 
@@ -168,8 +167,51 @@
                 background-color: rgba(2, 61, 119, 0.05) !important;
             }
 
-            .messages {
-                margin-bottom: 20px;
+            .fixed-messages {
+                position: fixed !important;
+                top: 20px !important;
+                right: 20px !important;
+                z-index: 9999 !important;
+                width: auto !important;
+                min-width: 300px !important;
+                max-width: 350px !important;
+            }
+
+            .ui-messages {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: transparent !important;
+                border: none !important;
+            }
+
+            .ui-messages .ui-messages-error,
+            .ui-messages .ui-messages-warn {
+                margin-bottom: 10px !important;
+                padding: 15px !important;
+                background: white !important;
+                border: none !important;
+                border-radius: 8px !important;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+            }
+
+            .ui-messages .ui-messages-error {
+                border-left: 4px solid #dc3545 !important;
+            }
+
+            .ui-messages .ui-messages-warn {
+                border-left: 4px solid #ffc107 !important;
+            }
+
+            .ui-messages-error-summary,
+            .ui-messages-warn-summary {
+                font-weight: 600 !important;
+                margin-bottom: 4px !important;
+                color: #333 !important;
+            }
+
+            .ui-messages-error-detail,
+            .ui-messages-warn-detail {
+                color: #666 !important;
             }
 
             @media (max-width: 768px) {
@@ -205,10 +247,16 @@
                     min-width: 120px !important;
                     max-width: 120px !important;
                 }
+
+                .fixed-messages {
+                    width: 90% !important;
+                    right: 5% !important;
+                    left: 5% !important;
+                    max-width: none !important;
+                }
             }
         </style>
     </h:head>
-
     <h:body>
         <div class="container">
             <div class="left-panel">
@@ -220,10 +268,13 @@
             </div>
 
             <div class="right-panel">
-                <h:form styleClass="login-form">
+                <h:form id="loginForm" styleClass="login-form">
                     <h1 class="title">Iniciar Sesión</h1>
 
-                    <p:messages id="messages" showDetail="true" closable="true" styleClass="messages">
+                    <!-- Único componente de mensajes -->
+                    <p:messages id="messages" 
+                                closable="true" 
+                                styleClass="fixed-messages">
                         <p:autoUpdate />
                     </p:messages>
 
@@ -234,7 +285,7 @@
                         <p:inputText id="loginIdentifier" 
                                      value="#{loginController.loginIdentifier}"
                                      required="true"
-                                     placeholder="Ingrese su correo, cedula o telefono"
+                                     placeholder="Ingrese su correo, cédula o teléfono"
                                      requiredMessage="Por favor, ingrese su información de acceso"/>
                     </div>
 
@@ -245,7 +296,7 @@
                         <p:password id="loginPassword" 
                                     value="#{loginController.loginPassword}"
                                     required="true"
-                                    placeholder="Ingrese su contrasena"
+                                    placeholder="Ingrese su contraseña"
                                     requiredMessage="Por favor, ingrese su contraseña"
                                     toggleMask="true"/>
                     </div>
@@ -260,6 +311,7 @@
                         <p:commandButton value="Iniciar Sesión"
                                          action="#{loginController.login()}"
                                          update="@form"
+                                         process="@form"
                                          styleClass="primary-button"/>
                     </div>
                 </h:form>

@@ -18,7 +18,6 @@ import java.util.logging.Logger;
 import model.DetailTO;
 import model.ProductTO;
 import org.primefaces.PrimeFaces;
-import org.primefaces.event.SelectEvent;
 import org.primefaces.model.file.UploadedFile;
 import org.springframework.util.StringUtils;
 import service.DetailService;
