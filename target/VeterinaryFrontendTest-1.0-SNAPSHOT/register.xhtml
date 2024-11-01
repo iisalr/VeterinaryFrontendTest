@@ -4,7 +4,7 @@
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:p="http://primefaces.org/ui"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
-    
+
     <h:head>
         <title>Registro - Veterinaria La Central</title>
         <style>
@@ -14,12 +14,12 @@
                 font-family: Arial, sans-serif;
                 background: white;
             }
-            
+
             .container {
                 display: flex;
                 min-height: 100vh;
             }
-            
+
             .left-panel {
                 width: 60%;
                 padding: 40px 60px;
@@ -27,7 +27,7 @@
                 flex-direction: column;
                 justify-content: center;
             }
-            
+
             .right-panel {
                 background-color: #023D77;
                 width: 40%;
@@ -37,7 +37,7 @@
                 align-items: center;
                 justify-content: center;
             }
-            
+
             .logo-container {
                 width: 250px;
                 height: 250px;
@@ -46,35 +46,35 @@
                 justify-content: center;
                 margin-left: 40px;
             }
-            
+
             .logo-image {
                 width: 100%;
                 height: 100%;
                 object-fit: contain;
             }
-            
+
             .register-form {
                 max-width: 600px;
                 width: 100%;
             }
-            
+
             .title {
                 color: #023D77;
                 font-size: 2.5em;
                 margin-bottom: 40px;
                 font-weight: bold;
             }
-            
+
             .form-grid {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 20px;
             }
-            
+
             .input-field {
                 width: 100% !important;
             }
-            
+
             .input-field label {
                 color: #023D77 !important;
                 font-weight: 600 !important;
@@ -82,9 +82,10 @@
                 display: block !important;
                 font-size: 0.9rem !important;
             }
-            
+
             .input-field input {
                 width: 100% !important;
+                height: 45px !important;
                 padding: 10px !important;
                 border: 2px solid #023D77 !important;
                 border-radius: 6px !important;
@@ -93,16 +94,16 @@
                 background-color: white !important;
                 font-size: 0.9rem !important;
             }
-            
+
             .input-field input:focus {
                 box-shadow: 0 0 0 2px rgba(2, 61, 119, 0.1) !important;
                 outline: none !important;
             }
-            
+
             .full-width {
                 grid-column: 1 / -1;
             }
-            
+
             .button-container {
                 display: flex;
                 gap: 15px;
@@ -110,7 +111,7 @@
                 justify-content: flex-start;
                 grid-column: 1 / -1;
             }
-            
+
             .primary-button, .outline-button {
                 min-width: 130px !important;
                 max-width: 130px !important;
@@ -127,191 +128,244 @@
                 justify-content: center !important;
                 box-shadow: none !important;
             }
-            
+
             .primary-button {
                 background-color: #023D77 !important;
                 border: none !important;
                 color: white !important;
             }
-            
+
             .primary-button:hover {
-                background-color: #5fb83d !important;
-                border-color: #5fb83d !important;
+                background-color: #70CD46 !important;
                 box-shadow: 0 2px 4px rgba(112, 205, 70, 0.2) !important;
             }
-            
+
             .outline-button {
                 background-color: white !important;
                 border: 1.5px solid #023D77 !important;
                 color: #023D77 !important;
             }
-            
+
             .outline-button:hover {
                 background-color: rgba(2, 61, 119, 0.05) !important;
             }
-            
-            .ui-button-text {
-                padding: 0 !important;
-                display: block !important;
-                line-height: 34px !important;
-            }
-            
-            .ui-button {
-                margin: 0 !important;
-            }
-            
-            .ui-messages {
-                margin-bottom: 20px !important;
-            }
-            
-            .ui-messages .ui-messages-error {
-                background-color: #fff !important;
-                border-left: 4px solid #ff4444 !important;
-                color: #333 !important;
-                margin: 0 !important;
-                padding: 10px !important;
-                border-radius: 4px !important;
-            }
-            
+
             .required-field::after {
                 content: " *";
                 color: #ff4444;
             }
-            
+
+            /* Estilos de mensajes */
+            .ui-messages {
+                position: fixed !important;
+                top: 20px !important;
+                right: 20px !important;
+                z-index: 9999 !important;
+                width: auto !important;
+                max-width: 350px !important;
+                background: white !important;
+                border-radius: 8px !important;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+            }
+
+            .ui-messages .ui-messages-error,
+            .ui-messages .ui-messages-info {
+                border: none !important;
+                padding: 15px !important;
+                margin-bottom: 10px !important;
+                border-radius: 8px !important;
+                background: white !important;
+            }
+
+            .ui-messages .ui-messages-error {
+                border-left: 4px solid #dc3545 !important;
+            }
+
+            .ui-messages .ui-messages-info {
+                border-left: 4px solid #28a745 !important;
+            }
+
+            .ui-messages-error-summary,
+            .ui-messages-info-summary {
+                font-weight: 600 !important;
+                margin-bottom: 4px !important;
+                color: #333 !important;
+            }
+
+            .ui-messages-error-detail,
+            .ui-messages-info-detail {
+                color: #666 !important;
+            }
+
             @media (max-width: 768px) {
                 .container {
                     flex-direction: column-reverse;
                 }
-                
+
                 .left-panel, .right-panel {
                     width: 100%;
                     padding: 20px;
                 }
-                
+
                 .right-panel {
                     clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
                     height: 200px;
                 }
-                
+
                 .logo-container {
                     width: 150px;
                     height: 150px;
                     margin-left: 0;
                 }
-                
+
                 .form-grid {
                     grid-template-columns: 1fr;
                 }
-                
+
                 .button-container {
                     flex-direction: row;
                     gap: 12px;
                 }
-                
+
                 .primary-button, .outline-button {
                     min-width: 120px !important;
                     max-width: 120px !important;
                 }
+
+                .ui-messages {
+                    width: 90% !important;
+                    right: 5% !important;
+                    left: 5% !important;
+                    max-width: none !important;
+                }
+
+                .fixed-messages {
+                    position: fixed !important;
+                    top: 20px !important;
+                    right: 20px !important;
+                    z-index: 9999 !important;
+                    width: auto !important;
+                    min-width: 300px !important;
+                    max-width: 350px !important;
+                }
+
+                .fixed-messages {
+                    width: 90% !important;
+                    right: 5% !important;
+                    left: 5% !important;
+                    max-width: none !important;
+                }
             }
         </style>
     </h:head>
-    
+
     <h:body>
         <div class="container">
             <div class="left-panel">
-                <h:form styleClass="register-form">
+                <h:form id="registerForm" styleClass="register-form">
                     <h1 class="title">Regístrate</h1>
-                    
-                    <p:messages id="messages" showDetail="true" closable="true">
-                        <p:autoUpdate />
-                    </p:messages>
-                    
+
+                    <p:messages id="messages" closable="true" styleClass="fixed-messages" />
+
                     <div class="form-grid">
                         <div class="input-field">
                             <p:outputLabel for="nameUser" value="Nombre" styleClass="required-field"/>
                             <p:inputText id="nameUser" 
-                                       value="#{registerController.userRegister.nameUser}"
-                                       required="true"
-                                       requiredMessage="El nombre es requerido"
-                                       placeholder="Ingrese su nombre"/>
+                                         value="#{registerController.userRegister.nameUser}"
+                                         required="true"
+                                         requiredMessage="El nombre es requerido"
+                                         placeholder="Ingrese su nombre">
+                                <p:ajax event="blur" update=":registerForm:messages"/>
+                            </p:inputText>
                         </div>
-                        
+
                         <div class="input-field">
                             <p:outputLabel for="apellidoUser" value="Apellido" styleClass="required-field"/>
                             <p:inputText id="apellidoUser" 
-                                       required="true"
-                                       requiredMessage="El apellido es requerido"
-                                       placeholder="Ingrese su apellido"/>
+                                         required="true"
+                                         requiredMessage="El apellido es requerido"
+                                         placeholder="Ingrese su apellido">
+                                <p:ajax event="blur" update=":registerForm:messages"/>
+                            </p:inputText>
                         </div>
-                        
+
                         <div class="input-field full-width">
                             <p:outputLabel for="idDocumentUser" value="Cédula de Identidad" styleClass="required-field"/>
                             <p:inputText id="idDocumentUser" 
-                                       value="#{registerController.userRegister.idDocumentUser}"
-                                       required="true"
-                                       requiredMessage="La cédula es requerida"
-                                       placeholder="Ingrese su cédula"/>
+                                         value="#{registerController.userRegister.idDocumentUser}"
+                                         required="true"
+                                         requiredMessage="La cédula es requerida"
+                                         placeholder="Ingrese su cédula">
+                                <p:ajax event="blur" update=":registerForm:messages"/>
+                            </p:inputText>
                         </div>
-                        
+
                         <div class="input-field full-width">
                             <p:outputLabel for="phoneUser" value="Número telefónico" styleClass="required-field"/>
                             <p:inputText id="phoneUser" 
-                                       value="#{registerController.userRegister.phoneUser}"
-                                       required="true"
-                                       requiredMessage="El teléfono es requerido"
-                                       placeholder="Ingrese su número telefónico"/>
+                                         value="#{registerController.userRegister.phoneUser}"
+                                         required="true"
+                                         requiredMessage="El teléfono es requerido"
+                                         placeholder="Ingrese su número telefónico">
+                                <p:ajax event="blur" update=":registerForm:messages"/>
+                            </p:inputText>
                         </div>
-                        
+
                         <div class="input-field full-width">
                             <p:outputLabel for="emailUser" value="Correo Electrónico" styleClass="required-field"/>
                             <p:inputText id="emailUser" 
-                                       value="#{registerController.userRegister.emailUser}"
-                                       required="true"
-                                       requiredMessage="El correo es requerido"
-                                       placeholder="ejemplo@correo.com">
+                                         value="#{registerController.userRegister.emailUser}"
+                                         required="true"
+                                         requiredMessage="El correo es requerido"
+                                         placeholder="ejemplo@correo.com">
                                 <f:validateRegex pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"/>
+                                <p:ajax event="blur" update=":registerForm:messages"/>
                             </p:inputText>
                         </div>
-                        
+
                         <div class="input-field">
                             <p:outputLabel for="passwordUser" value="Contraseña" styleClass="required-field"/>
                             <p:password id="passwordUser" 
-                                      value="#{registerController.userRegister.passwordUser}"
-                                      required="true"
-                                      requiredMessage="La contraseña es requerida"
-                                      placeholder="Ingrese su contraseña"
-                                      toggleMask="true"/>
+                                        value="#{registerController.userRegister.passwordUser}"
+                                        required="true"
+                                        requiredMessage="La contraseña es requerida"
+                                        placeholder="Ingrese su contraseña"
+                                        toggleMask="true">
+                                <p:ajax event="blur" update=":registerForm:messages"/>
+                            </p:password>
                         </div>
-                        
+
                         <div class="input-field">
                             <p:outputLabel for="confirmPassword" value="Verificar Contraseña" styleClass="required-field"/>
                             <p:password id="confirmPassword" 
-                                      value="#{registerController.confirmPassword}"
-                                      required="true"
-                                      requiredMessage="Debe confirmar la contraseña"
-                                      placeholder="Confirme su contraseña"
-                                      toggleMask="true"/>
+                                        value="#{registerController.confirmPassword}"
+                                        required="true"
+                                        requiredMessage="Debe confirmar la contraseña"
+                                        placeholder="Confirme su contraseña"
+                                        toggleMask="true">
+                                <p:ajax event="blur" update=":registerForm:messages"/>
+                            </p:password>
                         </div>
-                        
+
                         <div class="button-container">
                             <p:button value="Iniciar Sesión" 
-                                    outcome="login"
-                                    styleClass="outline-button"/>
-                            
+                                      outcome="login"
+                                      styleClass="outline-button"/>
+
                             <p:commandButton value="Regístrame"
-                                           action="#{registerController.register()}"
-                                           update="@form"
-                                           styleClass="primary-button"/>
+                                             action="#{registerController.register()}"
+                                             update=":registerForm:messages"
+                                             styleClass="primary-button"/>
                         </div>
                     </div>
                 </h:form>
             </div>
-            
+
             <div class="right-panel">
                 <div class="logo-container">
                     <h:graphicImage value="/resources/demo/images/logo.png"
-                                  styleClass="logo-image"
-                                  alt="Veterinaria La Central"/>
+                                    styleClass="logo-image"
+                                    alt="Veterinaria La Central"/>
                 </div>
             </div>
         </div>

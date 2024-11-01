@@ -13,11 +13,11 @@ import java.io.Serializable;
 import org.primefaces.model.file.UploadedFile;
 import service.UserService;
 import java.util.Base64;
+/*
+@author Isabella Lozano Ramos
+*/
 
-/**
- *
- * @author Isabella Lozano Ramos
- */
+
 @Named("registerController")
 @ViewScoped 
 public class RegisterController implements Serializable {
@@ -38,96 +38,130 @@ public class RegisterController implements Serializable {
     }
 
     public String register() {
-        if (!validateRegistration()) {
-            return null;
-        }
-
         try {
+            if (!validateRegistration()) {
+                FacesContext.getCurrentInstance().validationFailed();
+                return null;
+            }
+
             if (profileImage != null && profileImage.getContent() != null) {
                 String base64Image = Base64.getEncoder().encodeToString(profileImage.getContent());
                 userRegister.setImageUser(base64Image);
             }
+
             Integer response = userService.register(userRegister);
             if (response != null && response > 0) {
                 logger.log(Level.INFO, "Usuario registrado exitosamente con ID: {0}", response);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito",
-                                "Usuario registrado correctamente"));
+                addMessage(FacesMessage.SEVERITY_INFO, 
+                        "Registro Exitoso", 
+                        "Su cuenta ha sido creada correctamente");
                 clearRegistrationFields();
                 return "/login.xhtml?faces-redirect=true";
             } else {
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                                "No se pudo registrar el usuario"));
+                addMessage(FacesMessage.SEVERITY_ERROR, 
+                        "Error de Registro", 
+                        "No se pudo completar el registro. Por favor, intente nuevamente.");
                 return null;
             }
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error en el registro", e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "Error al registrar usuario"));
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Error del Sistema", 
+                    "Ocurrió un error al procesar su solicitud. Por favor, intente más tarde.");
             return null;
         }
     }
 
     private boolean validateRegistration() {
+        boolean isValid = true;
+
         if (userRegister.getNameUser() == null || userRegister.getNameUser().trim().isEmpty()) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "El nombre completo es requerido"));
-            return false;
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Campo Requerido", 
+                    "Por favor, ingrese su nombre completo");
+            isValid = false;
         }
 
         if (userRegister.getIdDocumentUser() == null || userRegister.getIdDocumentUser().trim().isEmpty()) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "El número de identificación es requerido"));
-            return false;
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Campo Requerido", 
+                    "Por favor, ingrese su número de identificación");
+            isValid = false;
         }
 
         if (userRegister.getEmailUser() == null || userRegister.getEmailUser().trim().isEmpty()) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "El correo electrónico es requerido"));
-            return false;
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Campo Requerido", 
+                    "Por favor, ingrese su correo electrónico");
+            isValid = false;
+        } else if (!isValidEmail(userRegister.getEmailUser())) {
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Correo Inválido", 
+                    "Por favor, ingrese un correo electrónico válido");
+            isValid = false;
         }
 
         if (userRegister.getPhoneUser() == null || userRegister.getPhoneUser().trim().isEmpty()) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "El número telefónico es requerido"));
-            return false;
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Campo Requerido", 
+                    "Por favor, ingrese su número telefónico");
+            isValid = false;
         }
 
-        if (userRegister.getPasswordUser() == null || userRegister.getPasswordUser().length() < 8) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "La contraseña debe tener al menos 8 caracteres"));
-            return false;
+        if (userRegister.getPasswordUser() == null || userRegister.getPasswordUser().trim().isEmpty()) {
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Campo Requerido", 
+                    "Por favor, ingrese una contraseña");
+            isValid = false;
+        } else if (userRegister.getPasswordUser().length() < 8) {
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Contraseña Inválida", 
+                    "La contraseña debe tener al menos 8 caracteres");
+            isValid = false;
         }
 
-        if (!userRegister.getPasswordUser().equals(confirmPassword)) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "Las contraseñas no coinciden"));
-            return false;
+        if (confirmPassword == null || confirmPassword.trim().isEmpty()) {
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Campo Requerido", 
+                    "Por favor, confirme su contraseña");
+            isValid = false;
+        } else if (!userRegister.getPasswordUser().equals(confirmPassword)) {
+            addMessage(FacesMessage.SEVERITY_ERROR, 
+                    "Contraseñas No Coinciden", 
+                    "Las contraseñas ingresadas no coinciden");
+            isValid = false;
         }
 
-        return true;
+        return isValid;
+    }
+
+    private boolean isValidEmail(String email) {
+        String emailRegex = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+        return email.matches(emailRegex);
+    }
+
+    private void addMessage(FacesMessage.Severity severity, String summary, String detail) {
+        FacesMessage message = new FacesMessage(severity, summary, detail);
+        FacesContext.getCurrentInstance().addMessage(null, message);
     }
 
     private void clearRegistrationFields() {
-        userRegister = new UserTO();
-        userRegister.setNameUser("");
-        userRegister.setEmailUser("");
-        userRegister.setPhoneUser("");
-        userRegister.setIdDocumentUser("");
-        userRegister.setPasswordUser("");
-        userRegister.setImageUser("");
-        confirmPassword = "";
-        profileImage = null;
+        try {
+            userRegister = new UserTO();
+            userRegister.setNameUser("");
+            userRegister.setEmailUser("");
+            userRegister.setPhoneUser("");
+            userRegister.setIdDocumentUser("");
+            userRegister.setPasswordUser("");
+            userRegister.setImageUser("");
+            confirmPassword = "";
+            profileImage = null;
+        } catch (Exception e) {
+            logger.log(Level.WARNING, "Error al limpiar campos de registro", e);
+        }
     }
 
+    // Getters y Setters
     public UserService getUserService() {
         return userService;
     }
