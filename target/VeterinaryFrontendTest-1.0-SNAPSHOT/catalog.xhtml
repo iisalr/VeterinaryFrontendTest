@@ -1,14 +1,64 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:p="http://primefaces.org/ui"
-      xmlns:f="http://xmlns.jcp.org/jsf/core"
-      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
-    <head>
-        <title>Catalogo</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    </head>
-    <body>
-    </body>
+      xmlns:p="http://primefaces.org/ui">
+    <h:head>
+        <title>Catálogo</title>
+        <h:outputStylesheet>
+             body {
+                margin: 0;
+                padding: 0;
+                font-family: Arial, sans-serif;
+                background-color: #f8f9fa;
+            }
+            .header {
+                background: #003B7E;
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            
+            .search-bar {
+                flex: 1;
+                max-width: 600px;
+                margin: 0 20px;
+            }
+            
+            .cart-button {
+                background: transparent !important;
+                border: none !important;
+                color: white !important;
+            }
+            
+            .cart-button .ui-button-icon-left {
+                font-size: 1.5em;
+            }
+        </h:outputStylesheet>
+    </h:head>
+    <h:body>
+        <h:form>
+            <div class="header">
+                <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+                
+                <p:inputText styleClass="search-bar" 
+                            placeholder="Buscar productos"/>
+                
+                <div>
+                    <p:button icon="pi pi-shopping-cart"
+                             styleClass="cart-button"
+                             outcome="/shoppingCart"/>
+                    <p:commandButton icon="pi pi-user"
+                                   styleClass="cart-button"/>
+                </div>
+            </div>
+            
+            <!-- Contenido del catálogo -->
+            
+            
+            
+        </h:form>
+    </h:body>
 </html>
