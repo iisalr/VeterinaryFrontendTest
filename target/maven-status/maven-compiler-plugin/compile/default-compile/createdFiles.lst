@@ -10,6 +10,7 @@ entity\PasswordResetToken.class
 service\UserService$4.class
 service\ProductService$1.class
 controller\LoginController.class
+controller\ShoppingCartController.class
 service\DetailService.class
 service\ProductService.class
 service\UserService$2.class
