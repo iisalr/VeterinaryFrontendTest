@@ -7,7 +7,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.Bean;
 import jakarta.faces.webapp.FacesServlet;
 
-@SpringBootApplication(scanBasePackages = {"entity","controller", "service", "configuration", "filter"}, 
+@SpringBootApplication(scanBasePackages = {"controller", "service", "configuration", "filter"}, 
                       exclude = {DataSourceAutoConfiguration.class})
 public class Application extends SpringBootServletInitializer {
     
