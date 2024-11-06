@@ -1,12 +1,12 @@
 service\UserService$1.class
 configuration\SecurityConfig.class
+service\EncryptionSecurityService.class
 controller\ProductAdministratorController.class
 service\DetailService$2.class
 service\EmailService.class
 service\ProductService$3.class
 service\UserService.class
 controller\RegisterController.class
-entity\PasswordResetToken.class
 service\UserService$4.class
 service\ProductService$1.class
 controller\LoginController.class
