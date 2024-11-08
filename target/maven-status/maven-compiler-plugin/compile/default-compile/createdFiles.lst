@@ -1,10 +1,7 @@
 service\UserService$1.class
 configuration\SecurityConfig.class
-service\EncryptionSecurityService.class
-controller\ProductAdministratorController.class
 service\DetailService$2.class
 service\EmailService.class
-service\ProductService$3.class
 service\UserService.class
 controller\RegisterController.class
 service\UserService$4.class
@@ -14,9 +11,13 @@ controller\ShoppingCartController.class
 service\DetailService.class
 service\ProductService.class
 service\UserService$2.class
-service\UserService$3.class
 controller\PasswordResetController.class
-filter\SessionFilter.class
 Application.class
+controller\AppointmentController.class
+service\EncryptionSecurityService.class
+controller\ProductAdministratorController.class
+service\ProductService$3.class
+service\UserService$3.class
+filter\SessionFilter.class
 service\DetailService$1.class
 service\ProductService$2.class
