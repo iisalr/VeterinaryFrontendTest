@@ -62,6 +62,47 @@ public class ProductService implements Serializable {
         return productList;
     }
     
+    public List<ProductTO> clientProducts(String searchParam, String foodTypeParam, String medicalTypeParam,
+            String suppliesTypeParam, String orderByParam) {
+        List<ProductTO> productList = new ArrayList<>();
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            // Obtener el token de autenticación
+            String authenticationToken = getAuthenticationToken();
+            if (authenticationToken != null) {
+                headers.set("Authorization", "Bearer " + authenticationToken);
+            }
+
+            // Crear la entidad de la solicitud con los encabezados
+            HttpEntity<?> request = new HttpEntity<>(headers);
+            RestTemplate restTemplate = new RestTemplate();
+
+            // Definir la URL de la solicitud, añadiendo los parámetros
+            String url = String.format("%s/products/productsBySearchClient?searchParam=%s&foodTypeParam=%s&medicalTypeParam=%s&suppliesTypeParam=%s&orderByParam=%s",
+                    BASEURL, searchParam, foodTypeParam, medicalTypeParam, suppliesTypeParam, orderByParam);
+
+            // Hacer la solicitud HTTP GET
+            ResponseEntity<List<ProductTO>> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    new ParameterizedTypeReference<List<ProductTO>>() {
+            }
+            );
+
+            // Validar el estado de respuesta y retornar la lista de productos si es exitoso
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                return response.getBody();
+            }
+
+        } catch (RestClientException e) {
+            LOGGER.log(Level.SEVERE, "Error al obtener productos para el cliente desde el servidor", e);
+        }
+        return productList;
+    }
+    
     public ProductTO updateProduct(ProductTO product) {
         ProductTO prodcutUpdated = null;
         try {

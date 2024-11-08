@@ -1,147 +1,88 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html" xmlns:p="http://primefaces.org/ui">
-<h:head>
-    <title>Catálogo</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <link rel="stylesheet" href="resources/demo/styles/style.css" />
-    <link rel="stylesheet" href="resources/demo/styles/pages/catalogo.css" />
-</h:head>
-<h:body>
-
-    
-
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://xmlns.jcp.org/jsf/html" 
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets" 
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{catalogController.onViewLoad}" />
+    </f:metadata>
+    <h:head>
+        <title>Catálogo</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="resources/demo/styles/style.css" />
+        <link rel="stylesheet" href="resources/demo/styles/pages/catalogo.css" />
+    </h:head>
+    <h:body>
         <div class="nav">
             <div class="inner-nav">
                 <p:graphicImage value="/resources/demo/images/logo.png" height="65" />
-
                 <p:inputText styleClass="search-bar" placeholder="Buscar productos" />
-
                 <div>
                     <p:button icon="pi pi-shopping-cart" styleClass="cart-button" outcome="/shoppingCart" />
                     <p:commandButton icon="pi pi-user" styleClass="cart-button" />
                 </div>
             </div>
-
         </div>
-
-
-
 
         <div class="content">
-        <!-- Barra lateral-->
-
-        <div class="sidebar">
-            <h1 class="sidebar-title">Filtros</h1>
-
             <h:form>
-                <h3>Categorias</h3>
-                <div class="categories-checkbox-container">
-                    <div>
-                        <p:selectBooleanCheckbox value="Alimento" styleClass="sidebar-category-checkbox" />
-                        <h:outputLabel for="alimento" value="Alimento" styleClass="checkbox-label" />
-                    </div>
-                    <div>
-                        <p:selectBooleanCheckbox value="Accesorios" styleClass="sidebar-category-checkbox" />
-                        <h:outputLabel for="alimento" value="Accesorios" styleClass="checkbox-label" />
-                    </div>
-                    <div>
-                        <p:selectBooleanCheckbox value="Farmacia" styleClass="sidebar-category-checkbox" />
-                        <h:outputLabel for="alimento" value="Farmacia" styleClass="checkbox-label" />
+                <!-- Barra lateral-->
+                <div class="sidebar">
+                    <h1 class="sidebar-title">Filtros</h1>
+
+                    <div class="filters-group">
+                        <h3>Categorias</h3>
+                        <div class="categories-checkbox-container">
+                            <div>
+                                <p:selectBooleanCheckbox value="Alimento" styleClass="sidebar-category-checkbox" />
+                                <h:outputLabel for="alimento" value="Alimento" styleClass="checkbox-label" />
+                            </div>
+                            <div>
+                                <p:selectBooleanCheckbox value="Accesorios" styleClass="sidebar-category-checkbox" />
+                                <h:outputLabel for="alimento" value="Accesorios" styleClass="checkbox-label" />
+                            </div>
+                            <div>
+                                <p:selectBooleanCheckbox value="Farmacia" styleClass="sidebar-category-checkbox" />
+                                <h:outputLabel for="alimento" value="Farmacia" styleClass="checkbox-label" />
+                            </div>
+                        </div>
                     </div>
 
-
-
+                    <div class="filters-group">
+                        <h3>Por precio</h3>
+                        <div class="categories-checkbox-container">
+                            <div>
+                                <p:selectBooleanCheckbox value="De mayor a menor" styleClass="sidebar-category-checkbox" />
+                                <h:outputLabel for="mayorAMenor" value="De mayor a menor" styleClass="checkbox-label" />
+                            </div>
+                            <div>
+                                <p:selectBooleanCheckbox value="De menor a mayor" styleClass="sidebar-category-checkbox" />
+                                <h:outputLabel for="menorAMayor" value="De menor a mayor" styleClass="checkbox-label" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
+                <!-- Contenedor de productos -->
+                <div id="productsContainer" class="products-container">
+                    <ui:repeat value="#{catalogController.filteredProducts}" var="product">
+                        <div class="product-card">
+                            <p:graphicImage value="#{product.imageProduct}" styleClass="product-image"
+                                          alt="#{product.nameProduct}" />
+                            <div class="product-info">
+                                <h:outputLabel value="Price: $#{product.priceProduct}" styleClass="product-price" />
+                                <h:outputLabel value="#{product.nameProduct}" styleClass="product-name" />
+                                <h:outputLabel value="Description: #{product.descriptionProduct}"
+                                             styleClass="product-description" />
+                                <p:commandButton value="Agregar" styleClass="product-add-btn" 
+                                               actionListener="#{catalogController.addProductToShoppingCart(product)}"/>
+                            </div>
+                        </div>
+                    </ui:repeat>
+                </div>
             </h:form>
         </div>
-
-        <!-- Barra lateral-->
-
-
-        <!-- Contenido del catálogo -->
-
-        <div class="products-container">
-
-            <div class="product-card">
-                <p:graphicImage value="/resources/demo/images/product1.jpg" styleClass="product-image"
-                    alt="Product 1" />
-
-                <div class="product-info">
-                    <h:outputLabel for="product1" value="Price: $10.99" styleClass="product-price" />
-                    <h:outputLabel for="product1" value="Product 1" styleClass="
-                        product-name" />
-                    <h:outputLabel for="product1" value="Description: This is a product description
-                        for product 1." styleClass="product-description" />
-
-                    <p:commandButton value="Agregar" styleClass="product-add-btn" />
-                </div>
-            </div>
-
-            <div class="product-card">
-                <p:graphicImage value="/resources/demo/images/product1.jpg" styleClass="product-image"
-                    alt="Product 1" />
-
-                <div class="product-info">
-                    <h:outputLabel for="product1" value="Price: $10.99" styleClass="product-price" />
-                    <h:outputLabel for="product1" value="Product 1" styleClass="
-                        product-name" />
-                    <h:outputLabel for="product1" value="Description: This is a product description
-                        for product 1." styleClass="product-description" />
-
-                    <p:commandButton value="Agregar" styleClass="product-add-btn" />
-                </div>
-            </div>
-            <div class="product-card">
-                <p:graphicImage value="/resources/demo/images/product1.jpg" styleClass="product-image"
-                    alt="Product 1" />
-
-                <div class="product-info">
-                    <h:outputLabel for="product1" value="Price: $10.99" styleClass="product-price" />
-                    <h:outputLabel for="product1" value="Product 1" styleClass="
-                        product-name" />
-                    <h:outputLabel for="product1" value="Description: This is a product description
-                        for product 1." styleClass="product-description" />
-
-                    <p:commandButton value="Agregar" styleClass="product-add-btn" />
-                </div>
-            </div>
-            <div class="product-card">
-                <p:graphicImage value="/resources/demo/images/product1.jpg" styleClass="product-image"
-                    alt="Product 1" />
-
-                <div class="product-info">
-                    <h:outputLabel for="product1" value="Price: $10.99" styleClass="product-price" />
-                    <h:outputLabel for="product1" value="Product 1" styleClass="
-                        product-name" />
-                    <h:outputLabel for="product1" value="Description: This is a product description
-                        for product 1." styleClass="product-description" />
-
-                    <p:commandButton value="Agregar" styleClass="product-add-btn" />
-                </div>
-            </div>
-
-            <div class="product-card">
-                <p:graphicImage value="/resources/demo/images/product1.jpg" styleClass="product-image"
-                    alt="Product 1" />
-
-                <div class="product-info">
-                    <h:outputLabel for="product1" value="Price: $10.99" styleClass="product-price" />
-                    <h:outputLabel for="product1" value="Product 1" styleClass="
-                        product-name" />
-                    <h:outputLabel for="product1" value="Description: This is a product description
-                        for product 1." styleClass="product-description" />
-
-                    <p:commandButton value="Agregar" styleClass="product-add-btn" />
-                </div>
-            </div>
-
-        </div>
-
-    </div>
-
-</h:body>
-
+    </h:body>
 </html>

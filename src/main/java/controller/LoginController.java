@@ -14,6 +14,8 @@ import model.AuthResponse;
 import model.UserTO;
 import service.UserService;
 import java.io.IOException;
+import model.ShoppingCartTO;
+import service.ShoppingCartService;
 
 /*
 @author Isabella Lozano Ramos
@@ -26,6 +28,8 @@ public class LoginController implements Serializable {
 
     @Inject
     private UserService userService;
+    @Inject
+    private ShoppingCartService shoppingCartService;
     private AuthResponse authResponse;
     private UserTO userLogged;
     private String loginIdentifier;
@@ -59,58 +63,67 @@ public class LoginController implements Serializable {
     }
 
     public String login() {
-    if (!validateLogin()) {
-        return null;
-    }
-    try {
-        this.authResponse = userService.login(loginIdentifier, loginPassword);
-        if (authResponse != null && authResponse.getToken() != null) {
-            userLogged = authResponse.getUser();
-            logger.log(Level.INFO, "Usuario {0} ha iniciado sesión exitosamente", userLogged.getNameUser());
-            
-            FacesContext context = FacesContext.getCurrentInstance();
-            HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
-            
-            context.getExternalContext().getSessionMap().put("userLogged", userLogged);
-            session.setAttribute("authToken", authResponse.getToken());
-            String redirectUrl = (String) session.getAttribute("login_redirect");
-            session.removeAttribute("login_redirect");
-            
-            clearLoginFields();
-            if (redirectUrl != null && !redirectUrl.equals("/login.xhtml")) {
-                try {
-                    context.getExternalContext().redirect(
-                            context.getExternalContext().getRequestContextPath() + redirectUrl);
-                    return null;
-                } catch (IOException e) {
-                    logger.log(Level.WARNING, "Error en redirección a {0}", redirectUrl);
-                }
-            }
-            String defaultRedirect = userLogged.getTypeUser().getCodeDetail().equals("CLIENT_USER") 
-                    ? "/catalog.xhtml" 
-                    : "/productAdministrator.xhtml";
-            
-            try {
-                context.getExternalContext().redirect(
-                        context.getExternalContext().getRequestContextPath() + defaultRedirect);
-                return null;
-            } catch (IOException e) {
-                return defaultRedirect + "?faces-redirect=true";
-            }
-        } else {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "Credenciales inválidas. Por favor, verifique sus datos."));
+        if (!validateLogin()) {
             return null;
         }
-    } catch (Exception e) {
-        logger.log(Level.SEVERE, "Error en el login", e);
-        FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                        "Error al iniciar sesión. Por favor, intente más tarde."));
-        return null;
+        try {
+            this.authResponse = userService.login(loginIdentifier, loginPassword);
+            if (authResponse != null && authResponse.getToken() != null) {
+                userLogged = authResponse.getUser();
+
+                logger.log(Level.INFO, "Usuario {0} ha iniciado sesión exitosamente", userLogged.getNameUser());
+
+                FacesContext context = FacesContext.getCurrentInstance();
+                HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
+
+                context.getExternalContext().getSessionMap().put("userLogged", userLogged);
+                session.setAttribute("authToken", authResponse.getToken());
+                ShoppingCartTO shoppingCart;
+                shoppingCart = shoppingCartService.getShoppingCartByUser(userLogged);
+                if (shoppingCart == null) {
+                    shoppingCart = new ShoppingCartTO();
+                    shoppingCart.setUserShoppingCart(userLogged);
+                    shoppingCart.setProductsShoppingCart("");
+                    shoppingCartService.createShoppingCart(shoppingCart);
+                }
+                String redirectUrl = (String) session.getAttribute("login_redirect");
+                session.removeAttribute("login_redirect");
+
+                clearLoginFields();
+                if (redirectUrl != null && !redirectUrl.equals("/login.xhtml")) {
+                    try {
+                        context.getExternalContext().redirect(
+                                context.getExternalContext().getRequestContextPath() + redirectUrl);
+                        return null;
+                    } catch (IOException e) {
+                        logger.log(Level.WARNING, "Error en redirección a {0}", redirectUrl);
+                    }
+                }
+                String defaultRedirect = userLogged.getTypeUser().getCodeDetail().equals("CLIENT_USER")
+                        ? "/catalog.xhtml"
+                        : "/productAdministrator.xhtml";
+
+                try {
+                    context.getExternalContext().redirect(
+                            context.getExternalContext().getRequestContextPath() + defaultRedirect);
+                    return null;
+                } catch (IOException e) {
+                    return defaultRedirect + "?faces-redirect=true";
+                }
+            } else {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+                                "Credenciales inválidas. Por favor, verifique sus datos."));
+                return null;
+            }
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error en el login", e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+                            "Error al iniciar sesión. Por favor, intente más tarde."));
+            return null;
+        }
     }
-}
 
     public String logout() {
         try {
@@ -219,4 +232,13 @@ public class LoginController implements Serializable {
     public void setLoginPassword(String loginPassword) {
         this.loginPassword = loginPassword;
     }
+
+    public ShoppingCartService getShoppingCartService() {
+        return shoppingCartService;
+    }
+
+    public void setShoppingCartService(ShoppingCartService shoppingCartService) {
+        this.shoppingCartService = shoppingCartService;
+    }
+
 }
