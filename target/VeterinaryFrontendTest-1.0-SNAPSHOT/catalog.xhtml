@@ -15,20 +15,32 @@
         <link rel="stylesheet" href="resources/demo/styles/pages/catalogo.css" />
     </h:head>
     <h:body>
-        <div class="nav">
-            <div class="inner-nav">
-                <p:graphicImage value="/resources/demo/images/logo.png" height="65" />
-                <p:inputText styleClass="search-bar" placeholder="Buscar productos" />
-                <div>
-                    <p:button icon="pi pi-shopping-cart" styleClass="cart-button" outcome="/shoppingCart" />
-                    <p:commandButton icon="pi pi-user" styleClass="cart-button" />
+        <!-- Navbar Form -->
+        <h:form id="navForm">
+            <div class="nav">
+                <div class="inner-nav">
+                    <p:graphicImage value="/resources/demo/images/logo.png" height="65" />
+                    <p:inputText id="searchInput" 
+                                 styleClass="search-bar" 
+                                 placeholder="Buscar productos"
+                                 value="#{catalogController.tempSearchText}">
+                        <p:ajax event="keyup" 
+                                listener="#{catalogController.onSearch}" 
+                                delay="500"
+                                update="mainForm:productGrid" />
+                    </p:inputText>
+                    <div>
+                        <p:button icon="pi pi-shopping-cart" styleClass="cart-button" outcome="/shoppingCart" />
+                        <p:commandButton icon="pi pi-user" styleClass="cart-button" />
+                    </div>
                 </div>
             </div>
-        </div>
+        </h:form>
 
-        <div class="content">
-            <h:form>
-                <!-- Barra lateral-->
+        <!-- Main Content Form -->
+        <h:form id="mainForm">
+            <div class="content">
+                <!-- Sidebar Filters -->
                 <div class="sidebar">
                     <h1 class="sidebar-title">Filtros</h1>
 
@@ -36,16 +48,34 @@
                         <h3>Categorias</h3>
                         <div class="categories-checkbox-container">
                             <div>
-                                <p:selectBooleanCheckbox value="Alimento" styleClass="sidebar-category-checkbox" />
-                                <h:outputLabel for="alimento" value="Alimento" styleClass="checkbox-label" />
+                                <p:selectBooleanCheckbox id="foodCheck" 
+                                                         styleClass="sidebar-category-checkbox"
+                                                         value="#{catalogController.foodFilterSelected}">
+                                    <p:ajax listener="#{catalogController.onCategoryFilterChange}" 
+                                            update="productGrid" />
+                                </p:selectBooleanCheckbox>
+                                <h:outputLabel for="foodCheck" value="Alimento" 
+                                               styleClass="checkbox-label" />
                             </div>
                             <div>
-                                <p:selectBooleanCheckbox value="Accesorios" styleClass="sidebar-category-checkbox" />
-                                <h:outputLabel for="alimento" value="Accesorios" styleClass="checkbox-label" />
+                                <p:selectBooleanCheckbox id="suppliesCheck" 
+                                                         styleClass="sidebar-category-checkbox"
+                                                         value="#{catalogController.suppliesFilterSelected}">
+                                    <p:ajax listener="#{catalogController.onCategoryFilterChange}" 
+                                            update="productGrid" />
+                                </p:selectBooleanCheckbox>
+                                <h:outputLabel for="suppliesCheck" value="Accesorios" 
+                                               styleClass="checkbox-label" />
                             </div>
                             <div>
-                                <p:selectBooleanCheckbox value="Farmacia" styleClass="sidebar-category-checkbox" />
-                                <h:outputLabel for="alimento" value="Farmacia" styleClass="checkbox-label" />
+                                <p:selectBooleanCheckbox id="medicalCheck" 
+                                                         styleClass="sidebar-category-checkbox"
+                                                         value="#{catalogController.medicalFilterSelected}">
+                                    <p:ajax listener="#{catalogController.onCategoryFilterChange}" 
+                                            update="productGrid" />
+                                </p:selectBooleanCheckbox>
+                                <h:outputLabel for="medicalCheck" value="Farmacia" 
+                                               styleClass="checkbox-label" />
                             </div>
                         </div>
                     </div>
@@ -54,35 +84,52 @@
                         <h3>Por precio</h3>
                         <div class="categories-checkbox-container">
                             <div>
-                                <p:selectBooleanCheckbox value="De mayor a menor" styleClass="sidebar-category-checkbox" />
-                                <h:outputLabel for="mayorAMenor" value="De mayor a menor" styleClass="checkbox-label" />
+                                <p:selectBooleanCheckbox id="orderAsc" 
+                                                         styleClass="sidebar-category-checkbox"
+                                                         value="#{catalogController.ascendingSelected}">
+                                    <p:ajax listener="#{catalogController.onPriceOrderChange}" 
+                                            update="orderDesc productGrid" />
+                                </p:selectBooleanCheckbox>
+                                <h:outputLabel for="orderAsc" value="De mayor a menor" 
+                                               styleClass="checkbox-label" />
                             </div>
                             <div>
-                                <p:selectBooleanCheckbox value="De menor a mayor" styleClass="sidebar-category-checkbox" />
-                                <h:outputLabel for="menorAMayor" value="De menor a mayor" styleClass="checkbox-label" />
+                                <p:selectBooleanCheckbox id="orderDesc" 
+                                                         styleClass="sidebar-category-checkbox"
+                                                         value="#{catalogController.descendingSelected}">
+                                    <p:ajax listener="#{catalogController.onPriceOrderChange}" 
+                                            update="orderAsc productGrid" />
+                                </p:selectBooleanCheckbox>
+                                <h:outputLabel for="orderDesc" value="De menor a mayor" 
+                                               styleClass="checkbox-label" />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Contenedor de productos -->
-                <div id="productsContainer" class="products-container">
+                <!-- Product Grid -->
+                <p:outputPanel id="productGrid" styleClass="products-container">
                     <ui:repeat value="#{catalogController.filteredProducts}" var="product">
                         <div class="product-card">
-                            <p:graphicImage value="#{product.imageProduct}" styleClass="product-image"
-                                          alt="#{product.nameProduct}" />
+                            <p:graphicImage name="#{product.imageProduct}" 
+                                            library="demo"  
+                                            styleClass="product-image"
+                                            alt="#{product.nameProduct}" />
                             <div class="product-info">
-                                <h:outputLabel value="Price: $#{product.priceProduct}" styleClass="product-price" />
-                                <h:outputLabel value="#{product.nameProduct}" styleClass="product-name" />
+                                <h:outputLabel value="Price: $#{product.priceProduct}" 
+                                               styleClass="product-price" />
+                                <h:outputLabel value="#{product.nameProduct}" 
+                                               styleClass="product-name" />
                                 <h:outputLabel value="Description: #{product.descriptionProduct}"
-                                             styleClass="product-description" />
-                                <p:commandButton value="Agregar" styleClass="product-add-btn" 
-                                               actionListener="#{catalogController.addProductToShoppingCart(product)}"/>
+                                               styleClass="product-description" />
+                                <p:commandButton value="Agregar" 
+                                                 styleClass="product-add-btn" 
+                                                 actionListener="#{catalogController.addProductToShoppingCart(product)}"/>
                             </div>
                         </div>
                     </ui:repeat>
-                </div>
-            </h:form>
-        </div>
+                </p:outputPanel>
+            </div>
+        </h:form>
     </h:body>
 </html>

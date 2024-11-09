@@ -1,10 +1,10 @@
 package controller;
 
-
 import jakarta.annotation.PostConstruct;
 import jakarta.inject.Named;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpSession;
@@ -22,7 +22,7 @@ import service.ShoppingCartService;
 
 @Named("catalogController")
 @ViewScoped
-public class CatalogController implements Serializable{
+public class CatalogController implements Serializable {
 
     private static final Logger LOGGER = Logger.getLogger(CatalogController.class.getName());
 
@@ -32,6 +32,13 @@ public class CatalogController implements Serializable{
     private String medicalTypeParam;
     private String suppliesTypeParam;
     private String orderByParam;
+    private String tempSearchText;
+
+    private boolean foodFilterSelected;
+    private boolean suppliesFilterSelected;
+    private boolean medicalFilterSelected;
+    private boolean ascendingSelected;
+    private boolean descendingSelected;
 
     @Inject
     private ProductService productService;
@@ -45,14 +52,44 @@ public class CatalogController implements Serializable{
     @PostConstruct
     public void init() {
         filteredProducts = new ArrayList<>();
+        tempSearchText = "";
         searchParam = "EMPTY";
         foodTypeParam = "EMPTY";
         medicalTypeParam = "EMPTY";
         suppliesTypeParam = "EMPTY";
         orderByParam = "EMPTY";
 
+        foodFilterSelected = false;
+        suppliesFilterSelected = false;
+        medicalFilterSelected = false;
+        ascendingSelected = false;
+        descendingSelected = false;
     }
-    
+
+    public void onCategoryFilterChange(AjaxBehaviorEvent event) {
+        updateTypeParams();
+        loadProducts();
+    }
+
+    public void onPriceOrderChange(AjaxBehaviorEvent event) {
+        if (ascendingSelected) {
+            descendingSelected = false;
+            orderByParam = "ASC";
+        } else if (descendingSelected) {
+            ascendingSelected = false;
+            orderByParam = "DESC";
+        } else {
+            orderByParam = "EMPTY";
+        }
+        loadProducts();
+    }
+
+    private void updateTypeParams() {
+        foodTypeParam = foodFilterSelected ? "FOOD" : "EMPTY";
+        medicalTypeParam = medicalFilterSelected ? "MEDICAL" : "EMPTY";
+        suppliesTypeParam = suppliesFilterSelected ? "SUPPLIES" : "EMPTY";
+    }
+
     public void onViewLoad() {
         try {
             if (filteredProducts.isEmpty()) {
@@ -63,7 +100,7 @@ public class CatalogController implements Serializable{
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Aviso", "No se pudieron cargar los productos"));
         }
     }
-    
+
     public void addProductToShoppingCart(ProductTO product) {
         try {
             UserTO userLogged = null;
@@ -141,36 +178,45 @@ public class CatalogController implements Serializable{
         }
     }
 
-public void loadProducts() {
-    try {
-        searchParam = (searchParam == null || searchParam.trim().isEmpty()) ? "EMPTY" : searchParam.trim();
-        foodTypeParam = (foodTypeParam == null || foodTypeParam.trim().isEmpty()) ? "EMPTY" : foodTypeParam.trim().toUpperCase();
-        medicalTypeParam = (medicalTypeParam == null || medicalTypeParam.trim().isEmpty()) ? "EMPTY" : medicalTypeParam.trim().toUpperCase();
-        suppliesTypeParam = (suppliesTypeParam == null || suppliesTypeParam.trim().isEmpty()) ? "EMPTY" : suppliesTypeParam.trim().toUpperCase();
-        orderByParam = (orderByParam == null || orderByParam.trim().isEmpty()) ? "EMPTY" : orderByParam.trim().toUpperCase();
-
-        List<ProductTO> products = productService.clientProducts(searchParam, foodTypeParam, medicalTypeParam, suppliesTypeParam, orderByParam);
-        
-        if (products == null) {
-            filteredProducts = new ArrayList<>();
-            FacesContext.getCurrentInstance().addMessage(null, 
-                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudieron cargar los productos"));
-            return;
+    public void onSearch(AjaxBehaviorEvent event) {
+        if (tempSearchText != null && !tempSearchText.trim().isEmpty()) {
+            searchParam = tempSearchText.trim();
+        } else {
+            searchParam = "EMPTY";
         }
-
-        filteredProducts = products;
-
-        if (filteredProducts.isEmpty()) {
-            FacesContext.getCurrentInstance().addMessage(null, 
-                new FacesMessage(FacesMessage.SEVERITY_INFO, "Información", "No se encontraron productos con los filtros seleccionados"));
-        }
-
-    } catch (Exception e) {
-        filteredProducts = new ArrayList<>();
-        FacesContext.getCurrentInstance().addMessage(null, 
-            new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Ocurrió un error al cargar los productos"));
+        loadProducts();
     }
-}
+
+    public void loadProducts() {
+        try {
+            searchParam = (searchParam == null || searchParam.trim().isEmpty()) ? "EMPTY" : searchParam.trim();
+            foodTypeParam = (foodTypeParam == null || foodTypeParam.trim().isEmpty()) ? "EMPTY" : foodTypeParam.trim().toUpperCase();
+            medicalTypeParam = (medicalTypeParam == null || medicalTypeParam.trim().isEmpty()) ? "EMPTY" : medicalTypeParam.trim().toUpperCase();
+            suppliesTypeParam = (suppliesTypeParam == null || suppliesTypeParam.trim().isEmpty()) ? "EMPTY" : suppliesTypeParam.trim().toUpperCase();
+            orderByParam = (orderByParam == null || orderByParam.trim().isEmpty()) ? "EMPTY" : orderByParam.trim().toUpperCase();
+
+            List<ProductTO> products = productService.clientProducts(searchParam, foodTypeParam, medicalTypeParam, suppliesTypeParam, orderByParam);
+
+            if (products == null) {
+                filteredProducts = new ArrayList<>();
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudieron cargar los productos"));
+                return;
+            }
+
+            filteredProducts = products;
+
+            if (filteredProducts.isEmpty()) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_INFO, "Información", "No se encontraron productos con los filtros seleccionados"));
+            }
+
+        } catch (Exception e) {
+            filteredProducts = new ArrayList<>();
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Ocurrió un error al cargar los productos"));
+        }
+    }
 
     public void setFoodTypeParam(String foodTypeParam) {
         this.foodTypeParam = foodTypeParam;
@@ -188,7 +234,10 @@ public void loadProducts() {
         this.orderByParam = orderByParam;
     }
 
-    // Métodos getters adicionales para los filtros
+    public void setSearchParam(String searchParam) {
+        this.searchParam = searchParam;
+    }
+    
     public String getSearchParam() {
         return searchParam;
     }
@@ -241,4 +290,53 @@ public void loadProducts() {
         this.filteredProducts = filteredProducts;
     }
 
+    public boolean isFoodFilterSelected() {
+        return foodFilterSelected;
+    }
+
+    public void setFoodFilterSelected(boolean foodFilterSelected) {
+        this.foodFilterSelected = foodFilterSelected;
+    }
+
+    public boolean isSuppliesFilterSelected() {
+        return suppliesFilterSelected;
+    }
+
+    public void setSuppliesFilterSelected(boolean suppliesFilterSelected) {
+        this.suppliesFilterSelected = suppliesFilterSelected;
+    }
+
+    public boolean isMedicalFilterSelected() {
+        return medicalFilterSelected;
+    }
+
+    public void setMedicalFilterSelected(boolean medicalFilterSelected) {
+        this.medicalFilterSelected = medicalFilterSelected;
+    }
+
+    public boolean isAscendingSelected() {
+        return ascendingSelected;
+    }
+
+    public void setAscendingSelected(boolean ascendingSelected) {
+        this.ascendingSelected = ascendingSelected;
+    }
+
+    public boolean isDescendingSelected() {
+        return descendingSelected;
+    }
+
+    public void setDescendingSelected(boolean descendingSelected) {
+        this.descendingSelected = descendingSelected;
+    }
+
+    public String getTempSearchText() {
+        return tempSearchText;
+    }
+
+    public void setTempSearchText(String tempSearchText) {
+        this.tempSearchText = tempSearchText;
+    }
+    
+    
 }
