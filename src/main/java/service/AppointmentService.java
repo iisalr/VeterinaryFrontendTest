@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import model.AppointmentTO;
 import model.Util;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -63,6 +64,45 @@ public class AppointmentService implements Serializable{
             LOGGER.log(Level.SEVERE, "Error al obtener detalles del servidor", e);
         }
         return datesList;
+    }
+    
+    public AppointmentTO createAppointment(AppointmentTO appointment) {
+        if (appointment == null) {
+            throw new IllegalArgumentException("Appointment cannot be null");
+        }
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            
+            String authenticationToken = getAuthenticationToken();
+            if (authenticationToken != null) {
+                headers.set("Authorization", "Bearer " + authenticationToken);
+            }
+            
+            HttpEntity<AppointmentTO> request = new HttpEntity<>(appointment, headers);
+
+            RestTemplate restTemplate = new RestTemplate();
+            ResponseEntity<AppointmentTO> response = restTemplate.exchange(
+                    BASEURL + "/appointments/createAppointment",
+                    HttpMethod.POST,
+                    request,
+                    new ParameterizedTypeReference<AppointmentTO>() {
+            }
+            );
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                return response.getBody();
+            } else {
+                LOGGER.log(Level.WARNING,
+                        "Invalid HTTP status: {0}",
+                        response.getStatusCodeValue());
+                throw new RuntimeException("Failed to register appointment. Invalid HTTP status: "
+                        + response.getStatusCodeValue());
+            }
+
+        } catch (RestClientException e) {
+            LOGGER.log(Level.SEVERE, "Error registering appointment", e);
+            throw new RuntimeException("Failed to register appointment", e);
+        }
     }
     
     private String getAuthenticationToken() {
