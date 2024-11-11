@@ -2,162 +2,256 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:p="http://primefaces.org/ui">
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+   
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{shoppingCartController.onViewLoad}" />
+    </f:metadata>
     <h:head>
         <title>Carrito de Compras</title>
         <h:outputStylesheet>
             body {
-                margin: 0;
-                padding: 0;
-                font-family: Arial, sans-serif;
-                background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
             }
-            
+
             .header {
-                background: #003B7E;
-                padding: 1rem 2rem;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: #003B7E;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             }
-            
+
             .search-bar {
-                flex: 1;
-                max-width: 600px;
-                margin: 0 2rem;
-                border-radius: 20px;
-                padding: 0.5rem 1rem;
+            flex: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
             }
-            
+
             .cart-button {
-                background: transparent !important;
-                border: none !important;
-                color: white !important;
+            background: transparent !important;
+            border: none !important;
+            color: white !important;
             }
-            
+
             .cart-button .ui-button-icon-left {
-                font-size: 1.5em;
+            font-size: 1.5em;
             }
-            
+
             .cart-container {
-                display: flex;
-                padding: 2rem;
-                gap: 2rem;
-                max-width: 1900px;
-                margin: 20 auto;
+            display: flex;
+            padding: 2rem;
+            gap: 2rem;
+            max-width: 1900px;
+            margin: 20px auto;
             }
-            
+
             .cart-items {
-                flex: 2;
-                background: white;
-                padding: 2rem;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            flex: 2;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
             }
-            
+
             .cart-summary {
-                flex: 1;
-                background: white;
-                padding: 5rem;
-                border-radius: 10px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-                height: fit-content;
+            flex: 1;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            height: fit-content;
             }
-            
+
             .cart-actions {
-                display: flex;
-                justify-content: space-between;
-                margin-bottom: 2rem;
-                align-items: center;
-                padding-bottom: 1rem;
-                border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eef2f6;
             }
-            
+
             .back-button {
-                color: #003B7E !important;
-                background: transparent !important;
-                border: none !important;
-                display: flex !important;
-                align-items: center !important;
-                gap: 0.5rem !important;
-                padding: 0.5rem 1rem !important;
-                font-weight: 500 !important;
+            color: #003B7E !important;
+            background: transparent !important;
+            border: none !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            padding: 0.5rem 1rem !important;
+            font-weight: 500 !important;
             }
-            
+
             .clear-button {
-                color: #003B7E !important;
-                background: transparent !important;
-                border: 1px solid #003B7E !important;
-                padding: 0.5rem 1rem !important;
-                border-radius: 5px !important;
-                display: flex !important;
-                align-items: center !important;
-                gap: 0.5rem !important;
+            color: #003B7E !important;
+            background: transparent !important;
+            border: 1px solid #003B7E !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 5px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
             }
-            
+
             .summary-title {
-                color: #003B7E;
-                margin-bottom: 2rem;
-                font-size: 1.5rem;
-                font-weight: 600;
+            color: #003B7E;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 600;
             }
-            
+
             .summary-item {
-                display: flex;
-                justify-content: space-between;
-                margin-bottom: 5rem;
-                color: #495057;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: #495057;
             }
-            
+
             .total-divider {
-                height: 1px;
-                background: #eef2f6;
-                margin: 1rem 0;
+            height: 1px;
+            background: #eef2f6;
+            margin: 1rem 0;
             }
-            
+
             .total {
-                color: #003B7E;
-                font-size: 1.2rem;
-                font-weight: 600;
+            color: #003B7E;
+            font-size: 1.2rem;
+            font-weight: 600;
             }
-            
+
             .action-buttons {
-                margin-top: 2rem;
-                display: flex;
-                flex-direction: column;
-                gap: 1rem;
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
             }
-            
+
             .catalog-button {
-                width: 100% !important;
-                background: transparent !important;
-                border: 1px solid #003B7E !important;
-                color: #003B7E !important;
-                padding: 0.8rem !important;
-                border-radius: 5px !important;
-                font-weight: 500 !important;
+            width: 100% !important;
+            background: transparent !important;
+            border: 1px solid #003B7E !important;
+            color: #003B7E !important;
+            padding: 0.8rem !important;
+            border-radius: 5px !important;
+            font-weight: 500 !important;
             }
-            
+
             .payment-button {
-                width: 100% !important;
-                background: #003B7E !important;
-                border: none !important;
-                color: white !important;
-                padding: 0.8rem !important;
-                border-radius: 5px !important;
-                font-weight: 500 !important;
+            width: 100% !important;
+            background: #003B7E !important;
+            border: none !important;
+            color: white !important;
+            padding: 0.8rem !important;
+            border-radius: 5px !important;
+            font-weight: 500 !important;
             }
+
+            .cart-table {
+            width: 100%;
+            margin-top: 1rem;
+            }
+
+            .cart-table .ui-datatable-header {
+            background: white;
+            border: none;
+            padding: 1rem 0;
+            }
+
+            .cart-table .ui-datatable-data td {
+            padding: 1rem;
+            vertical-align: middle;
+            }
+
+            .product-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            }
+
+            .product-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            }
+
+            .quantity-spinner {
+            width: 80px !important;
+            }
+
+            .remove-button {
+            padding: 0.5rem !important;
+            background: transparent !important;
+            border: 1px solid #dc3545 !important;
+            color: #dc3545 !important;
+            }
+
+            .remove-button:hover {
+            background: #dc3545 !important;
+            color: white !important;
+            }
+
+            /* Responsive styles */
+            @media (max-width: 768px) {
+            .cart-container {
+            flex-direction: column;
+            }
+
+            .cart-items, .cart-summary {
+            width: 100%;
+            }
+
+            .search-bar {
+            display: none;
+            }
+
+            .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            }
+
+            .quantity-button {
+            width: 2rem !important;
+            height: 2rem !important;
+            padding: 0 !important;
+            background-color: #003B7E !important;
+            border-color: #003B7E !important;
+            color: white !important;
+            }
+
+            .quantity-button:disabled {
+            opacity: 0.6 !important;
+            }
+
+            .quantity-display {
+            min-width: 2rem;
+            text-align: center;
+            font-weight: bold;
+            }
+
+            .remove-button {
+            width: 2.5rem !important;
+            height: 2.5rem !important;
+            }
+            }
+
         </h:outputStylesheet>
     </h:head>
-    
+
     <h:body>
-        <h:form>
+        <h:form id="cartForm">
             <div class="header">
                 <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
-                <p:inputText styleClass="search-bar" placeholder="Buscar productos"/>
                 <div style="display: flex; gap: 1rem;">
-                   
                     <p:button icon="pi pi-user" styleClass="p-button-text cart-button"/>
                 </div>
             </div>
@@ -165,49 +259,118 @@
             <div class="cart-container">
                 <div class="cart-items">
                     <div class="cart-actions">
-                        <p:button value="Volver al catalogo" 
-                                icon="pi pi-arrow-left"
-                                styleClass="back-button"
-                                outcome="/catalog"/>
-                                
+                        <p:button value="Volver al catálogo" 
+                                  icon="pi pi-arrow-left"
+                                  styleClass="back-button"
+                                  outcome="/catalog"/>
+
                         <p:commandButton value="Vaciar carrito"
-                                       icon="pi pi-trash"
-                                       styleClass="clear-button"/>
+                                         icon="pi pi-trash"
+                                         styleClass="clear-button"
+                                         actionListener="#{shoppingCartController.clearCart}"
+                                         process="@this"
+                                         update="@form messages"
+                                         disabled="#{shoppingCartController.cartEmpty}"/>
+
                     </div>
-                    
-                    <!-- Aquí irá el contenido dinámico del carrito -->
+
+                    <p:dataTable value="#{shoppingCartController.cartProducts.entrySet().toArray()}" 
+                                 var="entry"
+                                 styleClass="cart-table"
+                                 emptyMessage="Tu carrito está vacío">
+
+                        <p:column headerText="Producto" styleClass="product-column">
+                            <div class="product-info">
+                                <p:graphicImage value="/resources/demo/images/#{entry.key.imageProduct}"
+                                                styleClass="product-image"/>
+                                <div>
+                                    <h:outputText value="#{entry.key.nameProduct}" style="font-weight: bold; display: block;"/>
+                                    <h:outputText value="#{entry.key.descriptionProduct}" 
+                                                  style="color: #666; font-size: 0.9em;"/>
+                                </div>
+                            </div>
+                        </p:column>
+
+                        <p:column headerText="Precio" style="width: 150px;">
+                            <h:outputText value="₡#{entry.key.priceProduct}">
+                                <f:convertNumber pattern="#,##0.00"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Cantidad" style="width: 150px;">
+                            <p:spinner value="#{entry.value}"
+                                       min="1"
+                                       max="99"
+                                       styleClass="quantity-spinner">
+                                <p:ajax event="change" 
+                                        listener="#{shoppingCartController.updateQuantity(entry.key, entry.value)}"
+                                        update="@form :messages"/>
+                            </p:spinner>
+                        </p:column>
+
+
+                        <p:column style="width: 70px; text-align: center">
+                            <p:commandButton icon="pi pi-trash"
+                                             styleClass="remove-button"
+                                             actionListener="#{shoppingCartController.removeProduct(entry.key)}"
+                                             process="@this"
+                                             update="@form messages"/>
+
+                        </p:column>
+                    </p:dataTable>
+
                 </div>
 
                 <div class="cart-summary">
                     <h2 class="summary-title">Resumen de tu pedido</h2>
-                    
+
                     <div class="summary-item">
                         <span>Subtotal:</span>
-                        <span>₡0</span>
+                        <span>
+                            <h:outputText value="₡#{shoppingCartController.subtotal}">
+                                <f:convertNumber pattern="#,##0.000"/>
+                            </h:outputText>
+                        </span>
                     </div>
-                    
+
                     <div class="summary-item">
                         <span>Costo de Envío:</span>
-                        <span>₡0</span>
+                        <span>
+                            <h:outputText value="₡#{shoppingCartController.shippingCost}">
+                                <f:convertNumber pattern="#,##0.000"/>
+                            </h:outputText>
+                        </span>
                     </div>
-                    
+
                     <div class="total-divider"/>
-                    
+
                     <div class="summary-item total">
                         <span>Monto total:</span>
-                        <span>₡0</span>
+                        <span>
+                            <h:outputText value="₡#{shoppingCartController.total}">
+                                <f:convertNumber pattern="#,##0.000"/>
+                            </h:outputText>
+                        </span>
                     </div>
-                    
+
                     <div class="action-buttons">
                         <p:button value="Regresar al catálogo"
-                                styleClass="catalog-button"
-                                outcome="/catalog"/>
-                                
+                                  styleClass="catalog-button"
+                                  outcome="/catalog"/>
+
                         <p:commandButton value="Procesar Pago"
-                                       styleClass="payment-button"/>
+                                         styleClass="payment-button"
+                                         disabled="#{shoppingCartController.cartEmpty}"/>
                     </div>
                 </div>
             </div>
         </h:form>
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" />
+            <p:commandButton value="Sí" type="button" styleClass="ui-confirmdialog-yes" />
+        </p:confirmDialog>
+
+        <p:growl id="messages" showDetail="true"/>
     </h:body>
 </html>

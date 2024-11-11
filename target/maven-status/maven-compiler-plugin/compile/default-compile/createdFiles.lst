@@ -1,5 +1,6 @@
 service\ProductService$4.class
 service\UserService$1.class
+service\AppointmentService$3.class
 configuration\SecurityConfig.class
 service\ShoppingCartService$1.class
 service\DetailService$2.class
@@ -23,7 +24,9 @@ Application.class
 controller\AppointmentController.class
 service\EncryptionSecurityService.class
 controller\ProductAdministratorController.class
+service\ProductService$5.class
 service\ProductService$3.class
+service\AppointmentService$4.class
 service\ShoppingCartService$3.class
 service\AppointmentService$2.class
 service\UserService$3.class
