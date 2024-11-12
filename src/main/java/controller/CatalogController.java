@@ -74,10 +74,10 @@ public class CatalogController implements Serializable {
     public void onPriceOrderChange(AjaxBehaviorEvent event) {
         if (ascendingSelected) {
             descendingSelected = false;
-            orderByParam = "ASC";
+            orderByParam = "DESC";
         } else if (descendingSelected) {
             ascendingSelected = false;
-            orderByParam = "DESC";
+            orderByParam = "ASC";
         } else {
             orderByParam = "EMPTY";
         }

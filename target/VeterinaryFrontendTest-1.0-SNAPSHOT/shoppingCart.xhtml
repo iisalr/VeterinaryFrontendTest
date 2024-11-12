@@ -4,7 +4,7 @@
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:p="http://primefaces.org/ui"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
-   
+
     <f:metadata>
         <f:event type="preRenderView" listener="#{shoppingCartController.onViewLoad}" />
     </f:metadata>
@@ -271,10 +271,11 @@
                                          process="@this"
                                          update="@form messages"
                                          disabled="#{shoppingCartController.cartEmpty}"/>
-
                     </div>
-
-                    <p:dataTable value="#{shoppingCartController.cartProducts.entrySet().toArray()}" 
+                    
+                    <!-- tabla de productos -->
+                    <p:dataTable id="productsTable" 
+                                 value="#{shoppingCartController.cartProducts.entrySet().toArray()}" 
                                  var="entry"
                                  styleClass="cart-table"
                                  emptyMessage="Tu carrito está vacío">
@@ -296,18 +297,17 @@
                                 <f:convertNumber pattern="#,##0.00"/>
                             </h:outputText>
                         </p:column>
-
                         <p:column headerText="Cantidad" style="width: 150px;">
-                            <p:spinner value="#{entry.value}"
+                            <p:spinner value="#{shoppingCartController.currentQuantity[entry.key]}"
                                        min="1"
-                                       max="99"
+                                       max="#{entry.key.stockProduct}"
                                        styleClass="quantity-spinner">
                                 <p:ajax event="change" 
-                                        listener="#{shoppingCartController.updateQuantity(entry.key, entry.value)}"
-                                        update="@form :messages"/>
+                                        listener="#{shoppingCartController.updateQuantity(entry.key, shoppingCartController.currentQuantity[entry.key])}"
+                                        process="@this"
+                                        update="@form"/>
                             </p:spinner>
                         </p:column>
-
 
                         <p:column style="width: 70px; text-align: center">
                             <p:commandButton icon="pi pi-trash"
@@ -321,47 +321,52 @@
 
                 </div>
 
+                <!-- resumen del carrito -->
                 <div class="cart-summary">
-                    <h2 class="summary-title">Resumen de tu pedido</h2>
+                    <h:panelGroup id="summaryPanel">
+                        <div class="cart-summary">
+                            <h2 class="summary-title">Resumen de tu pedido</h2>
 
-                    <div class="summary-item">
-                        <span>Subtotal:</span>
-                        <span>
-                            <h:outputText value="₡#{shoppingCartController.subtotal}">
-                                <f:convertNumber pattern="#,##0.000"/>
-                            </h:outputText>
-                        </span>
-                    </div>
+                            <div class="summary-item">
+                                <span>Subtotal:</span>
+                                <span>
+                                    <h:outputText value="₡#{shoppingCartController.subtotal}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </span>
+                            </div>
 
-                    <div class="summary-item">
-                        <span>Costo de Envío:</span>
-                        <span>
-                            <h:outputText value="₡#{shoppingCartController.shippingCost}">
-                                <f:convertNumber pattern="#,##0.000"/>
-                            </h:outputText>
-                        </span>
-                    </div>
+                            <div class="summary-item">
+                                <span>Costo de Envío:</span>
+                                <span>
+                                    <h:outputText value="₡#{shoppingCartController.shippingCost}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </span>
+                            </div>
 
-                    <div class="total-divider"/>
+                            <div class="total-divider"/>
 
-                    <div class="summary-item total">
-                        <span>Monto total:</span>
-                        <span>
-                            <h:outputText value="₡#{shoppingCartController.total}">
-                                <f:convertNumber pattern="#,##0.000"/>
-                            </h:outputText>
-                        </span>
-                    </div>
+                            <div class="summary-item total">
+                                <span>Monto total:</span>
+                                <span>
+                                    <h:outputText value="₡#{shoppingCartController.total}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </span>
+                            </div>
 
-                    <div class="action-buttons">
-                        <p:button value="Regresar al catálogo"
-                                  styleClass="catalog-button"
-                                  outcome="/catalog"/>
+                            <div class="action-buttons">
+                                <p:button value="Regresar al catálogo"
+                                          styleClass="catalog-button"
+                                          outcome="/catalog"/>
 
-                        <p:commandButton value="Procesar Pago"
-                                         styleClass="payment-button"
-                                         disabled="#{shoppingCartController.cartEmpty}"/>
-                    </div>
+                                <p:commandButton value="Procesar Pago"
+                                                 styleClass="payment-button"
+                                                 disabled="#{shoppingCartController.cartEmpty}"/>
+                            </div>
+                        </div>
+                    </h:panelGroup>
                 </div>
             </div>
         </h:form>

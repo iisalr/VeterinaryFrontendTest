@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.ProductTO;
 import model.ShoppingCartTO;
@@ -28,6 +29,7 @@ public class ShoppingCartController implements Serializable {
     private static final Logger LOGGER = Logger.getLogger(ShoppingCartController.class.getName());
 
     private Map<ProductTO, Integer> cartProducts;
+    private Map<ProductTO, Integer> currentQuantity;
     private double subtotal;
     private double shippingCost;
     private double total;
@@ -42,6 +44,7 @@ public class ShoppingCartController implements Serializable {
     @PostConstruct
     public void init() {
         cartProducts = new LinkedHashMap<>();
+        currentQuantity = new LinkedHashMap<>();
         loadCartProducts();
     }
 
@@ -49,35 +52,39 @@ public class ShoppingCartController implements Serializable {
         try {
             loadCartProducts();
         } catch (Exception e) {
-            LOGGER.severe("Error en onViewLoad: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Error en onViewLoad: {0}", e.getMessage());
         }
     }
 
+    //carga los productos del carrito desde la base de datos 
+    //procesa la cadena de productos y actualiza los mapas 
     private void loadCartProducts() {
         try {
             UserTO userLogged = getUserFromSession();
             if (userLogged != null) {
-                LOGGER.info("Usuario encontrado: " + userLogged.getIdUser());
+                LOGGER.log(Level.INFO, "Usuario encontrado: {0}", userLogged.getIdUser());
                 currentCart = shoppingCartService.getShoppingCartByUser(userLogged);
                 if (currentCart != null) {
-                    LOGGER.info("Carrito encontrado ID: " + currentCart.getIdShoppingCart());
+                    LOGGER.log(Level.INFO, "Carrito encontrado ID: {0}", currentCart.getIdShoppingCart());
                     String productsStr = currentCart.getProductsShoppingCart();
-                    LOGGER.info("Productos en carrito: " + productsStr);
+                    LOGGER.log(Level.INFO, "Productos en carrito: {0}", productsStr);
 
                     if (productsStr != null && !productsStr.trim().isEmpty()) {
                         cartProducts.clear();
+                        currentQuantity.clear();
+                        //procesa la cadena de productos "id/cantidad, id/cantidad"
                         String[] items = productsStr.split(", ");
                         for (String item : items) {
                             String[] parts = item.split("/");
                             if (parts.length == 2) {
                                 int productId = Integer.parseInt(parts[0]);
                                 int quantity = Integer.parseInt(parts[1]);
-                                LOGGER.info("Cargando producto ID: " + productId + " cantidad: " + quantity);
+                                LOGGER.log(Level.INFO, "Cargando producto ID: {0} cantidad: {1}", new Object[]{productId, quantity});
 
                                 ProductTO product = productService.getProductById(productId);
                                 if (product != null) {
                                     cartProducts.put(product, quantity);
+                                    currentQuantity.put(product, quantity);
                                 }
                             }
                         }
@@ -85,41 +92,41 @@ public class ShoppingCartController implements Serializable {
                 }
                 calculateTotals();
             }
-        } catch (Exception e) {
-            LOGGER.severe("Error cargando productos: " + e.getMessage());
-            e.printStackTrace();
+        } catch (NumberFormatException e) {
+            LOGGER.log(Level.SEVERE, "Error cargando productos: {0}", e.getMessage());
         }
     }
 
     public void removeProduct(ProductTO product) {
         try {
-            LOGGER.info("Iniciando eliminación de producto ID: " + product.getIdProduct());
+            LOGGER.log(Level.INFO, "Iniciando eliminaci\u00f3n de producto ID: {0}", product.getIdProduct());
             if (currentCart != null && cartProducts.containsKey(product)) {
                 cartProducts.remove(product);
-
+                currentQuantity.remove(product);
+  
+                //actualiza la base de datos
                 String updatedProducts = buildProductString();
-                LOGGER.info("Nueva cadena de productos: " + updatedProducts);
+                LOGGER.log(Level.INFO, "Nueva cadena de productos: {0}", updatedProducts);
 
                 currentCart.setProductsShoppingCart(updatedProducts);
                 ShoppingCartTO result = shoppingCartService.updateShoppingCart(currentCart);
 
                 if (result != null) {
-                    currentCart = result;  // Actualizar el carrito actual
+                    currentCart = result;
                     calculateTotals();
 
                     FacesContext context = FacesContext.getCurrentInstance();
                     context.addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Producto eliminado correctamente"));
 
-                    // Forzar actualización de la vista
                     context.getPartialViewContext().getRenderIds().add("cartForm");
                 } else {
                     LOGGER.severe("Error: el carrito no se actualizó correctamente");
                     throw new RuntimeException("Error updating cart");
                 }
             }
-        } catch (Exception e) {
-            LOGGER.severe("Error eliminando producto: " + e.getMessage());
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "Error eliminando producto: {0}", e.getMessage());
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo eliminar el producto"));
         }
@@ -128,59 +135,48 @@ public class ShoppingCartController implements Serializable {
     public void clearCart() {
         try {
             if (currentCart != null) {
-                LOGGER.info("Intentando vaciar carrito ID: " + currentCart.getIdShoppingCart());
+                LOGGER.log(Level.INFO, "Intentando vaciar carrito ID: {0}", currentCart.getIdShoppingCart());
                 cartProducts.clear();
+                currentQuantity.clear();
                 currentCart.setProductsShoppingCart("");
 
                 ShoppingCartTO result = shoppingCartService.updateShoppingCart(currentCart);
                 if (result != null) {
-                    currentCart = result;  // Actualizar el carrito actual
+                    currentCart = result;
                     calculateTotals();
 
                     FacesContext context = FacesContext.getCurrentInstance();
                     context.addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Carrito vaciado correctamente"));
 
-                    // Forzar actualización de la vista
                     context.getPartialViewContext().getRenderIds().add("cartForm");
                 } else {
                     LOGGER.severe("Error: el carrito no se actualizó correctamente");
                     throw new RuntimeException("Error clearing cart");
                 }
             }
-        } catch (Exception e) {
-            LOGGER.severe("Error vaciando carrito: " + e.getMessage());
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "Error vaciando carrito: {0}", e.getMessage());
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo vaciar el carrito"));
         }
     }
 
-    public int getQuantity(ProductTO product) {
-        return cartProducts.getOrDefault(product, 0);
-    }
-
-    public void setQuantity(ProductTO product, int quantity) {
-        if (quantity > 0) {
-            cartProducts.put(product, quantity);
-        }
-    }
-
-    public void updateQuantity(ProductTO product, int quantity) {
+    public void updateQuantity(ProductTO product, int newQuantity) {
         try {
-            LOGGER.info("Actualizando cantidad - Producto ID: " + product.getIdProduct()
-                    + " Cantidad anterior: " + cartProducts.get(product)
-                    + " Nueva cantidad: " + quantity);
+            LOGGER.log(Level.INFO, "Actualizando cantidad - Producto ID: {0} Nueva cantidad: {1}", new Object[]{product.getIdProduct(), newQuantity});
 
-            if (quantity < 1) {
+            if (newQuantity < 1) {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_WARN, "Aviso", "La cantidad no puede ser menor a 1"));
                 return;
             }
 
-            // Actualizar cantidad
-            cartProducts.put(product, quantity);
+            // actualiza ambos mapas
+            cartProducts.put(product, newQuantity);
+            currentQuantity.put(product, newQuantity);
 
-            // Actualizar base de datos
+            // actualiza la base de datos
             currentCart.setProductsShoppingCart(buildProductString());
             ShoppingCartTO result = shoppingCartService.updateShoppingCart(currentCart);
 
@@ -188,18 +184,19 @@ public class ShoppingCartController implements Serializable {
                 currentCart = result;
                 calculateTotals();
 
-                LOGGER.info(String.format("Cantidad actualizada - Producto: %s, Cantidad: %d, Subtotal: %.2f",
-                        product.getNameProduct(), quantity, product.getPriceProduct() * quantity));
+                LOGGER.info(String.format("Cantidad actualizada - Producto: %s, Cantidad: %d, Total: %.2f",
+                        product.getNameProduct(), newQuantity, total));
             } else {
                 throw new RuntimeException("Error al actualizar el carrito");
             }
-        } catch (Exception e) {
-            LOGGER.severe("Error en updateQuantity: " + e.getMessage());
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "Error en updateQuantity: {0}", e.getMessage());
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo actualizar la cantidad"));
         }
     }
 
+    //contruye la cadena de productos para almacenar en la bd como "id/cantidad, id/cantidad"
     private String buildProductString() {
         StringBuilder sb = new StringBuilder();
         boolean first = true;
@@ -218,7 +215,6 @@ public class ShoppingCartController implements Serializable {
     private void calculateTotals() {
         LOGGER.info("Calculando totales...");
         try {
-            // Calcular subtotal
             subtotal = 0;
             for (Map.Entry<ProductTO, Integer> entry : cartProducts.entrySet()) {
                 double productPrice = entry.getKey().getPriceProduct();
@@ -230,17 +226,18 @@ public class ShoppingCartController implements Serializable {
                         entry.getKey().getNameProduct(), productPrice, quantity, productSubtotal));
             }
 
-            // Calcular envío y total
+            //costo de envio fijo de 2000
             shippingCost = !cartProducts.isEmpty() ? 2000.0 : 0.0;
             total = subtotal + shippingCost;
 
             LOGGER.info(String.format("Totales finales - Subtotal: %.2f, Envío: %.2f, Total: %.2f",
                     subtotal, shippingCost, total));
         } catch (Exception e) {
-            LOGGER.severe("Error en calculateTotals: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "Error en calculateTotals: {0}", e.getMessage());
         }
     }
 
+           //obtiene el usuario logueado de la sesion
     private UserTO getUserFromSession() {
         try {
             FacesContext context = FacesContext.getCurrentInstance();
@@ -251,9 +248,17 @@ public class ShoppingCartController implements Serializable {
                 }
             }
         } catch (Exception e) {
-            LOGGER.severe("Error obteniendo usuario de sesión: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "Error obteniendo usuario de sesi\u00f3n: {0}", e.getMessage());
         }
         return null;
+    }
+
+    public Map<ProductTO, Integer> getCurrentQuantity() {
+        return currentQuantity;
+    }
+
+    public void setCurrentQuantity(Map<ProductTO, Integer> currentQuantity) {
+        this.currentQuantity = currentQuantity;
     }
 
     public ShoppingCartTO getCurrentCart() {
