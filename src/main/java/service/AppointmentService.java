@@ -33,7 +33,7 @@ public class AppointmentService implements Serializable {
     private static final String BASEURL = "http://localhost:8080/VeterinaryBackendTest/api";
     private static final Logger LOGGER = Logger.getLogger(AppointmentService.class.getName());
 
-    public List<Timestamp> existingAppointmentsByDate(Timestamp currentTimestamp) {
+    public List<Timestamp> existingAppointmentsByDate(Timestamp currentTimestamp, Integer establishmentIdParam) {
         List<Timestamp> datesList = null;
         try {
             HttpHeaders headers = new HttpHeaders();
@@ -47,8 +47,8 @@ public class AppointmentService implements Serializable {
             HttpEntity<List<Timestamp>> request = new HttpEntity<>(headers);
             RestTemplate restTemplate = new RestTemplate();
 
-            String url = String.format("%s/appointments/datesAppointments?localDateTime=%s",
-                    BASEURL, currentTimestamp);
+            String url = String.format("%s/appointments/datesAppointmentsByEstablishment?localDateTime=%s&establishmentIdParam=%s",
+                    BASEURL, currentTimestamp, establishmentIdParam);
 
             ResponseEntity<List<Timestamp>> response = restTemplate.exchange(
                     url,
