@@ -251,9 +251,6 @@
         <h:form id="cartForm">
             <div class="header">
                 <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
-                <div style="display: flex; gap: 1rem;">
-                    <p:button icon="pi pi-user" styleClass="p-button-text cart-button"/>
-                </div>
             </div>
 
             <div class="cart-container">
@@ -282,8 +279,9 @@
 
                         <p:column headerText="Producto" styleClass="product-column">
                             <div class="product-info">
-                                <p:graphicImage value="/resources/demo/images/#{entry.key.imageProduct}"
-                                                styleClass="product-image"/>
+                                <p:graphicImage name="#{entry.key.imageProduct}" 
+                                            library="demo"  
+                                            styleClass="product-image" />
                                 <div>
                                     <h:outputText value="#{entry.key.nameProduct}" style="font-weight: bold; display: block;"/>
                                     <h:outputText value="#{entry.key.descriptionProduct}" 
