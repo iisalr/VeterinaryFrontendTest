@@ -14,8 +14,8 @@
         <link rel="stylesheet" href="resources/demo/styles/style.css" />
         <link rel="stylesheet" href="resources/demo/styles/pages/catalogo.css" />
     </h:head>
+
     <h:body>
-        <!-- Navbar Form -->
         <h:form id="navForm">
             <div class="nav">
                 <div class="inner-nav">
@@ -30,8 +30,14 @@
                                 update="mainForm:productGrid" />
                     </p:inputText>
                     <div>
-                        <p:button icon="pi pi-shopping-cart" styleClass="cart-button" outcome="/shoppingCart" />
-                        <p:commandButton icon="pi pi-user" styleClass="cart-button" />
+                        <p:button icon="pi pi-calendar" 
+                                  styleClass="appointment-button" 
+                                  outcome="appointment" />
+                        <p:button icon="pi pi-shopping-cart" 
+                                  styleClass="cart-button" 
+                                  outcome="/shoppingCart" />
+                        <p:commandButton icon="pi pi-user" 
+                                         styleClass="cart-button" />
                     </div>
                 </div>
             </div>

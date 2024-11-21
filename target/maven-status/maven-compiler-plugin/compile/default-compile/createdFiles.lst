@@ -29,6 +29,7 @@ service\ProductService$3.class
 service\AppointmentService$4.class
 service\ShoppingCartService$3.class
 service\AppointmentService$2.class
+service\AppointmentService$5.class
 service\UserService$3.class
 filter\SessionFilter.class
 service\DetailService$1.class

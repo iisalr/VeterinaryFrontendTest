@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://xmlns.jcp.org/jsf/html" 
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <h:head>
+        <title>Cita Agendada</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                background-color: #003B76;
+            }
+            
+            .success-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 20px;
+            }
+            
+            .check-circle {
+                background-color: rgba(255, 255, 255, 0.2);
+                border-radius: 50%;
+                width: 100px;
+                height: 100px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+            
+            .success-text {
+                color: white;
+                font-size: 2rem;
+                margin: 20px 0;
+            }
+            
+            .custom-button {
+                background-color: white !important;
+                color: #003B76 !important;
+                border: none !important;
+                width: 200px;
+                font-weight: bold !important;
+            }
+            
+            .custom-button:hover {
+                background-color: #f0f0f0 !important;
+            }
+        </style>
+    </h:head>
+
+    <h:body>
+        <div class="success-container">
+            <div class="check-circle">
+                <i class="pi pi-check" style="font-size: 3rem; color: white;"></i>
+            </div>
+            
+            <h1 class="success-text">Cita agendada con éxito</h1>
+            
+            <h:form>
+                <p:commandButton value="Listo" 
+                               action="#{appointmentController.redirectToCatalog}"
+                               styleClass="custom-button"/>
+            </h:form>
+        </div>
+    </h:body>
+</html>

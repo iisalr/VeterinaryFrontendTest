@@ -367,15 +367,11 @@
             <div id="logoutMenu" class="logout-menu">
                 <a href="#" class="menu-item">
                     <i class="pi pi-user"></i>
-                    Opciones
-                </a>
-                <a href="#" class="menu-item">
-                    <i class="pi pi-cog"></i>
-                    Opciones
+                    Perfil
                 </a>
                 <div class="menu-separator"></div>
                 <p:commandLink styleClass="menu-item" 
-                               action="#{loginController.logout}">
+                               action="#{loginController.logout}" style="color: var(--primary-color) !important">
                     <i class="pi pi-sign-out"></i>
                     Cerrar Sesión
                 </p:commandLink>

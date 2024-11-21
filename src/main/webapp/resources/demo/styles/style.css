@@ -30,6 +30,15 @@
   font-family: "Futura", sans-serif !important;
 }
 
+/* Preserve PrimeFaces icon fonts */
+.pi {
+  font-family: "PrimeIcons" !important;
+}
+
+.ui-button-icon {
+  font-family: "PrimeIcons" !important;
+}
+
 .title {
   font-size: 2.5rem;
   font-weight: bold;
