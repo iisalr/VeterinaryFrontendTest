@@ -25,6 +25,8 @@ import model.UserTO;
 import org.primefaces.PrimeFaces;
 import org.primefaces.model.file.UploadedFile;
 import service.AppointmentService;
+import service.DetailService;
+import service.EstablishmentService;
 
 /*
 @author Isabella Lozano Ramos
@@ -37,6 +39,12 @@ public class AppointmentController implements Serializable {
 
     @Inject
     private AppointmentService appointmentService;
+    
+    @Inject
+    private EstablishmentService establishmentService;
+    
+    @Inject
+    private DetailService detailService;
 
     // Campos de formulario
     private Integer selectedPetType;
@@ -115,15 +123,15 @@ public class AppointmentController implements Serializable {
                 logger.log(Level.INFO, "Token found in session");
 
                 // Cargar los datos en orden
-                petTypes = appointmentService.getPetTypes();
+                petTypes = detailService.detailsByMaster("TYPE_ANIMAL");
                 logger.log(Level.INFO, "Pet types loaded: {0}",
                         petTypes != null ? petTypes.size() : 0);
 
-                appointmentTypes = appointmentService.getAppointmentTypes();
+                appointmentTypes = detailService.detailsByMaster("TYPE_APPOINTMENT");
                 logger.log(Level.INFO, "Appointment types loaded: {0}",
                         appointmentTypes != null ? appointmentTypes.size() : 0);
 
-                establishmentsList = appointmentService.getEstablishments();
+                establishmentsList = establishmentService.getEstablishments();
                 logger.log(Level.INFO, "Establishments loaded: {0}",
                         establishmentsList != null ? establishmentsList.size() : 0);
 
