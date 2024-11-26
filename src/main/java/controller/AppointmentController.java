@@ -184,11 +184,8 @@ public class AppointmentController implements Serializable {
             availableTimeSlots = new ArrayList<>(ALL_TIME_SLOTS);
 
             if (selectedDate != null && selectedEstablishmentId != null) {
-                // Convertir la fecha seleccionada a Calendar para manipulación
                 Calendar cal = Calendar.getInstance();
                 cal.setTime(selectedDate);
-
-                // Establecer la hora específica si está seleccionada
                 if (selectedTime != null) {
                     String[] timeParts = selectedTime.split(":");
                     cal.set(Calendar.HOUR_OF_DAY, Integer.parseInt(timeParts[0]));
