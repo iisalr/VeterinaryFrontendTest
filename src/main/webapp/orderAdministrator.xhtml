@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{orderAdministratorController.onViewLoad}" />
+    </f:metadata>
+    <h:head>
+        <title>Administrar Ordenes</title>
+        <style type="text/css">
+            :root {
+                --primary-color: #003D7A;
+                --secondary-color: #f8f9fa;
+                --accent-color: #5fb83d;
+                --danger-color: #dc3545;
+                --text-light: #ffffff;
+                --sidebar-width: 300px;
+            }
+
+            body {
+                background-color: #f5f5f5;
+                margin: 0;
+                padding: 0;
+                font-family: system-ui, -apple-system, sans-serif;
+                overflow-x: hidden;
+            }
+
+            .layout-wrapper {
+                display: flex;
+                min-height: 100vh;
+                position: relative;
+                padding-top: 60px;
+            }
+
+            .header-section {
+                background-color: var(--primary-color);
+                color: var(--text-light);
+                padding: 1rem 2rem;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 999;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            .header-text {
+                font-size: 2.5em;
+                color: var(--text-light);
+                margin: 0;
+                text-align: center;
+                font-weight: 700;
+            }
+
+            .menu-toggle {
+                position: fixed !important;
+                left: 1rem !important;
+                top: 1rem !important;
+                z-index: 1002 !important;
+                background-color: transparent !important;
+                border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                color: white !important;
+                padding: 0.5rem 1rem !important;
+                border-radius: 4px !important;
+            }
+
+            .menu-toggle:hover {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+            }
+
+            .logout-menu {
+                position: fixed;
+                left: 1rem;
+                top: 4rem;
+                background-color: white;
+                border-radius: 4px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                z-index: 1002;
+                min-width: 200px;
+                display: none;
+            }
+
+            .logout-menu.active {
+                display: block;
+            }
+
+            .menu-item {
+                padding: 0.8rem 1rem;
+                color: var(--primary-color);
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                transition: background-color 0.3s ease;
+                cursor: pointer;
+            }
+
+            .menu-item:hover {
+                background-color: var(--secondary-color);
+            }
+
+            .menu-separator {
+                height: 1px;
+                background-color: #eee;
+                margin: 0.5rem 0;
+            }
+
+            .filter-toggle {
+                position: fixed !important;
+                right: 1rem !important;
+                top: 1rem !important;
+                z-index: 1002 !important;
+                background-color: transparent !important;
+                border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                color: white !important;
+                padding: 0.5rem 1rem !important;
+                border-radius: 4px !important;
+            }
+
+            .filter-sidebar {
+                position: fixed;
+                right: 0;
+                top: 0;
+                height: 100vh;
+                width: var(--sidebar-width);
+                background-color: white;
+                box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                z-index: 1001;
+                padding: 4rem 1.5rem 1.5rem 1.5rem;
+                overflow-y: auto;
+            }
+
+            .filter-sidebar.active {
+                transform: translateX(0);
+            }
+
+            .filter-section {
+                margin-top: 1rem;
+            }
+
+            .filter-section h3 {
+                color: var(--primary-color);
+                margin-bottom: 1.5rem;
+                font-size: 1.2em;
+                font-weight: 600;
+            }
+
+            .filter-item {
+                margin-bottom: 1.5rem;
+            }
+
+            .filter-item label {
+                display: block;
+                margin-bottom: 0.5rem;
+                color: #333;
+                font-weight: 500;
+            }
+
+            .main-content {
+                flex: 1;
+                padding: 2rem;
+                margin-right: 0;
+                transition: margin-right 0.3s ease;
+            }
+
+            .main-content.filter-active {
+                margin-right: var(--sidebar-width);
+            }
+
+            .order-table {
+                background: white;
+                border-radius: 15px;
+                overflow: hidden;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                width: 100vw; /* Anchura completa de la pantalla */
+                margin-left: 0;
+                padding-left: 0;
+                box-sizing: border-box;
+            }
+
+            .ui-datatable {
+                border: none !important;
+            }
+
+            .ui-datatable thead th {
+                background-color: var(--primary-color) !important;
+                color: white !important;
+                padding: 0.5rem !important;
+                border: none !important;
+                font-weight: 500 !important;
+            }
+
+            .ui-datatable tbody td {
+                padding: 1.8rem !important;
+                border-bottom: 1px solid #eee !important;
+                vertical-align: middle !important;
+            }
+
+            .product-image {
+                width: 100px;
+                height: 100px;
+                object-fit: contain;
+                border-radius: 4px;
+            }
+
+            .action-buttons {
+                display: flex;
+                gap: 0.5rem;
+                justify-content: center;
+            }
+
+            .control-button {
+                width: 36px !important;
+                height: 36px !important;
+                border-radius: 4px !important;
+            }
+
+            .control-button.danger {
+                background-color: var(--danger-color) !important;
+                border-color: var(--danger-color) !important;
+            }
+
+            .control-button.danger:hover {
+                background-color: #c82333 !important;
+            }
+
+            .main-actions {
+                display: flex;
+                justify-content: center;
+                gap: 1rem;
+                margin-top: 2rem;
+                padding: 1rem;
+                background-color: white;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            }
+
+            .main-button {
+                background-color: var(--primary-color) !important;
+                border: none !important;
+                padding: 1rem 2rem !important;
+                min-width: 200px !important;
+                border-radius: 4px !important;
+                font-weight: 500 !important;
+            }
+
+            .main-button.danger {
+                background-color: var(--danger-color) !important;
+            }
+
+            .ui-dialog {
+                border-radius: 8px;
+                overflow: hidden;
+            }
+
+            .dialog-content {
+                padding: 1.5rem;
+            }
+
+            .dialog-buttons {
+                display: flex;
+                justify-content: flex-end;
+                gap: 1rem;
+                margin-top: 1.5rem;
+                padding-top: 1rem;
+                border-top: 1px solid #eee;
+            }
+
+            .dialog-field {
+                display: flex;
+                flex-direction: column;
+                margin-bottom: 1em; /* Espacio opcional entre campos */
+            }
+
+            .dialog-field label {
+                margin-bottom: 0.5em; /* Espacio opcional entre el título y el campo */
+            }
+
+
+            .product-dialog .ui-dialog-content {
+                max-height: 80vh; /* Limita la altura a un 80% del viewport */
+                /* overflow-y: auto; /* Agrega desplazamiento solo si el contenido es demasiado largo */
+            }
+
+            .add-button {
+                background-color: #003366 !important;
+                border-color: #003366 !important;
+            }
+
+            .add-button:hover {
+                background-color: #5fb83d !important;
+                border-color: #5fb83d !important;
+                box-shadow: 0 2px 4px rgba(112, 205, 70, 0.2) !important;
+            }
+
+
+            @media (max-width: 768px) {
+                .header-text {
+                    font-size: 1.8em;
+                }
+
+                .filter-sidebar {
+                    width: 100%;
+                }
+
+                .main-content.filter-active {
+                    margin-right: 0;
+                }
+
+                .main-actions {
+                    flex-direction: column;
+                }
+
+                .main-button {
+                    width: 100% !important;
+                }
+            }
+
+            .fixed-messages {
+                position: fixed !important;
+                top: 20px !important;
+                right: 20px !important;
+                z-index: 9999 !important;
+                width: auto !important;
+                min-width: 300px !important;
+                max-width: 350px !important;
+            }
+        </style>
+        <script type="text/javascript">
+            function toggleMenu() {
+                document.getElementById('logoutMenu').classList.toggle('active');
+            }
+
+            function toggleFilters() {
+                document.getElementById('filterSidebar').classList.toggle('active');
+                document.querySelector('.main-content').classList.toggle('filter-active');
+            }
+
+            document.addEventListener('click', function (event) {
+                const menu = document.getElementById('logoutMenu');
+                const menuButton = document.getElementById('menuButton');
+                if (menu.classList.contains('active') &amp;&amp; !menu.contains(event.target) &amp;&amp; !menuButton.contains(event.target)) {
+                    menu.classList.remove('active');
+                }
+            });
+        </script>
+    </h:head>
+    <h:body>
+        <div class="layout-wrapper">
+            <div class="header-section">
+                <h1 class="header-text">Administrar Ordenes</h1>
+            </div>
+
+            <h:form>
+                <p:commandButton id="menuButton"
+                                 icon="pi pi-bars"
+                                 styleClass="menu-toggle"
+                                 onclick="toggleMenu()"
+                                 value="Menú"/>
+
+                <div id="logoutMenu" class="logout-menu">
+                    <a href="#" class="menu-item">
+                        <i class="pi pi-user"></i>
+                        Perfil
+                    </a>
+                    <div class="menu-separator"></div>
+                    <p:commandLink styleClass="menu-item" 
+                                   action="#{loginController.logout}"
+                                   style="color: var(--primary-color) !important">
+                        <i class="pi pi-sign-out"></i>
+                        Cerrar Sesión
+                    </p:commandLink>
+                </div>
+
+                <p:commandButton id="filterButton"
+                                 icon="pi pi-filter"
+                                 styleClass="filter-toggle" 
+                                 onclick="toggleFilters()"
+                                 value="Filtros"/>
+            </h:form>
+            <div id="filterSidebar" class="filter-sidebar">
+                <h:form id="filterForm">
+                    <div class="filter-section">
+                        <h3>Filtros</h3>
+                        <div class="filter-item">
+                            <label>Estado</label>
+                            <p:selectOneMenu value="#{orderAdministratorController.statusParam}"
+                                             style="width: 100%">
+                                <f:selectItem itemLabel="Todos los estados" itemValue="EMPTY" />
+                                <f:selectItems value="#{orderAdministratorController.statusOrderList}" 
+                                               var="status"
+                                               itemLabel="#{status.valueDetail}" 
+                                               itemValue="#{status.codeDetail}" />
+                                <p:ajax listener="#{orderAdministratorController.updateOrderData()}" 
+                                        update=":form:orderTable"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="filter-item">
+                            <label>Tipo de Filtro de Fecha</label>
+                            <p:selectOneMenu value="#{orderAdministratorController.dateFilterType}"
+                                             style="width: 100%">
+                                <f:selectItem itemLabel="Fecha Exacta" itemValue="EXACT" />
+                                <f:selectItem itemLabel="Rango de Fechas" itemValue="RANGE" />
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="filter-item">
+                            <label>Fecha de Inicio</label>
+                            <p:calendar id="FirstDate" value="#{orderAdministratorController.firstDateFilter}" 
+                                        pattern="dd/MM/yyyy">
+                            </p:calendar>
+                        </div>
+                        <div class="filter-item">
+                            <label>Fecha Final</label>
+                            <p:calendar id="SecondDate" 
+                                        value="#{orderAdministratorController.secondDateFilter}"
+                                        rendered="#{orderAdministratorController.dateFilterType == 'RANGE'}" 
+                                        pattern="dd/MM/yyyy">
+                            </p:calendar>
+                        </div>
+                        <div class="filter-item">
+                            <p:commandButton value="Aplicar Filtros"
+                                             action="#{orderAdministratorController.updateOrderData()}"
+                                             update=":form:orderTable"
+                                             styleClass="main-button"/>
+                        </div>
+                    </div>
+                </h:form>
+            </div>
+
+            <div class="main-content">
+                <div class="order-table">
+                    <h:form id="form">
+                        <p:dataTable id="orderTable"
+                                     var="order" 
+                                     value="#{orderAdministratorController.orderList}"
+                                     selection="#{orderAdministratorController.selectedOrder}"
+                                     rowKey="#{order.idOrder}"
+                                     selectionMode="single"
+                                     paginator="true"
+                                     rows="7"
+                                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                     currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords} ordenes"
+                                     paginatorPosition="bottom">
+
+                            <p:ajax event="rowSelect" update=":form:modifyButton"/>
+                            <p:ajax event="rowUnselect" update=":form:modifyButton"/>
+
+                            <p:column headerText="Cliente">
+                                <h:outputText value="#{order.userOrder.nameUser}"/>
+                            </p:column>
+                            <p:column headerText="Numero de Telefono">
+                                <h:outputText value="#{order.userOrder.phoneUser}"/>
+                            </p:column>
+                            <p:column headerText="Correo Electronico">
+                                <h:outputText value="#{order.userOrder.emailUser}"/>
+                            </p:column>
+                            <p:column headerText="Estado">
+                                <h:outputText value="#{order.statusOrder.valueDetail}"/>
+                            </p:column>
+                            <p:column headerText="Fecha">
+                                <h:outputText value="#{order.dateOrder}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                                </h:outputText>
+                            </p:column>
+                        </p:dataTable>
+
+                        <div class="main-actions">
+                            <p:commandButton id="modifyButton" 
+                                             value="Modificar Pedido"
+                                             styleClass="add-button"
+                                             onclick="PF('editDialog').show()" 
+                                             icon="pi pi-pencil"
+                                             disabled="#{orderAdministratorController.selectedOrder == null}"
+                                             style="height:52px"/>
+                        </div>
+                    </h:form>
+                </div>
+            </div>
+        </div>
+    </h:body>
+</html>
