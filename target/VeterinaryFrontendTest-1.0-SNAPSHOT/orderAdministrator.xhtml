@@ -473,11 +473,18 @@
                             <p:commandButton id="modifyButton" 
                                              value="Modificar Pedido"
                                              styleClass="add-button"
-                                             onclick="PF('editDialog').show()" 
                                              icon="pi pi-pencil"
                                              disabled="#{orderAdministratorController.selectedOrder == null}"
                                              style="height:52px"/>
+                            <p:commandButton id="viewButton" 
+                                             value="Ver Detalle Pedido"
+                                             styleClass="add-button"
+                                             icon="pi pi-eye"
+                                             disabled="#{orderAdministratorController.selectedOrder == null}"
+                                             actionListener="#{orderAdministratorController.getOrderProducts(order)}"
+                                             style="height:52px"/>
                         </div>
+                        
                     </h:form>
                 </div>
             </div>

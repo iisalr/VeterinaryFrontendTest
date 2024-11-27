@@ -1,7 +1,7 @@
-
 package service;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
@@ -20,8 +20,11 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -32,11 +35,45 @@ import org.springframework.web.util.UriComponentsBuilder;
  */
 @Named
 @ApplicationScoped
-public class OrderService implements Serializable{
-    
+public class OrderService implements Serializable {
+
     private static final String BASEURL = "http://localhost:8080/VeterinaryBackendTest/api";
     private static final Logger logger = Logger.getLogger(OrderService.class.getName());
     
+    private final RestTemplate restTemplate;
+    
+    public OrderService() {
+        this.restTemplate = new RestTemplate();
+    }
+
+    public OrderTO getOrderById(Integer orderId) {
+        try {
+            logger.log(Level.INFO, "Obteniendo orden con ID: {0}", orderId);
+
+            ResponseEntity<OrderTO> response = restTemplate.exchange(
+                    BASEURL + "/orders/ordersById?idParam=" + orderId,
+                    HttpMethod.GET,
+                    null,
+                    OrderTO.class
+            );
+
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                OrderTO order = response.getBody();
+                logger.log(Level.INFO, "Orden encontrada para usuario: {0}",
+                        order.getUserOrder().getNameUser());
+                return order;
+            } else {
+                logger.log(Level.WARNING, "Orden no encontrada. Status: {0}",
+                        response.getStatusCode());
+                return null;
+            }
+
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error getting order", e);
+            throw new RuntimeException("Error getting order", e);
+        }
+    }
+
     public List<OrderTO> administrationOrders(
             Timestamp firstExactlyDateTime,
             Timestamp secondExactlyDateTime,
@@ -51,100 +88,175 @@ public class OrderService implements Serializable{
             }
             HttpEntity<?> request = new HttpEntity<>(headers);
             RestTemplate restTemplate = new RestTemplate();
-            
-            // Construir la URL base
+
             UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(BASEURL + "/orders/ordersBySearchAdmin");
-            
-            // Añadir parámetros solo si existen
+
             if (firstExactlyDateTime != null) {
                 DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
                 String firstFormattedDate = dateFormat.format(new Date(firstExactlyDateTime.getTime()));
                 builder.queryParam("firstExactlyDateTime", firstFormattedDate);
             }
-            
+
             if (secondExactlyDateTime != null) {
                 DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
                 String secondFormattedDate = dateFormat.format(new Date(secondExactlyDateTime.getTime()));
                 builder.queryParam("secondExactlyDateTime", secondFormattedDate);
             }
-            
-            // Siempre añadir el statusParam
-            builder.queryParam("statusParam", 
-                (statusParam == null || statusParam.isEmpty()) ? "EMPTY" : statusParam);
-            
-            // Obtener la URL final y loggearla para debug
+
+            builder.queryParam("statusParam",
+                    (statusParam == null || statusParam.isEmpty()) ? "EMPTY" : statusParam);
+
             String finalUrl = builder.toUriString();
-            logger.log(Level.INFO, "URL de la solicitud: {0}", finalUrl);
-            
+
             ResponseEntity<List<OrderTO>> response = restTemplate.exchange(
                     finalUrl,
                     HttpMethod.GET,
                     request,
                     new ParameterizedTypeReference<List<OrderTO>>() {
             });
-            
+
             if (Util.validateHttpStatus(response.getStatusCodeValue())) {
                 return response.getBody();
             }
-            
-            // Loggear el código de estado si no es exitoso
-            logger.log(Level.WARNING, "Código de estado HTTP: {0}", response.getStatusCodeValue());
-            
         } catch (RestClientException e) {
             logger.log(Level.SEVERE, "Error al obtener ordenes del servidor: {0}", e.getMessage());
         }
         return orderList;
     }
-    
-    public OrderTO createOrder(OrderTO order) {
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
 
-            String authToken = getAuthenticationToken();
-            if (authToken != null) {
-                headers.set("Authorization", "Bearer " + authToken);
+    public OrderTO productsByOrder(OrderTO order) {
+        if (order == null) {
+            logger.log(Level.WARNING, "Order cannot be null");
+            throw new IllegalArgumentException("Order must not be null");
+        }
+
+        if (order == null || order.getUserOrder() == null) {
+            logger.log(Level.WARNING, "Order is missing required fields");
+            throw new IllegalArgumentException("Order must have orderId and userId");
+        }
+
+        try {
+            String authenticationToken = getAuthenticationToken();
+            if (authenticationToken == null || authenticationToken.trim().isEmpty()) {
+                logger.log(Level.SEVERE, "Authentication token is invalid");
             }
 
+            if (BASEURL == null || BASEURL.trim().isEmpty()) {
+                logger.log(Level.SEVERE, "Base URL is not configured");
+                throw new IllegalStateException("Base URL is not configured");
+            }
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", "Bearer " + authenticationToken);
+
             HttpEntity<OrderTO> request = new HttpEntity<>(order, headers);
+            String url = String.format("%s/orders/productsByorder", BASEURL);
             RestTemplate restTemplate = new RestTemplate();
 
-            String url = BASEURL + "/orders/createOrder";
-            logger.log(Level.INFO, "Creating order at: {0}", url);
+            try {
+                ResponseEntity<OrderTO> response = restTemplate.exchange(
+                        url,
+                        HttpMethod.GET,
+                        request,
+                        new ParameterizedTypeReference<OrderTO>() {
+                }
+                );
 
-            ResponseEntity<OrderTO> response = restTemplate.exchange(
+                if (response.getStatusCode() == HttpStatus.OK) {
+                    logger.log(Level.INFO, "Order products retrieved successfully");
+                    return response.getBody();
+                } else {
+                    logger.log(Level.WARNING, "Unexpected HTTP status: {0}", response.getStatusCode());
+                    return null;
+                }
+            } catch (HttpClientErrorException e) {
+                logger.log(Level.SEVERE, "Client error retrieving order products. Status: "
+                        + e.getStatusCode() + ", Error: " + e.getResponseBodyAsString(), e);
+                throw e;
+            } catch (HttpServerErrorException e) {
+                logger.log(Level.SEVERE, "Server error retrieving order products. Status: "
+                        + e.getStatusCode() + ", Error: " + e.getResponseBodyAsString(), e);
+                throw e;
+            }
+        } catch (RestClientException e) {
+            logger.log(Level.SEVERE, "Error retrieving order products", e);
+            throw e;
+        }
+    }
+
+    public Integer createOrder(OrderTO order) {
+        try {
+            String url = BASEURL + "/orders/createOrder";
+            logger.log(Level.INFO, "Iniciando creación de orden...");
+            logger.log(Level.INFO, "URL del endpoint: {0}", url);
+
+            String token = null;
+            FacesContext context = FacesContext.getCurrentInstance();
+            if (context != null) {
+                ExternalContext externalContext = context.getExternalContext();
+                HttpSession session = (HttpSession) externalContext.getSession(false);
+                if (session != null) {
+                    token = (String) session.getAttribute("authToken");
+                    logger.log(Level.INFO, "Token encontrado en sesión: {0}", token != null);
+                }
+            }
+
+            if (token == null || token.isEmpty()) {
+                logger.severe("No se encontró token de autenticación en la sesión");
+                throw new RuntimeException("No se encontró token de autenticación");
+            }
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", "Bearer " + token);
+
+            logger.log(Level.INFO, "Token agregado a los headers de la petición");
+
+            // Crear la petición con los headers
+            HttpEntity<OrderTO> request = new HttpEntity<>(order, headers);
+
+            logger.log(Level.INFO, "Enviando petición autenticada al servidor...");
+            ResponseEntity<Integer> response = restTemplate.exchange(
                     url,
                     HttpMethod.POST,
                     request,
-                    OrderTO.class
+                    Integer.class
             );
 
-            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
-                logger.log(Level.INFO, "Order created successfully");
-                return response.getBody();
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                Integer orderId = response.getBody();
+                logger.log(Level.INFO, "Orden creada exitosamente con ID: {0}", orderId);
+                return orderId;
+            } else {
+                logger.warning("La respuesta no fue exitosa o el body está vacío");
+                return null;
             }
 
-        } catch (RestClientException e) {
-            logger.log(Level.SEVERE, "Error creating order: {0}", e.getMessage());
-            throw e;
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            logger.log(Level.SEVERE, "Error HTTP del cliente: {0}, Respuesta: {1}",
+                    new Object[]{e.getStatusCode(), e.getResponseBodyAsString()});
+            throw new RuntimeException("Error en la petición HTTP: " + e.getMessage(), e);
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error creando orden: {0}", e.getMessage());
+            throw new RuntimeException("Error creating order: " + e.getMessage(), e);
         }
-        return null;
     }
-    
+
     public OrderTO updateOrder(OrderTO order) {
-        if (order == null || order.getIdOrder()<= 0) {
+        if (order == null || order.getIdOrder() <= 0) {
             throw new IllegalArgumentException("Invalid order");
         }
 
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            
+
             String authenticationToken = getAuthenticationToken();
             if (authenticationToken != null) {
                 headers.set("Authorization", "Bearer " + authenticationToken);
             }
-            
+
             HttpEntity<OrderTO> request = new HttpEntity<>(order, headers);
 
             RestTemplate restTemplate = new RestTemplate();
@@ -152,7 +264,8 @@ public class OrderService implements Serializable{
                     BASEURL + "/orders/updateOrder",
                     HttpMethod.PUT,
                     request,
-                    new ParameterizedTypeReference<OrderTO>() {}
+                    new ParameterizedTypeReference<OrderTO>() {
+            }
             );
 
             if (Util.validateHttpStatus(response.getStatusCodeValue())) {
@@ -165,7 +278,7 @@ public class OrderService implements Serializable{
         }
         return null;
     }
-    
+
     private String getAuthenticationToken() {
         try {
             FacesContext context = FacesContext.getCurrentInstance();

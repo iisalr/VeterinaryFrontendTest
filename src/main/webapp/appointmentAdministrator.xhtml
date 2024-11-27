@@ -1,0 +1,403 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui">
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{appointmentAdministratorController.onViewLoad}" />
+    </f:metadata>
+    <h:head>
+        <title>Administrador de Citas</title>
+        <link rel="stylesheet" href="resources/demo/styles/pages/appointmentAdministrator.css"/>
+
+        <h:outputScript>
+            function toggleFilterSidebar() {
+            var sidebar = document.querySelector('.filter-sidebar');
+            var mainContent = document.querySelector('.main-content');
+
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('filter-active');
+            }
+        </h:outputScript>
+    </h:head>
+
+    <h:body>
+        <f:metadata>
+            <f:viewAction action="#{appointmentAdministratorController.onViewLoad()}" />
+        </f:metadata>
+
+        <div class="layout-wrapper">
+            <!-- Header Section -->
+            <div class="header-section">
+                <h1 class="header-text">Administrar Citas</h1>
+
+                <!-- Filter Toggle Button -->
+                <p:commandButton icon="pi pi-filter" styleClass="filter-toggle" 
+                                 type="button" onclick="toggleFilterSidebar()" title="Toggle Filters" />
+            </div>
+
+            <!-- Filter Form -->
+            <h:form id="filterForm">
+                <!-- Sidebar Filter -->
+                <div class="filter-sidebar">
+                    <div class="filter-sidebar-header">
+                        <h3>Filtros</h3>
+                        <p:commandButton icon="pi pi-times" styleClass="filter-close-button" 
+                                         type="button" onclick="toggleFilterSidebar()" title="Cerrar Filtros" />
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-item">
+                            <p:outputLabel for="startDateFilter" value="Desde:" />
+                            <p:calendar id="startDateFilter" 
+                                        value="#{appointmentAdministratorController.firstExactlyDateTime}" 
+                                        showOn="button"
+                                        pattern="yyyy-MM-dd HH:mm:ss" 
+                                        placeholder="Fecha de inicio"
+                                        timeOnly="false"
+                                        stepMinute="30">
+                                <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss" />
+                            </p:calendar>
+                        </div>
+
+                        <div class="filter-item">
+                            <p:outputLabel for="endDateFilter" value="Hasta:" />
+                            <p:calendar id="endDateFilter" 
+                                        value="#{appointmentAdministratorController.secondExactlyDateTime}" 
+                                        showOn="button"
+                                        pattern="yyyy-MM-dd HH:mm:ss" 
+                                        placeholder="Fecha de fin"
+                                        timeOnly="false"
+                                        stepMinute="30">
+                                <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss" />
+                            </p:calendar>
+                        </div>
+
+                        <div class="filter-item">
+                            <p:outputLabel for="appointmentTypeFilter" value="Tipo de Cita:" />
+                            <p:selectOneMenu id="appointmentTypeFilter" 
+                                             value="#{appointmentAdministratorController.appointmentTypeParam}"
+                                             >
+                                <f:selectItem itemLabel="Todos" itemValue="#{null}" />
+                                <f:selectItems value="#{appointmentAdministratorController.appointmentTypes}" 
+                                               var="appointmentType"
+                                               itemLabel="#{appointmentType.valueDetail}" 
+                                               itemValue="#{appointmentType.codeDetail}" />
+                            </p:selectOneMenu>
+                        </div>
+
+                        <div class="filter-item">
+                            <p:outputLabel for="establishmentFilter" value="Establecimiento:" />
+                            <p:selectOneMenu id="establishmentFilter" 
+                                             value="#{appointmentAdministratorController.establishmentIdParam}"
+                                             >
+                                <f:selectItem itemLabel="Todos" itemValue="#{null}" />
+                                <f:selectItems value="#{appointmentAdministratorController.establishmentsList}" 
+                                               var="establishment"
+                                               itemLabel="#{establishment.nameEstablishment}" 
+                                               itemValue="#{establishment.idEstablishment}" />
+                            </p:selectOneMenu>
+                        </div>
+
+                        <div class="filter-actions">
+                            <p:commandButton value="Buscar" 
+                                             actionListener="#{appointmentAdministratorController.loadAdminAppointments()}"
+                                             update=":appointmentTableForm:appointmentTable :filterForm:filterMessages"
+                                             icon="pi pi-search"/>
+
+                            <p:commandButton value="Limpiar Filtros" 
+                                             actionListener="#{appointmentAdministratorController.clearFilterFields()}" 
+                                             update="@form :appointmentTableForm:appointmentTable" 
+                                             styleClass="secondary-button" 
+                                             icon="pi pi-refresh"/>
+                        </div>
+                    </div>
+                </div>
+                <!-- Messages específicos para filtros -->
+                <p:growl id="filterMessages" showDetail="true" />
+            </h:form>
+
+            <!-- Table Form -->
+            <h:form id="appointmentTableForm">
+                <div class="main-content">
+                    <p:dataTable id="appointmentTable" 
+                                 value="#{appointmentAdministratorController.adminAppointments}" 
+                                 var="appointment" 
+                                 paginator="true" 
+                                 rows="10" 
+                                 emptyMessage="No hay citas registradas"
+                                 styleClass="product-table">
+                        <p:column headerText="ID">
+                            <h:outputText value="#{appointment.idAppointment}" />
+                        </p:column>
+                        <p:column headerText="Usuario">
+                            <h:outputText value="#{appointment.userAppointment.nameUser}" />
+                        </p:column>
+                        <p:column headerText="Mascota">
+                            <h:outputText value="#{appointment.petAppointment.valueDetail}" />
+                        </p:column>
+                        <p:column headerText="Fecha">
+                            <h:outputText value="#{appointment.dateAppointment}">
+                                <f:convertDateTime pattern="dd-MM-yyyy HH:mm" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Tipo">
+                            <h:outputText value="#{appointment.typeAppointment.valueDetail}" />
+                        </p:column>
+                        <p:column headerText="Estado">
+                            <h:outputText value="#{appointment.statusAppointment.valueDetail}" />
+                        </p:column>
+                        <p:column headerText="Establecimiento">
+                            <h:outputText value="#{appointment.establishmentAppointment.nameEstablishment}" />
+                        </p:column>
+                        <p:column headerText="Acciones" styleClass="action-buttons">
+                            <p:commandButton icon="pi pi-pencil" 
+                                             update=":editAppointmentForm:appointmentEditDetailDialog"
+                                             oncomplete="PF('editAppointmentDialog').show()"
+                                             styleClass="control-button"
+                                             onclick="#{appointmentAdministratorController.convertTimestampToDate(appointment.dateAppointment)}">
+                                <f:setPropertyActionListener value="#{appointment}" 
+                                                             target="#{appointmentAdministratorController.selectedAppointment}" />
+                            </p:commandButton>
+                        </p:column>
+
+                    </p:dataTable>
+
+                    <!-- Button to Add New Appointment -->
+                    <div class="main-actions">
+                        <p:commandButton value="Nueva Cita" 
+                                         onclick="PF('newAppointmentDialog').show()"
+                                         styleClass="main-button add-button" />
+                    </div>
+                </div>
+                <!-- Messages específicos para la tabla -->
+                <p:growl id="tableMessages" showDetail="true" />
+            </h:form>
+
+            <!-- New Appointment Form -->
+            <h:form id="newAppointmentForm">
+                <p:dialog header="Nueva Cita" widgetVar="newAppointmentDialog" 
+                          modal="true" resizable="false" styleClass="product-dialog">
+                    <p:outputPanel id="appointmentDetailDialog" styleClass="dialog-content">
+                        <div class="dialog-grid">
+                            <div class="dialog-field">
+                                <p:outputLabel for="selectedPetType" value="Mascota:" />
+                                <p:selectOneMenu id="selectedPetType" 
+                                                 value="#{appointmentAdministratorController.selectedPetType}" 
+                                                 required="true" 
+                                                 requiredMessage="Debe seleccionar un tipo de mascota">
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
+                                    <f:selectItems value="#{appointmentAdministratorController.petTypes}" 
+                                                   var="petType"
+                                                   itemLabel="#{petType.valueDetail}" 
+                                                   itemValue="#{petType.idDetail}" />
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="selectedAppointmentType" value="Tipo de Cita:" />
+                                <p:selectOneMenu id="selectedAppointmentType" 
+                                                 value="#{appointmentAdministratorController.selectedAppointmentType}" 
+                                                 required="true" 
+                                                 requiredMessage="Debe seleccionar un tipo de cita">
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
+                                    <f:selectItems value="#{appointmentAdministratorController.appointmentTypes}" 
+                                                   var="appointmentType"
+                                                   itemLabel="#{appointmentType.valueDetail}" 
+                                                   itemValue="#{appointmentType.idDetail}" />
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="selectedEstablishmentId" value="Establecimiento:" />
+                                <p:selectOneMenu id="selectedEstablishmentId" 
+                                                 value="#{appointmentAdministratorController.selectedEstablishmentId}" 
+                                                 required="true" 
+                                                 requiredMessage="Debe seleccionar un establecimiento">
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
+                                    <f:selectItems value="#{appointmentAdministratorController.establishmentsList}" 
+                                                   var="establishment"
+                                                   itemLabel="#{establishment.nameEstablishment}" 
+                                                   itemValue="#{establishment.idEstablishment}" />
+                                    <p:ajax event="change" 
+                                            listener="#{appointmentAdministratorController.onEstablishmentChange}" 
+                                            update="appointmentDate timeSlots" />
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="appointmentDate" value="Fecha:" />
+                                <p:calendar id="appointmentDate" 
+                                            value="#{appointmentAdministratorController.selectedDate}" 
+                                            required="true" 
+                                            requiredMessage="Debe seleccionar una fecha"
+                                            mindate="#{appointmentAdministratorController.minDate}"
+                                            maxdate="#{appointmentAdministratorController.maxDate}"
+                                            pattern="dd/MM/yyyy">
+                                    <p:ajax event="dateSelect" 
+                                            listener="#{appointmentAdministratorController.onDateSelect}" 
+                                            update="timeSlots" />
+                                </p:calendar>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="timeSlots" value="Hora:" />
+                                <p:selectOneMenu id="timeSlots" 
+                                                     value="#{appointmentAdministratorController.selectedTime}"
+                                                     required="true"
+                                                     >
+                                        <f:selectItem itemLabel="Seleccione hora" itemValue="" />
+                                        <f:selectItems value="#{appointmentAdministratorController.availableTimeSlots}"
+                                                       var="time"
+                                                       itemLabel="#{time}"
+                                                       itemValue="#{time}" />
+                                    </p:selectOneMenu>
+
+                            </div>
+
+
+                            <div class="dialog-field" 
+                                 rendered="#{appointmentAdministratorController.showVaccineBook}">
+                                <p:outputLabel for="vaccineBook" value="Libro de Vacunas:" />
+                                <p:fileUpload id="vaccineBook" 
+                                              value="#{appointmentAdministratorController.vaccineBook}" 
+                                              mode="simple" 
+                                              skinSimple="true"
+                                              allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
+                                              invalidFileMessage="Solo se permiten imágenes (gif, jpg, jpeg, png)"
+                                              required="true"
+                                              requiredMessage="Debe adjuntar el libro de vacunas" />
+                            </div>
+                        </div>
+
+                        <div class="dialog-buttons">
+                            <p:commandButton value="Guardar" 
+                                             actionListener="#{appointmentAdministratorController.scheduleAppointment}" 
+                                             update=":appointmentTableForm:appointmentTable :newAppointmentForm:newAppointmentMessages" 
+                                             styleClass="main-button" />
+                            <p:commandButton value="Cancelar" 
+                                             onclick="PF('newAppointmentDialog').hide()" 
+                                             immediate="true" 
+                                             styleClass="secondary-button" />
+                        </div>
+                    </p:outputPanel>
+                    <!-- Messages específicos para nuevo appointment -->
+                    <p:growl id="newAppointmentMessages" showDetail="true" />
+                </p:dialog>
+            </h:form>
+
+            <h:form id="editAppointmentForm">
+                <p:dialog header="Editar Cita" widgetVar="editAppointmentDialog" 
+                          modal="true" resizable="false" styleClass="product-dialog">
+                    <p:outputPanel id="appointmentEditDetailDialog" styleClass="dialog-content">
+                        <div class="dialog-grid">
+                            <div class="dialog-field">
+                                <p:outputLabel for="selectedPetTypeEdit" value="Mascota:" />
+                                <p:selectOneMenu id="selectedPetTypeEdit" 
+                                                 value="#{appointmentAdministratorController.selectedAppointment.petAppointment.codeDetail}" 
+                                                 required="true" 
+                                                 requiredMessage="Debe seleccionar un tipo de mascota">
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
+                                    <f:selectItems value="#{appointmentAdministratorController.petTypes}" 
+                                                   var="petType"
+                                                   itemLabel="#{petType.valueDetail}" 
+                                                   itemValue="#{petType.codeDetail}" />
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="selectedAppointmentTypeEdit" value="Tipo de Cita:" />
+                                <p:selectOneMenu id="selectedAppointmentTypeEdit" 
+                                                 value="#{appointmentAdministratorController.selectedAppointment.typeAppointment.codeDetail}" 
+                                                 required="true" 
+                                                 requiredMessage="Debe seleccionar un tipo de cita">
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
+                                    <f:selectItems value="#{appointmentAdministratorController.appointmentTypes}" 
+                                                   var="appointmentType"
+                                                   itemLabel="#{appointmentType.valueDetail}" 
+                                                   itemValue="#{appointmentType.codeDetail}" />
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="selectedEstablishmentIdEdit" value="Establecimiento:" />
+                                <p:selectOneMenu id="selectedEstablishmentIdEdit" 
+                                                 value="#{appointmentAdministratorController.selectedAppointment.establishmentAppointment.nameEstablishment}" 
+                                                 required="true" 
+                                                 requiredMessage="Debe seleccionar un establecimiento">
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
+                                    <f:selectItems value="#{appointmentAdministratorController.establishmentsList}" 
+                                                   var="establishment"
+                                                   itemLabel="#{establishment.nameEstablishment}" 
+                                                   itemValue="#{establishment.nameEstablishment}" />
+                                    <p:ajax event="change" 
+                                            listener="#{appointmentAdministratorController.onEstablishmentChange}" 
+                                            update="appointmentDateEdit availableTimeSlotsEdit" />
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="appointmentDateEdit" value="Fecha:" />
+                                <p:calendar id="appointmentDateEdit" 
+                                            value="#{appointmentAdministratorController.timeStampToDate}" 
+                                            required="true" 
+                                            requiredMessage="Debe seleccionar una fecha"
+                                            mindate="#{appointmentAdministratorController.minDate}"
+                                            maxdate="#{appointmentAdministratorController.maxDate}"
+                                            pattern="dd/MM/yyyy">
+                                    <p:ajax event="dateSelect" 
+                                            listener="#{appointmentAdministratorController.onDateSelect}" 
+                                            update="availableTimeSlotsEdit" />
+                                </p:calendar>
+                            </div>
+
+                            <div class="dialog-field">
+                                <p:outputLabel for="availableTimeSlotsEdit" value="Hora:" />
+                                <p:selectOneMenu id="availableTimeSlotsEdit" 
+                                                     value="#{appointmentAdministratorController.appointmentHourToEdit}"
+                                                     required="true"
+                                                     >
+                                        <f:selectItem itemLabel="Seleccione hora" itemValue="" />
+                                        <f:selectItems value="#{appointmentAdministratorController.availableTimeSlots}"
+                                                       var="time"
+                                                       itemLabel="#{time}"
+                                                       itemValue="#{time}" />
+                                    </p:selectOneMenu>
+                            </div>
+
+                            <!-- Conditional Vaccine Book Upload -->
+                            <div class="dialog-field" 
+                                 rendered="#{appointmentAdministratorController.showVaccineBook}">
+                                <p:outputLabel for="vaccineBookEdit" value="Libro de Vacunas:" />
+                                <p:fileUpload id="vaccineBookEdit" 
+                                              value="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment}" 
+                                              mode="simple" 
+                                              skinSimple="true"
+                                              allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
+                                              invalidFileMessage="Solo se permiten imágenes (gif, jpg, jpeg, png)"
+                                              required="true"
+                                              requiredMessage="Debe adjuntar el libro de vacunas" />
+                            </div>
+                        </div>
+
+                        <div class="dialog-buttons">
+                            <p:commandButton value="Guardar" 
+                                             actionListener="#{appointmentAdministratorController.updateAppointment}" 
+                                             update=":appointmentTableForm:appointmentTable :editAppointmentForm:editAppointmentMessages" 
+                                             oncomplete="if (!args.validationFailed) PF('editAppointmentDialog').hide()"
+                                             styleClass="main-button" />
+                            <p:commandButton value="Cancelar" 
+                                             onclick="PF('editAppointmentDialog').hide()" 
+                                             immediate="true" 
+                                             styleClass="secondary-button" />
+                        </div>
+                    </p:outputPanel>
+                    <!-- Messages específicos para editar appointment -->
+                    <p:growl id="editAppointmentMessages" showDetail="true" />
+                </p:dialog>
+            </h:form>
+        </div>
+    </h:body>
+</html>

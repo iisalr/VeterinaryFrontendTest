@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Vertical Buttons</title>
+    <link rel="stylesheet" href="resources/demo/styles/pages/adminPages.css"/>
+    <link rel="stylesheet" href="resources/demo/styles/style.css"/>
+</h:head>
+<h:body>
+    
+    
+    <h:form>
+        <h1>Bienvenido al Menu de Administrador</h1>
+        
+        <div class="buttons-container">
+             <!-- Button 1 -->
+            <p:commandButton value="Administrador de Productos" styleClass="btn" action="/productAdministrator.xhtml" />
+
+            <!-- Button 2 -->
+            <p:commandButton value="Administrador de Citas" styleClass="btn" action="/appointmentAdministrator.xhtml" />
+
+            <!-- Button 3 -->
+            <p:commandButton value="Usuarios (No disponible)" styleClass="btn" action="/" />
+
+            <!-- Button 4 -->
+            <p:commandButton value="Administrador de Pedidos" styleClass="btn" action="/orderAdministrator.xhtml" />
+            
+            <p:commandButton value="Establecimientos (No disponible)" styleClass="btn" action="/" />
+        
+        </div>
+           
+    </h:form>
+</h:body>
+</html>

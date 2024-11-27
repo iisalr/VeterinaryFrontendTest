@@ -1,0 +1,196 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{orderController.onPreRenderView}"/>
+    </f:metadata>
+
+    <h:head>
+        <title>Procesar Pedido</title>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <link rel="stylesheet" href="resources/demo/styles/pages/order.css"/>
+        <link rel="stylesheet" href="resources/demo/styles/style.css" />
+
+
+    </h:head>
+
+    <h:body>
+        <!-- Growl para mensajes -->
+        <p:growl id="growl" showDetail="true" life="3000"/>
+
+        <h:form id="orderForm">
+            <div class="header">
+                <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+                <div style="display: flex; gap: 1rem;">
+                    <p:button icon="pi pi-user" styleClass="p-button-text cart-button"/>
+                </div>
+            </div>
+
+            <div class="main-container">
+                <div class="left-section">
+                    <p:button value="Volver al carrito" 
+                              icon="pi pi-arrow-left" 
+                              outcome="/shoppingCart.xhtml" 
+                              styleClass="back-button"/>
+
+                    <div class="payment-section">
+                        <h2 class="section-title">Método de pago</h2>
+                        <div class="payment-option">
+                            <p:selectOneRadio value="#{orderController.paymentMethod}">
+                                <f:selectItem itemLabel="SINPE Móvil" itemValue="sinpe"/>
+                            </p:selectOneRadio>
+                            <p:graphicImage name="images/sinpe-logo.png" styleClass="payment-logo"/>
+                            <p:inputText placeholder="2222-2222" styleClass="phone-input" readonly="true" />
+
+
+                        </div>
+
+                        <div class="upload-section">
+                            <h3 class="subsection-title">Comprobante de pago</h3>
+                            <p:fileUpload value="#{orderController.file}" 
+                                          mode="simple" 
+                                          skinSimple="true"
+                                          styleClass="upload-button"
+                                          label="Subir comprobante"
+                                          allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
+                                          sizeLimit="2097152"
+                                          invalidSizeMessage="El archivo es muy grande (máx. 2MB)"
+                                          invalidFileMessage="Solo se permiten imágenes (jpg, png, gif)"/>
+                        </div>
+                    </div>
+
+                    <div class="location-section">
+                        <h2 class="section-title">Seleccione la ubicación de entrega</h2>
+
+                        <!-- Contenedor del mapa -->
+                        <div id="map"></div>
+
+                        <!-- Campos ocultos para las coordenadas -->
+                        <h:inputHidden id="lat" value="#{orderController.latitude}"/>
+                        <h:inputHidden id="lng" value="#{orderController.longitude}"/>
+
+                        <div class="location-info">
+                            <i class="pi pi-info-circle"></i>
+                            <span>Seleccione un punto dentro del área marcada para la entrega</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-summary">
+                    <h2 class="section-title">Resumen de tu pedido</h2>
+
+                    <div class="summary-item">
+                        <span>Subtotal:</span>
+                        <h:outputText value="₡#{orderController.subtotal}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Costo de Envío:</span>
+                        <h:outputText value="₡#{orderController.shippingCost}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </div>
+
+                    <div class="total-divider"/>
+
+                    <div class="summary-item total">
+                        <span>Monto total:</span>
+                        <h:outputText value="₡#{orderController.total}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </div>
+
+                    <div class="action-buttons">
+                        <p:commandButton value="Regresar al catálogo"
+                                         styleClass="return-button"
+                                         action="/catalog?faces-redirect=true"
+                                         immediate="true"/>
+                        <p:commandButton value="Finalizar Compra"
+                                         styleClass="finish-button"
+                                         action="#{orderController.completeOrder}"
+                                         update="@form growl"/>
+                        <p:commandButton value="Consultar por WhatsApp"
+                                         styleClass="whatsapp-button"
+                                         type="button"
+                                         icon="pi pi-whatsapp"
+                                         onclick="openWhatsApp()"/>
+                    </div>
+                </div>
+            </div>
+        </h:form>
+
+        <!-- Script para el mapa y WhatsApp -->
+        <h:outputScript>
+            // Inicializar mapa
+            var map = L.map('map').setView([9.9281, -84.0907], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            var marker;
+            var bounds = L.latLngBounds(
+            L.latLng(9.8, -84.2),
+            L.latLng(10.0, -83.9)
+            );
+
+            L.rectangle(bounds, {
+            color: "#00b894",
+            weight: 2,
+            fillColor: "#55efc4",
+            fillOpacity: 0.2
+            }).addTo(map);
+
+            map.setMaxBounds(bounds);
+            map.on('drag', function() {
+            map.panInsideBounds(bounds, { animate: false });
+            });
+
+            map.on('click', function(e) {
+            var lat = e.latlng.lat;
+            var lng = e.latlng.lng;
+
+            if (!bounds.contains(e.latlng)) {
+            alert('Por favor seleccione un punto dentro del área permitida');
+            return;
+            }
+
+            if (marker) {
+            marker.setLatLng(e.latlng);
+            } else {
+            marker = L.marker(e.latlng).addTo(map);
+            }
+
+            document.getElementById('orderForm:lat').value = lat;
+            document.getElementById('orderForm:lng').value = lng;
+
+            updateLocation([{name: 'lat', value: lat}, {name: 'lng', value: lng}]);
+            });
+
+            function openWhatsApp() {
+            var phoneNumber = "50688888888"; // Reemplazar con el número real
+            var total = document.querySelector('.total').textContent;
+
+            var message = "¡Hola! Necesito ayuda con mi pedido.\n" +
+            "Total del pedido: " + total + "\n" +
+            "¿Me pueden ayudar?";
+
+            var encodedMessage = encodeURIComponent(message);
+            window.open('https://wa.me/' + phoneNumber + '?text=' + encodedMessage, '_blank');
+            }
+        </h:outputScript>
+
+        <!-- RemoteCommand para actualización del mapa -->
+        <p:remoteCommand name="updateLocation" 
+                         actionListener="#{orderController.onLocationSelect}"
+                         update=":growl"/>
+    </h:body>
+</html>
