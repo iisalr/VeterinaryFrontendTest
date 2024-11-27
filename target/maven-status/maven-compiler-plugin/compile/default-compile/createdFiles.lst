@@ -7,6 +7,7 @@ service\DetailService$2.class
 service\EmailService.class
 service\ShoppingCartService.class
 service\UserService.class
+controller\AppointmentAdministratorController.class
 controller\RegisterController.class
 service\UserService$4.class
 service\ProductService$1.class
@@ -17,6 +18,7 @@ service\DetailService.class
 service\AppointmentService.class
 service\OrderService.class
 service\ProductService.class
+controller\OrderController.class
 service\ShoppingCartService$2.class
 service\UserService$2.class
 controller\CatalogController.class
@@ -32,6 +34,7 @@ controller\OrderAdministratorController.class
 service\ShoppingCartService$3.class
 service\OrderService$1.class
 service\AppointmentService$2.class
+service\OrderService$3.class
 service\EstablishmentService$1.class
 service\EstablishmentService.class
 service\UserService$3.class

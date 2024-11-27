@@ -101,7 +101,7 @@ public class LoginController implements Serializable {
                 }
                 String defaultRedirect = userLogged.getTypeUser().getCodeDetail().equals("CLIENT_USER")
                         ? "/catalog.xhtml"
-                        : "/productAdministrator.xhtml";
+                        : "/adminMenu.xhtml";
 
                 try {
                     context.getExternalContext().redirect(

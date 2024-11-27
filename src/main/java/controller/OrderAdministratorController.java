@@ -80,6 +80,13 @@ public class OrderAdministratorController implements Serializable {
             logger.log(Level.SEVERE, "Error al obtener datos de ordenes", e);
         }
     }
+    
+    public void getOrderProducts(OrderTO orderSelected){
+        if(orderSelected != null){
+            this.selectedOrder = orderSelected;
+            this.selectedOrder = orderService.productsByOrder(this.selectedOrder);
+        }
+    }
 
     public void getAllStatus() {
         try {

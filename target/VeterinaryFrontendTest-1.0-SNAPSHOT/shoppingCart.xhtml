@@ -269,19 +269,20 @@
                                          update="@form messages"
                                          disabled="#{shoppingCartController.cartEmpty}"/>
                     </div>
-                    
+
                     <!-- tabla de productos -->
                     <p:dataTable id="productsTable" 
                                  value="#{shoppingCartController.cartProducts.entrySet().toArray()}" 
                                  var="entry"
                                  styleClass="cart-table"
                                  emptyMessage="Tu carrito está vacío">
+                        
 
                         <p:column headerText="Producto" styleClass="product-column">
                             <div class="product-info">
                                 <p:graphicImage name="#{entry.key.imageProduct}" 
-                                            library="demo"  
-                                            styleClass="product-image" />
+                                                library="demo"  
+                                                styleClass="product-image" />
                                 <div>
                                     <h:outputText value="#{entry.key.nameProduct}" style="font-weight: bold; display: block;"/>
                                     <h:outputText value="#{entry.key.descriptionProduct}" 
@@ -315,6 +316,7 @@
                                              update="@form messages"/>
 
                         </p:column>
+                        
                     </p:dataTable>
 
                 </div>
@@ -361,6 +363,7 @@
 
                                 <p:commandButton value="Procesar Pago"
                                                  styleClass="payment-button"
+                                                 action="/order?faces-redirect=true"
                                                  disabled="#{shoppingCartController.cartEmpty}"/>
                             </div>
                         </div>
