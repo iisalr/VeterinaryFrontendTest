@@ -1,10 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
@@ -14,16 +10,19 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
 import java.sql.Timestamp;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.DetailTO;
 import model.MasterTO;
 import model.OrderTO;
+import model.ProductTO;
+import model.ShoppingCartProduct;
 import model.ShoppingCartTO;
 import model.UserTO;
 import service.OrderService;
+import service.ProductService;
 import service.ShoppingCartService;
 
 /**
@@ -42,6 +41,9 @@ public class OrderController implements Serializable {
     @Inject
     private ShoppingCartService shoppingCartService;
 
+    @Inject
+    private ProductService productService;
+
     private UserTO currentUser;
     private ShoppingCartTO currentCart;
     private String paymentMethod;
@@ -50,13 +52,11 @@ public class OrderController implements Serializable {
     private boolean locationSelected;
     private double subtotal;
     private double total;
-    private ObjectMapper objectMapper;
 
     @PostConstruct
     public void init() {
         try {
             locationSelected = false;
-            objectMapper = new ObjectMapper();
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error initializing controller", e);
         }
@@ -84,9 +84,37 @@ public class OrderController implements Serializable {
             // Cargar carrito y calcular totales
             currentCart = shoppingCartService.getShoppingCartByUser(currentUser);
 
+            LOGGER.log(Level.INFO, "Carrito cargado: {0}", currentCart != null ? "OK" : "NULL");
             if (currentCart != null) {
+                // Convertir el string de productos a la lista
+                if (currentCart.getProductsShoppingCart() != null && !currentCart.getProductsShoppingCart().isEmpty()) {
+                    List<ShoppingCartProduct> productList = new ArrayList<>();
+                    String[] productEntries = currentCart.getProductsShoppingCart().split(",");
+
+                    for (String entry : productEntries) {
+                        String[] parts = entry.split("/");
+                        if (parts.length == 2) {
+                            int productId = Integer.parseInt(parts[0]);
+                            int quantity = Integer.parseInt(parts[1]);
+
+                            // Obtener el producto usando el ProductService
+                            ProductTO product = productService.getProductById(productId);
+                            if (product != null) {
+                                productList.add(new ShoppingCartProduct(product, quantity));
+                            }
+                        }
+                    }
+
+                    currentCart.setProductList(productList);
+                }
+
+                LOGGER.log(Level.INFO, "String de productos: {0}", currentCart.getProductsShoppingCart());
+                LOGGER.log(Level.INFO, "Productos en carrito: {0}",
+                        currentCart.getProductList() != null ? currentCart.getProductList().size() : "NULL");
+
                 calculateTotals();
             } else {
+                LOGGER.log(Level.WARNING, "No se encontró carrito para el usuario");
                 redirect("catalog.xhtml");
             }
 
@@ -140,20 +168,29 @@ public class OrderController implements Serializable {
             order.setUserOrder(currentUser);
             order.setDateOrder(new Timestamp(System.currentTimeMillis()));
 
-            // Crear JSON de detalles con todos los datos necesarios
-            Map<String, Object> orderDetails = new HashMap<>();
-            orderDetails.put("products", currentCart.getProductsShoppingCart());
-            orderDetails.put("delivery", Map.of(
-                    "latitude", latitude,
-                    "longitude", longitude
-            ));
-            orderDetails.put("total", total);
-            orderDetails.put("subtotal", subtotal);
-            orderDetails.put("shippingCost", getShippingCost());
+            // Verificar el carrito
+            if (currentCart == null || currentCart.getProductList() == null || currentCart.getProductList().isEmpty()) {
+                addMessage(FacesMessage.SEVERITY_ERROR, "Error", "El carrito está vacío");
+                return null;
+            }
 
-            String jsonDetails = objectMapper.writeValueAsString(orderDetails);
-            order.setProductsOrder(jsonDetails);
+            //  "id/cantidad"
+            StringBuilder productsStr = new StringBuilder();
+            for (int i = 0; i < currentCart.getProductList().size(); i++) {
+                ShoppingCartProduct product = currentCart.getProductList().get(i);
+                if (i > 0) {
+                    productsStr.append(",");
+                }
+                productsStr.append(product.getProduct().getIdProduct())
+                        .append("/")
+                        .append(product.getProductCount());
+            }
 
+            order.setProductsOrder(productsStr.toString());
+
+            LOGGER.log(Level.INFO, "Productos a guardar: {0}", productsStr.toString());
+
+            // Establecer estado inicial
             DetailTO status = new DetailTO();
             status.setCodeDetail("PENDING_ORDER");
             status.setValueDetail("Pendiente");
@@ -162,6 +199,7 @@ public class OrderController implements Serializable {
             status.setMasterDetail(masterDetail);
             order.setStatusOrder(status);
 
+            // Guardar la orden
             Integer orderId = orderService.createOrder(order);
 
             if (orderId != null && orderId > 0) {
@@ -191,27 +229,40 @@ public class OrderController implements Serializable {
     }
 
     private boolean validateOrder() {
+        LOGGER.log(Level.INFO, "Iniciando validación de orden...");
+
         if (currentUser == null) {
+            LOGGER.log(Level.WARNING, "Usuario no encontrado en sesión");
             addMessage(FacesMessage.SEVERITY_WARN, "Aviso", "No hay usuario en sesión");
             return false;
         }
 
-        if (currentCart == null || currentCart.getProductsShoppingCart() == null
-                || currentCart.getProductsShoppingCart().isEmpty()) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Aviso", "El carrito está vacío");
-            return false;
-        }
-
         if (!locationSelected || latitude == null || longitude == null) {
+            LOGGER.log(Level.WARNING, "Ubicación no seleccionada");
             addMessage(FacesMessage.SEVERITY_WARN, "Aviso", "Debe seleccionar una ubicación válida");
             return false;
         }
 
+        LOGGER.log(Level.INFO, "Verificando carrito...");
+        LOGGER.log(Level.INFO, "CurrentCart: {0}", currentCart != null ? "presente" : "null");
+        if (currentCart != null) {
+            LOGGER.log(Level.INFO, "ProductList: {0}",
+                    currentCart.getProductList() != null ? currentCart.getProductList().size() : "null");
+        }
+
+        if (currentCart == null || currentCart.getProductList() == null || currentCart.getProductList().isEmpty()) {
+            LOGGER.log(Level.WARNING, "Carrito vacío o productos no encontrados");
+            addMessage(FacesMessage.SEVERITY_WARN, "Aviso", "El carrito está vacío");
+            return false;
+        }
+
         if (total <= 0) {
+            LOGGER.log(Level.WARNING, "Total inválido: {0}", total);
             addMessage(FacesMessage.SEVERITY_WARN, "Aviso", "El total de la orden no es válido");
             return false;
         }
 
+        LOGGER.log(Level.INFO, "Validación exitosa");
         return true;
     }
 
@@ -232,7 +283,6 @@ public class OrderController implements Serializable {
         }
     }
 
-   
     public String getPaymentMethod() {
         return paymentMethod;
     }

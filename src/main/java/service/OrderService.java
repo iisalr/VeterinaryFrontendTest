@@ -39,9 +39,9 @@ public class OrderService implements Serializable {
 
     private static final String BASEURL = "http://localhost:8080/VeterinaryBackendTest/api";
     private static final Logger logger = Logger.getLogger(OrderService.class.getName());
-    
+
     private final RestTemplate restTemplate;
-    
+
     public OrderService() {
         this.restTemplate = new RestTemplate();
     }
@@ -125,35 +125,21 @@ public class OrderService implements Serializable {
     }
 
     public OrderTO productsByOrder(OrderTO order) {
-        if (order == null) {
-            logger.log(Level.WARNING, "Order cannot be null");
-            throw new IllegalArgumentException("Order must not be null");
-        }
-
         if (order == null || order.getUserOrder() == null) {
             logger.log(Level.WARNING, "Order is missing required fields");
             throw new IllegalArgumentException("Order must have orderId and userId");
         }
-
         try {
             String authenticationToken = getAuthenticationToken();
             if (authenticationToken == null || authenticationToken.trim().isEmpty()) {
                 logger.log(Level.SEVERE, "Authentication token is invalid");
             }
-
-            if (BASEURL == null || BASEURL.trim().isEmpty()) {
-                logger.log(Level.SEVERE, "Base URL is not configured");
-                throw new IllegalStateException("Base URL is not configured");
-            }
-
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.set("Authorization", "Bearer " + authenticationToken);
-
-            HttpEntity<OrderTO> request = new HttpEntity<>(order, headers);
-            String url = String.format("%s/orders/productsByorder", BASEURL);
+            HttpEntity<?> request = new HttpEntity<>(headers);
+            String url = String.format("%s/orders/productsByorder?idOrder=%s", BASEURL, order.getIdOrder());
             RestTemplate restTemplate = new RestTemplate();
-
             try {
                 ResponseEntity<OrderTO> response = restTemplate.exchange(
                         url,
@@ -162,7 +148,6 @@ public class OrderService implements Serializable {
                         new ParameterizedTypeReference<OrderTO>() {
                 }
                 );
-
                 if (response.getStatusCode() == HttpStatus.OK) {
                     logger.log(Level.INFO, "Order products retrieved successfully");
                     return response.getBody();
