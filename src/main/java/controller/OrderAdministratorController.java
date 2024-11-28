@@ -76,14 +76,32 @@ public class OrderAdministratorController implements Serializable {
             );
 
             this.orderList = results;
+
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error al obtener datos de ordenes", e);
         }
     }
-    
-    public void getOrderProducts(OrderTO orderSelected){
-        if(orderSelected != null){
-            this.selectedOrder = orderSelected;
+
+    public void updateProduct() {
+        try {
+            if (this.selectedOrder != null) {
+                this.selectedOrder.setStatusOrder(this.detailService.detailByCode(this.selectedOrder.getStatusOrder().getCodeDetail()));
+                OrderTO orderUpdated = this.orderService.updateOrder(this.selectedOrder);
+                if (orderUpdated != null) {
+                    this.updateOrderData();
+                    this.selectedOrder = null;
+                    PrimeFaces.current().ajax().update("form");
+                    PrimeFaces.current().ajax().update("updateOrderForm");
+                }
+            }
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error al actualizar la orden", e);
+        }
+
+    }
+
+    public void getOrderProducts() {
+        if (this.selectedOrder != null) {
             this.selectedOrder = orderService.productsByOrder(this.selectedOrder);
         }
     }
@@ -108,8 +126,8 @@ public class OrderAdministratorController implements Serializable {
         secondDateFilter = null;
         statusParam = "EMPTY";
     }
-    
-    public void onChangeTypeDateFilter(){
+
+    public void onChangeTypeDateFilter() {
         this.clearFilters();
         PrimeFaces.current().ajax().update("form:SecondDate");
     }
@@ -183,5 +201,4 @@ public class OrderAdministratorController implements Serializable {
     public void setDateFilterType(String dateFilterType) {
         this.dateFilterType = dateFilterType;
     }
-
 }

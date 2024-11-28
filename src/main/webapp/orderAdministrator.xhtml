@@ -282,7 +282,7 @@
             }
 
 
-            .product-dialog .ui-dialog-content {
+            .order-dialog .ui-dialog-content {
                 max-height: 80vh; /* Limita la altura a un 80% del viewport */
                 /* overflow-y: auto; /* Agrega desplazamiento solo si el contenido es demasiado largo */
             }
@@ -418,7 +418,6 @@
                             <label>Fecha Final</label>
                             <p:calendar id="SecondDate" 
                                         value="#{orderAdministratorController.secondDateFilter}"
-                                        rendered="#{orderAdministratorController.dateFilterType == 'RANGE'}" 
                                         pattern="dd/MM/yyyy">
                             </p:calendar>
                         </div>
@@ -426,6 +425,7 @@
                             <p:commandButton value="Aplicar Filtros"
                                              action="#{orderAdministratorController.updateOrderData()}"
                                              update=":form:orderTable"
+                                             rendered="#{orderAdministratorController.dateFilterType == 'RANGE'}"
                                              styleClass="main-button"/>
                         </div>
                     </div>
@@ -447,8 +447,8 @@
                                      currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords} ordenes"
                                      paginatorPosition="bottom">
 
-                            <p:ajax event="rowSelect" update=":form:modifyButton"/>
-                            <p:ajax event="rowUnselect" update=":form:modifyButton"/>
+                            <p:ajax event="rowSelect" update=":form:modifyButton :form:viewButton"/>
+                            <p:ajax event="rowUnselect" update=":form:modifyButton :form:viewButton"/>
 
                             <p:column headerText="Cliente">
                                 <h:outputText value="#{order.userOrder.nameUser}"/>
@@ -471,22 +471,125 @@
 
                         <div class="main-actions">
                             <p:commandButton id="modifyButton" 
-                                             value="Modificar Pedido"
+                                             value="Actualizar el pedido"
                                              styleClass="add-button"
                                              icon="pi pi-pencil"
+                                             onclick="PF('editDialog').show()"
+                                             update=":updateOrderForm:messages :updateOrderForm:orderStatus"
                                              disabled="#{orderAdministratorController.selectedOrder == null}"
                                              style="height:52px"/>
                             <p:commandButton id="viewButton" 
                                              value="Ver Detalle Pedido"
                                              styleClass="add-button"
                                              icon="pi pi-eye"
+                                             onclick="PF('viewDialog').show()"
+                                             update=":viewOrderForm:messages :viewOrderForm:name :viewOrderForm:phonenumber :viewOrderForm:email :viewOrderForm:date :viewOrderForm:status"
                                              disabled="#{orderAdministratorController.selectedOrder == null}"
-                                             actionListener="#{orderAdministratorController.getOrderProducts(order)}"
                                              style="height:52px"/>
                         </div>
-                        
+
                     </h:form>
                 </div>
+                <h:form id="updateOrderForm" enctype="multipart/form-data">
+                    <p:dialog
+                        header="Actualizar el pedido" 
+                        widgetVar="editDialog" 
+                        modal="true" 
+                        width="650" 
+                        styleClass="order-dialog">
+                        <p:messages id="messages" closable="true">
+                            <p:autoUpdate />
+                        </p:messages>
+
+                        <div class="dialog-grid">
+                            <div  class="dialog-field">
+                                <p:outputLabel for="orderStatus" value="Estado del pedido" style="font-weight: bold;"/>
+                                <p:selectOneMenu id="orderStatus" 
+                                                 value="#{orderAdministratorController.selectedOrder.statusOrder.codeDetail}" required="true">
+                                    <f:selectItem itemLabel="Todos" itemValue="#{null}" />
+                                    <f:selectItems value="#{orderAdministratorController.statusOrderList}" 
+                                                   var="status"
+                                                   itemLabel="#{status.valueDetail}" 
+                                                   itemValue="#{status.codeDetail}" />
+                                </p:selectOneMenu><br/>
+                                <p:commandButton value="Actualizar productos" 
+                                                 styleClass="add-button" 
+                                                 style="width: 100%; margin-top: 20px;"
+                                                 actionListener="#{orderAdministratorController.getOrderProducts()}"/>
+                            </div>
+                        </div>
+
+                        <div class="dialog-buttons">
+                            <p:commandButton value="Cancelar"
+                                             onclick="PF('editDialog').hide()"
+                                             type="button"
+                                             styleClass="ui-button-secondary"
+                                             immediate="true"
+                                             process="@this"
+                                             style="height: 52px"/>
+
+                            <p:commandButton value="Guardar"
+                                             styleClass="add-button"
+                                             actionListener="#{orderAdministratorController.updateProduct()}"
+                                             oncomplete="if(!args.validationFailed) {
+                                             PF('editDialog').hide();
+                                             }"
+                                             process="@form"
+                                             style="height: 52px"/>
+                        </div>
+                    </p:dialog>
+                </h:form>
+
+                <h:form id="viewOrderForm" enctype="multipart/form-data">
+                    <p:dialog
+                        header="Detalle del pedido" 
+                        widgetVar="viewDialog" 
+                        modal="true" 
+                        width="700" 
+                        styleClass="order-dialog">
+                        <p:messages id="messages" closable="true">
+                            <p:autoUpdate />
+                        </p:messages>
+                        <div class="dialog-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div class="customer-info">
+                                <p:outputLabel value="Informacion del cliente" style="font-weight: bold; display: block; font-size: 20px; margin-bottom: 10px;"/><br/>
+                                <p:outputLabel for="name" value="Nombre completo" style="font-weight: bold;"/>
+                                <p:inputText id="name" 
+                                             value="#{orderAdministratorController.selectedOrder.userOrder.nameUser}" 
+                                             style="width: 100%"
+                                             disabled="true"/><br/><br/>
+                                <p:outputLabel for="phonenumber" value="Numero telefonico" style="font-weight: bold;"/>
+                                <p:inputText id="phonenumber" 
+                                             value="#{orderAdministratorController.selectedOrder.userOrder.phoneUser}" 
+                                             style="width: 100%"
+                                             disabled="true"/><br/><br/>
+                                <p:outputLabel for="email" value="Correo electronico" style="font-weight: bold;"/>
+                                <p:inputText id="email" 
+                                             value="#{orderAdministratorController.selectedOrder.userOrder.emailUser}" 
+                                             style="width: 100%"
+                                             disabled="true"/>
+                            </div>
+
+                            <div class="order-info">
+                                <p:outputLabel value="Informacion del pedido" style="font-weight: bold; display: block; font-size: 20px; margin-bottom: 10px;"/><br/>
+                                <p:outputLabel for="date" value="Fecha del pedido" style="font-weight: bold;"/>
+                                <p:inputText id="date" 
+                                             value="#{orderAdministratorController.selectedOrder.dateOrder}" 
+                                             style="width: 100%"
+                                             disabled="true"/><br/><br/>
+                                <p:outputLabel for="status" value="Estado del pedido" style="font-weight: bold;"/>
+                                <p:inputText id="status" 
+                                             value="#{orderAdministratorController.selectedOrder.statusOrder.valueDetail}" 
+                                             style="width: 100%"
+                                             disabled="true"/><br/><br/>
+                                <p:commandButton value="Ver productos" 
+                                                 styleClass="add-button" 
+                                                 style="width: 100%; margin-top: 20px;"
+                                                 actionListener="#{orderAdministratorController.getOrderProducts()}"/>
+                            </div>
+                        </div>
+                    </p:dialog>
+                </h:form>
             </div>
         </div>
     </h:body>
