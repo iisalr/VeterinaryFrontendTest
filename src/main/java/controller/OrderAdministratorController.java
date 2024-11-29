@@ -16,6 +16,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import model.DetailTO;
 import model.OrderTO;
+import model.ShoppingCartProduct;
 import org.primefaces.PrimeFaces;
 import service.DetailService;
 import service.OrderService;
@@ -103,6 +104,50 @@ public class OrderAdministratorController implements Serializable {
     public void getOrderProducts() {
         if (this.selectedOrder != null) {
             this.selectedOrder = orderService.productsByOrder(this.selectedOrder);
+        }
+    }
+
+    public double calculateTotalOrder() {
+        double orderTotal = 0;
+        if (selectedOrder != null && selectedOrder.getProductList() != null) {
+            for (ShoppingCartProduct product : selectedOrder.getProductList()) {
+                orderTotal = orderTotal + (product.getProductCount() * product.getProduct().getPriceProduct());
+            }
+        }
+        return orderTotal;
+    }
+
+    public void removeProductOfList(ShoppingCartProduct product) {
+        if (this.selectedOrder != null && this.selectedOrder.getProductList() != null) {
+            for (ShoppingCartProduct forProduct : this.selectedOrder.getProductList()) {
+                if (forProduct.getProduct().getIdProduct() == product.getProduct().getIdProduct()) {
+                    this.selectedOrder.getProductList().remove(forProduct); 
+                }
+            }
+        }
+    }
+
+    public void saveProductList() {
+        String newProductList = null;
+        if (this.selectedOrder != null && this.selectedOrder.getProductList() != null) {
+            if (!this.selectedOrder.getProductList().isEmpty()) {
+                for (ShoppingCartProduct forProduct : this.selectedOrder.getProductList()) {
+                    if(newProductList == null){
+                        newProductList = forProduct.getProduct().getIdProduct() + "/" + forProduct.getProductCount();
+                    }else{
+                        newProductList = newProductList + "," + forProduct.getProduct().getIdProduct() + "/" + forProduct.getProductCount();
+                    }
+                    this.selectedOrder.setProductsOrder(newProductList);
+                    OrderTO orderUpdated = this.orderService.updateOrder(this.selectedOrder);
+                    if(orderUpdated != null){
+                        
+                    }
+                }
+                
+            }else{
+                FacesContext.getCurrentInstance().addMessage("null", 
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "La lista no puede quedar vacía"));
+            }
         }
     }
 

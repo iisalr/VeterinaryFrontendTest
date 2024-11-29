@@ -435,6 +435,9 @@
             <div class="main-content">
                 <div class="order-table">
                     <h:form id="form">
+                        <p:messages id="messagesPrincipal" closable="false">
+                            <p:autoUpdate />
+                        </p:messages>
                         <p:dataTable id="orderTable"
                                      var="order" 
                                      value="#{orderAdministratorController.orderList}"
@@ -497,7 +500,7 @@
                         modal="true" 
                         width="650" 
                         styleClass="order-dialog">
-                        <p:messages id="messages" closable="true">
+                        <p:messages id="messages" closable="false">
                             <p:autoUpdate />
                         </p:messages>
 
@@ -515,7 +518,9 @@
                                 <p:commandButton value="Actualizar productos" 
                                                  styleClass="add-button" 
                                                  style="width: 100%; margin-top: 20px;"
-                                                 actionListener="#{orderAdministratorController.getOrderProducts()}"/>
+                                                 actionListener="#{orderAdministratorController.getOrderProducts()}"
+                                                 oncomplete="PF('productsUpdateDialog').show()"
+                                                 update=":productsUpdateForm:productsTable :productsUpdateForm:totalOrder"/>
                             </div>
                         </div>
 
@@ -539,6 +544,84 @@
                         </div>
                     </p:dialog>
                 </h:form>
+                
+                <h:form id="productsUpdateForm">
+                    <p:dialog header="Productos del Pedido" 
+                              widgetVar="productsUpdateDialog" 
+                              modal="true" 
+                              width="800" 
+                              styleClass="order-dialog">
+                        <p:messages id="productMessages" closable="false">
+                            <p:autoUpdate />
+                        </p:messages>
+
+                        <p:dataTable id="productsTable"
+                                     var="productorder" 
+                                     value="#{orderAdministratorController.selectedOrder.productList}"
+                                     rows="5">
+                            
+                            <p:column headerText="Imagen" style="width:100px; text-align: center">
+                                <p:graphicImage name="#{productorder.product.imageProduct}" 
+                                                library="demo"  
+                                                styleClass="product-image"/>
+                            </p:column>
+                            <p:column headerText="Nombre">
+                                <h:outputText value="#{productorder.product.nameProduct}"/>
+                            </p:column>
+
+                            <p:column headerText="Precio">
+                                <h:outputText value="#{productorder.product.priceProduct}">
+                                    <f:convertNumber type="currency" currencySymbol="₡"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Cantidad">
+                                <p:spinner id="vertical" 
+                                    value="#{productorder.productCount}" 
+                                    buttons="vertical"
+                                    upButtonStyleClass="add-button" 
+                                    downButtonStyleClass="add-button" 
+                                    min="1"
+                                    style="width: 25px">
+                                    <p:ajax event="change" 
+                                        update=":productsUpdateForm:productsTable :productsUpdateForm:totalOrder"/>
+                               </p:spinner>
+                            </p:column>
+                            <p:column headerText="Subtotal">
+                                <h:outputText value="#{productorder.productCount * productorder.product.priceProduct}">
+                                    <f:convertNumber type="currency" currencySymbol="₡"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column>
+                                <p:commandButton icon="pi pi-trash" styleClass="add" style="background-color: red; border-color: red"
+                                                 actionListener="#{orderAdministratorController.removeProductOfList(productorder)}"
+                                                 update=":productsUpdateForm:productsTable :productsUpdateForm:totalOrder"/>
+                            </p:column>
+                        </p:dataTable>
+                        
+                        <div style="margin-top: 20px; padding: 10px; background-color: #f8f9fa; border-radius: 4px; display: flex; justify-content: flex-end; align-items: center;">
+                            <h:outputLabel value="Total del Pedido: " style="font-weight: bold; margin-right: 10px;"/>
+                            <h:outputText id="totalOrder" value="#{orderAdministratorController.calculateTotalOrder()}">
+                                <f:convertNumber type="currency" currencySymbol="$"/>
+                            </h:outputText>
+                            
+                        </div>
+                        <div class="dialog-grid">
+                            <div  class="dialog-field">
+                                <p:commandButton value="Guardar"
+                                             styleClass="add-button"
+                                             actionListener="#{orderAdministratorController.saveProductList()}"
+                                             oncomplete="if(!args.validationFailed) {
+                                             PF('productsUpdateDialog').hide();
+                                             }"
+                                             process="@form"
+                                             style="height: 52px"/>
+                            </div>
+                        </div>
+                    </p:dialog>
+                </h:form>
+
+                
+                
 
                 <h:form id="viewOrderForm" enctype="multipart/form-data">
                     <p:dialog
@@ -547,7 +630,7 @@
                         modal="true" 
                         width="700" 
                         styleClass="order-dialog">
-                        <p:messages id="messages" closable="true">
+                        <p:messages id="messages" closable="false">
                             <p:autoUpdate />
                         </p:messages>
                         <div class="dialog-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
@@ -585,8 +668,60 @@
                                 <p:commandButton value="Ver productos" 
                                                  styleClass="add-button" 
                                                  style="width: 100%; margin-top: 20px;"
-                                                 actionListener="#{orderAdministratorController.getOrderProducts()}"/>
+                                                 actionListener="#{orderAdministratorController.getOrderProducts()}"
+                                                 oncomplete="PF('productsDialog').show()"
+                                                 update=":productsForm:productsTable :productsForm:totalOrder"/>
                             </div>
+                        </div>
+                    </p:dialog>
+                </h:form>
+                
+                <h:form id="productsForm">
+                    <p:dialog header="Productos del Pedido" 
+                              widgetVar="productsDialog" 
+                              modal="true" 
+                              width="800" 
+                              styleClass="order-dialog">
+                        <p:messages id="productMessages" closable="false">
+                            <p:autoUpdate />
+                        </p:messages>
+
+                        <p:dataTable id="productsTable"
+                                     var="productorder" 
+                                     value="#{orderAdministratorController.selectedOrder.productList}"
+                                     rows="5">
+                            
+                            <p:column headerText="Imagen" style="width:100px; text-align: center">
+                                <p:graphicImage name="#{productorder.product.imageProduct}" 
+                                                library="demo"  
+                                                styleClass="product-image"/>
+                            </p:column>
+                            <p:column headerText="Nombre">
+                                <h:outputText value="#{productorder.product.nameProduct}"/>
+                            </p:column>
+
+                            <p:column headerText="Precio">
+                                <h:outputText value="#{productorder.product.priceProduct}">
+                                    <f:convertNumber type="currency" currencySymbol="₡"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column headerText="Cantidad">
+                                <h:outputText value="#{productorder.productCount}"/>
+                            </p:column>
+
+                            <p:column headerText="Subtotal">
+                                <h:outputText value="#{productorder.productCount * productorder.product.priceProduct}">
+                                    <f:convertNumber type="currency" currencySymbol="₡"/>
+                                </h:outputText>
+                            </p:column>
+                        </p:dataTable>
+                        
+                        <div style="margin-top: 20px; padding: 10px; background-color: #f8f9fa; border-radius: 4px; display: flex; justify-content: flex-end; align-items: center;">
+                            <h:outputLabel value="Total del Pedido: " style="font-weight: bold; margin-right: 10px;"/>
+                            <h:outputText id="totalOrder" value="#{orderAdministratorController.calculateTotalOrder()}">
+                                <f:convertNumber type="currency" currencySymbol="$"/>
+                            </h:outputText>
                         </div>
                     </p:dialog>
                 </h:form>
