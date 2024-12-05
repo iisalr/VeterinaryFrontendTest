@@ -71,7 +71,7 @@ public class LoginController implements Serializable {
             if (authResponse != null && authResponse.getToken() != null) {
                 userLogged = authResponse.getUser();
 
-                logger.log(Level.INFO, "Usuario {0} ha iniciado sesión exitosamente", userLogged.getNameUser());
+                logger.log(Level.INFO, "Usuario {0} ha iniciado sesión exitosamente");
 
                 FacesContext context = FacesContext.getCurrentInstance();
                 HttpSession session = (HttpSession) context.getExternalContext().getSession(true);
