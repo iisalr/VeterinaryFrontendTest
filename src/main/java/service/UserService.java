@@ -28,12 +28,13 @@ import org.springframework.web.client.RestTemplate;
 @Named
 @ApplicationScoped
 public class UserService implements Serializable {
+
     private static final String BASEURL = "http://localhost:8080/VeterinaryBackendTest/api";
     private static final Logger LOGGER = Logger.getLogger(UserService.class.getName());
 
     public UserService() {
     }
-    
+
     public List<UserTO> administrationUsers(String searchParam, String statusParam,
             String rolParam) {
         List<UserTO> userList = new ArrayList<>();
@@ -69,7 +70,7 @@ public class UserService implements Serializable {
         }
         return userList;
     }
-    
+
     public AuthResponse login(String userParam, String passwordParam) {
         AuthResponse authResponseLogin = null;
         try {
@@ -92,7 +93,7 @@ public class UserService implements Serializable {
         }
         return authResponseLogin;
     }
-    
+
     public Integer getIdByMail(String emailUserParam) {
         Integer userIdParam = null;
         try {
@@ -184,42 +185,58 @@ public class UserService implements Serializable {
             throw new RuntimeException("Failed to update password", e);
         }
     }
-    
+
     public UserTO updateUser(UserTO user) {
-        UserTO userUpdated = null;
+        if (user == null) {
+            throw new IllegalArgumentException("User cannot be null");
+        }
         try {
+            LOGGER.log(Level.INFO, "Updating user - ID: {0}, Email: {1}, Type: {2}, Status: {3}",
+                    new Object[]{
+                        user.getIdUser(),
+                        user.getEmailUser(),
+                        user.getTypeUser() != null ? user.getTypeUser().getCodeDetail() : "null",
+                        user.getStatusUser() != null ? user.getStatusUser().getCodeDetail() : "null"
+                    });
+
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
 
             String authenticationToken = getAuthenticationToken();
             if (authenticationToken != null) {
                 headers.set("Authorization", "Bearer " + authenticationToken);
+                LOGGER.info("Token added to headers for update");
+            } else {
+                LOGGER.warning("No authentication token found");
+                return null;
             }
 
             HttpEntity<UserTO> request = new HttpEntity<>(user, headers);
             RestTemplate restTemplate = new RestTemplate();
 
-            String url = String.format("%s/users/updateUser",
-                    BASEURL);
+            LOGGER.info("Sending update request to: " + BASEURL + "/users/updateUser");
 
             ResponseEntity<UserTO> response = restTemplate.exchange(
-                    url,
+                    BASEURL + "/users/updateUser",
                     HttpMethod.PUT,
                     request,
                     new ParameterizedTypeReference<UserTO>() {
-            }
-            );
+            });
 
-            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+            if (response.getStatusCode().is2xxSuccessful()) {
+                LOGGER.info("User updated successfully with ID: " + user.getIdUser());
                 return response.getBody();
+            } else {
+                LOGGER.log(Level.WARNING, "Update failed with status: {0}", response.getStatusCode());
+                return null;
             }
 
         } catch (RestClientException e) {
-            LOGGER.log(Level.SEVERE, "Error al obtener el usuario del servidor", e);
+            LOGGER.log(Level.SEVERE, "Error updating user: {0}", e.getMessage());
+            return null;
         }
-        return userUpdated;
     }
-    
+
     public UserTO getUserById(int userId) {
         try {
             HttpHeaders headers = new HttpHeaders();
@@ -257,7 +274,7 @@ public class UserService implements Serializable {
         }
         return null;
     }
-    
+
     private String getAuthenticationToken() {
         try {
             FacesContext context = FacesContext.getCurrentInstance();

@@ -1,0 +1,138 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{orderHistoryController.onPageLoad}"/>
+    </f:metadata>
+
+    <h:head>
+        <title>Historial de Pedidos</title>
+        <link rel="stylesheet" href="resources/demo/styles/style.css" />
+        <link rel="stylesheet" href="resources/demo/styles/pages/orderHistory.css" />
+    </h:head>
+    <h:body>
+        <div class="header">
+            <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+            <p:commandButton value="Filtrar" 
+                             icon="pi pi-filter"
+                             styleClass="filter-button"
+                             oncomplete="PF('filterDialog').show()"
+                             update=":filterForm"/>
+        </div>
+        <p:messages id="messages" showDetail="true" closable="true">
+            <p:autoUpdate />
+        </p:messages>
+
+        <h:outputText value="No hay órdenes disponibles" 
+                      rendered="#{empty orderHistoryController.orders}" />
+
+        <div class="main-container">
+            <h:link outcome="/shoppingCart" styleClass="back-button">
+                <i class="pi pi-arrow-left"></i>
+                Volver al carrito
+            </h:link>
+            <h1 class="page-title">Historial de Pedidos</h1>
+
+
+            <!-- Diálogo de filtros -->
+            <p:dialog header="Filtros" 
+                      widgetVar="filterDialog" 
+                      modal="true" 
+                      showEffect="fade" 
+                      hideEffect="fade"
+                      responsive="true"
+                      width="400">
+                <h:form id="filterForm">
+                    <div class="filter-dialog-content">
+                        <div class="p-field">
+                            <p:outputLabel for="status" value="Estado:" />
+                            <p:selectOneMenu id="status" 
+                                             value="#{orderHistoryController.selectedStatus}">
+                                <f:selectItems value="#{orderHistoryController.orderStatuses}"
+                                               var="status" 
+                                               itemLabel="#{status.valueDetail}"
+                                               itemValue="#{status.codeDetail}" />
+                            </p:selectOneMenu>
+                        </div>
+
+                        <div class="p-field">
+                            <p:outputLabel for="dateFrom" value="Desde:" />
+                            <p:datePicker id="dateFrom" 
+                                          value="#{orderHistoryController.dateFrom}"
+                                          pattern="dd/MM/yyyy"
+                                          showIcon="true"
+                                          styleClass="w-100"/>
+                        </div>
+
+                        <div class="p-field">
+                            <p:outputLabel for="dateTo" value="Hasta:" />
+                            <p:datePicker id="dateTo" 
+                                          value="#{orderHistoryController.dateTo}"
+                                          pattern="dd/MM/yyyy"
+                                          showIcon="true"
+                                          styleClass="w-100"/>
+                        </div>
+
+                        <div class="dialog-footer">
+                            <p:commandButton value="Aplicar" 
+                                             icon="pi pi-check"
+                                             actionListener="#{orderHistoryController.onFilterChange}"
+                                             oncomplete="PF('filterDialog').hide()"
+                                             update=":ordersForm"
+                                             styleClass="p-mr-2"/>
+                            <p:commandButton value="Limpiar" 
+                                             icon="pi pi-times"
+                                             actionListener="#{orderHistoryController.clearFilters}"
+                                             update=":filterForm :ordersForm"
+                                             styleClass="p-button-secondary"/>
+                        </div>
+                    </div>
+                </h:form>
+            </p:dialog>
+
+
+            <h:form id="ordersForm">
+                <ui:repeat value="#{orderHistoryController.orders}" var="order">
+                    <div class="order-card">
+                        <div class="order-header">
+                            <h3 class="order-id">Pedido ##{orderHistoryController.getUserOrderNumber(order)}</h3>
+                            <span class="order-date">#{orderHistoryController.formatDate(order.dateOrder)}</span>
+                        </div>
+                        <div class="order-info">
+                            <div class="order-details">
+                                <span class="item-count">#{orderHistoryController.getItemCount(order.productsOrder)} Artículos</span>
+                                <span class="order-status">#{order.statusOrder.valueDetail}</span>
+                            </div>
+                            <div class="order-details-right">
+                                <span class="order-amount">
+                                    <h:outputText value="₡#{orderHistoryController.calculateTotal(order)}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <p:button value="Más detalles"
+                                      outcome="orderDetails.xhtml"
+                                      icon="pi pi-search"
+                                      styleClass="ui-button-text-icon-left details-button">
+                                <f:param name="orderId" value="#{order.idOrder}"/>
+                            </p:button>
+                            <p:commandButton value="Repetir pedido"
+                                             icon="pi pi-refresh"
+                                             styleClass="repeat-button"
+                                             action="#{orderHistoryController.repeatOrder(order)}"
+                                             rendered="#{order.statusOrder.codeDetail eq 'COMPLETED_ORDER'}"/>
+                        </div>
+                    </div>
+                </ui:repeat>
+            </h:form>
+        </div>
+    </h:body>
+</html>

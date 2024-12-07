@@ -166,4 +166,43 @@ body {
         width: 100%;
 
     }
+    
+    .button-group {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.back-button,
+.history-button {
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+    padding: 0.5rem 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    transition: opacity 0.3s !important;
+}
+
+.back-button:hover,
+.history-button:hover {
+    opacity: 0.8 !important;
+}
+
+.history-button .pi {
+    margin-right: 0.5rem;
+}
+
+@media (max-width: 1024px) {
+    .button-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .back-button,
+    .history-button {
+        color: var(--color-azul) !important;
+    }
+}
 }

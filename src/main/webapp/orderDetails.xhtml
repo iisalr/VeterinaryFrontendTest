@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <f:metadata>
+        <f:viewParam name="orderId" value="#{orderDetailsController.orderId}" />
+        <f:event type="preRenderView" listener="#{orderDetailsController.loadOrder}" />
+    </f:metadata>
+
+    <h:head>
+        <title>Detalles del Pedido</title>
+        <link rel="stylesheet" href="resources/demo/styles/style.css" />
+        <link rel="stylesheet" href="resources/demo/styles/pages/orderDetails.css" />
+    </h:head>
+
+    <h:body>
+        <div class="header">
+            <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+        </div>
+
+        <div class="main-content">
+            <h:link outcome="/orderHistory" styleClass="back-button">
+                <i class="pi pi-arrow-left"></i>
+                Volver al historial
+            </h:link>
+
+            <div class="order-card">
+                <div class="order-header">
+                    <h2 class="order-title">Pedido ##{orderDetailsController.userOrderNumber}</h2>
+                    <div class="order-meta">
+                        <div class="order-meta-item">
+                            <i class="pi pi-calendar"></i>
+                            <span>#{orderDetailsController.formatDate(orderDetailsController.order.dateOrder)}</span>
+                        </div>
+                        <div class="order-meta-item">
+                            <i class="pi pi-tag"></i>
+                            <span class="status-badge #{orderDetailsController.order.statusOrder.codeDetail eq 'DELIVERED_ORDER' ? 'delivered' : 'pending'}">
+                                #{orderDetailsController.order.statusOrder.valueDetail}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <p:dataTable value="#{orderDetailsController.orderProducts}"
+                             var="product"
+                             styleClass="products-table"
+                             rowIndexVar="index">
+                    <p:column headerText="Producto" styleClass="product-column">
+                        <div class="product-cell">
+                            <p:graphicImage value="#{product.product.imageProduct}"
+                                            styleClass="product-image"/>
+                            <div class="product-info">
+                                <div class="product-name">#{product.product.nameProduct}</div>
+                                <div class="product-description">#{product.product.descriptionProduct}</div>
+                            </div>
+                        </div>
+                    </p:column>
+
+                    <p:column headerText="Precio" style="width: 150px">
+                        <h:outputText value="₡#{product.product.priceProduct}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Cantidad" style="width: 100px; text-align: center">
+                        <span class="quantity">#{product.productCount}</span>
+                    </p:column>
+
+                    <p:column headerText="Subtotal" style="width: 150px">
+                        <h:outputText value="₡#{orderDetailsController.calculateSubtotal(product)}" styleClass="subtotal">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </p:column>
+                </p:dataTable>
+
+                <div class="order-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <h:outputText value="₡#{orderDetailsController.calculateTotal(orderDetailsController.order)}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </div>
+                    <div class="summary-row">
+                        <span>Envío:</span>
+                        <h:outputText value="₡2,000.00"/>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <h:outputText value="₡#{orderDetailsController.calculateTotal(orderDetailsController.order) + 2000}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </h:body>
+</html>

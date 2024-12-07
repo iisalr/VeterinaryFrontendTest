@@ -135,7 +135,7 @@ public class OrderAdministratorController implements Serializable {
                     if(newProductList == null){
                         newProductList = forProduct.getProduct().getIdProduct() + "/" + forProduct.getProductCount();
                     }else{
-                        newProductList = newProductList + "," + forProduct.getProduct().getIdProduct() + "/" + forProduct.getProductCount();
+                        newProductList = newProductList + ", " + forProduct.getProduct().getIdProduct() + "/" + forProduct.getProductCount();
                     }
                     this.selectedOrder.setProductsOrder(newProductList);
                     OrderTO orderUpdated = this.orderService.updateOrder(this.selectedOrder);

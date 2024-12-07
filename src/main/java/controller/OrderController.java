@@ -83,41 +83,33 @@ public class OrderController implements Serializable {
         try {
             // Cargar carrito y calcular totales
             currentCart = shoppingCartService.getShoppingCartByUser(currentUser);
-
             LOGGER.log(Level.INFO, "Carrito cargado: {0}", currentCart != null ? "OK" : "NULL");
             if (currentCart != null) {
                 // Convertir el string de productos a la lista
                 if (currentCart.getProductsShoppingCart() != null && !currentCart.getProductsShoppingCart().isEmpty()) {
                     List<ShoppingCartProduct> productList = new ArrayList<>();
                     String[] productEntries = currentCart.getProductsShoppingCart().split(",");
-
                     for (String entry : productEntries) {
-                        String[] parts = entry.split("/");
+                        String[] parts = entry.trim().split("/");
                         if (parts.length == 2) {
-                            int productId = Integer.parseInt(parts[0]);
-                            int quantity = Integer.parseInt(parts[1]);
-
-                            // Obtener el producto usando el ProductService
+                            int productId = Integer.parseInt(parts[0].trim());
+                            int quantity = Integer.parseInt(parts[1].trim());
                             ProductTO product = productService.getProductById(productId);
                             if (product != null) {
                                 productList.add(new ShoppingCartProduct(product, quantity));
                             }
                         }
                     }
-
                     currentCart.setProductList(productList);
                 }
-
                 LOGGER.log(Level.INFO, "String de productos: {0}", currentCart.getProductsShoppingCart());
                 LOGGER.log(Level.INFO, "Productos en carrito: {0}",
                         currentCart.getProductList() != null ? currentCart.getProductList().size() : "NULL");
-
                 calculateTotals();
             } else {
-                LOGGER.log(Level.WARNING, "No se encontró carrito para el usuario");
+                LOGGER.log(Level.WARNING, "No se encontrÃ³ carrito para el usuario");
                 redirect("catalog.xhtml");
             }
-
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error loading user data", e);
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudieron cargar los datos");
@@ -179,7 +171,7 @@ public class OrderController implements Serializable {
             for (int i = 0; i < currentCart.getProductList().size(); i++) {
                 ShoppingCartProduct product = currentCart.getProductList().get(i);
                 if (i > 0) {
-                    productsStr.append(",");
+                    productsStr.append(", ");
                 }
                 productsStr.append(product.getProduct().getIdProduct())
                         .append("/")

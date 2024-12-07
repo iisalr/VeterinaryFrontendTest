@@ -1,0 +1,200 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/css.css to edit this template
+*/
+/* 
+    Created on : Dec 2, 2024, 3:54:43 PM
+    Author     : isalo
+*/
+
+
+.header {
+    background: #003B7E;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin: 0;
+    width: 100%;
+    position: relative;
+    top: 0;
+    left: 0;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+
+.profile-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+}
+
+.header-buttons {
+    display: flex;
+    align-items: center;
+}
+
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background-color: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: #666;
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-name {
+    font-size: 2rem;
+    color: #003B7E;
+    margin-bottom: 0.5rem;
+}
+
+.profile-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+}
+
+.field-group {
+    margin-bottom: 1.5rem;
+}
+
+.field-group label {
+    display: block;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.field-group input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.section-title {
+    color: #003B7E;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.ui-button.edit-button {
+    background-color: #2196F3;
+    border-color: #2196F3;
+}
+
+.ui-button.save-button {
+    background-color: #4CAF50;
+    border-color: #4CAF50;
+}
+
+.ui-button.cancel-button {
+    background-color: #f44336;
+    border-color: #f44336;
+}
+
+
+.ui-button-secondary,
+.ui-button.ui-button-secondary {
+    background-color: #2196F3 !important;
+    border-color: #2196F3 !important;
+    color: #ffffff !important;
+}
+
+.ui-button-secondary:hover,
+.ui-button.ui-button-secondary:hover {
+    background-color: #1976D2 !important;
+    border-color: #1976D2 !important;
+}
+
+.tabs-container {
+    margin-top: 2rem;
+    padding: 0 2rem;
+}
+
+.p-datatable {
+    margin-top: 1rem;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 1rem;
+    color: #666;
+}
+
+.status-active {
+    color: #4CAF50;
+}
+
+.status-inactive {
+    color: #f44336;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.profile-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-upload {
+    margin-top: 10px;
+    width: 100%;
+}
+
+.profile-upload input[type="file"] {
+    width: 100%;
+}

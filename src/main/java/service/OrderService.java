@@ -263,6 +263,52 @@ public class OrderService implements Serializable {
         }
         return null;
     }
+    
+    public List<OrderTO> getOrdersByUser(Integer userId, String statusParam, String dateFrom, String dateTo) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            
+            String token = getAuthenticationToken();
+            if (token != null) {
+                headers.setBearerAuth(token);
+            }
+            
+            HttpEntity<?> entity = new HttpEntity<>(headers);
+
+            // Construir la URL con los parámetros
+            StringBuilder urlBuilder = new StringBuilder(BASEURL)
+                .append("/orders/ordersBySearchClient?userParam=")
+                .append(userId)
+                .append("&statusParam=")
+                .append(statusParam != null ? statusParam : "EMPTY");
+
+            // Agregar fechas si están presentes
+            if (dateFrom != null && !dateFrom.isEmpty()) {
+                urlBuilder.append("&dateFromParam=").append(dateFrom);
+            }
+            if (dateTo != null && !dateTo.isEmpty()) {
+                urlBuilder.append("&dateToParam=").append(dateTo);
+            }
+
+            logger.log(Level.INFO, "Requesting URL: {0}", urlBuilder.toString());
+
+            ResponseEntity<List<OrderTO>> response = restTemplate.exchange(
+                urlBuilder.toString(),
+                HttpMethod.GET,
+                entity,
+                new ParameterizedTypeReference<List<OrderTO>>() {}
+            );
+
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                return response.getBody();
+            }
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error getting orders history", e);
+        }
+        return new ArrayList<>();
+    }
+
 
     private String getAuthenticationToken() {
         try {

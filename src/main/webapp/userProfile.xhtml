@@ -1,0 +1,182 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{userProfileController.onPageLoad}"/>
+    </f:metadata>
+
+    <h:head>
+        <title>Perfil de Usuario</title>
+        <link rel="stylesheet" href="resources/demo/styles/style.css" />
+        <link rel="stylesheet" href="resources/demo/styles/pages/userProfile.css"/>
+    </h:head>
+
+    <h:body>
+        <div class="header">
+            <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+            <div class="header-buttons">
+                <p:button value="Volver al Catálogo" 
+                          outcome="/catalog" 
+                          icon="pi pi-arrow-left"
+                          styleClass="ui-button-secondary"/>
+            </div>
+        </div>
+
+        <div class="profile-container">
+            <div class="profile-card">
+                <h:form id="profileForm" enctype="multipart/form-data">
+                   <div class="profile-header">
+    <div class="profile-avatar">
+        <h:panelGroup rendered="#{not empty userProfileController.user.imageUser}">
+            <img src="data:image/jpeg;base64,#{userProfileController.user.imageUser}" 
+                 class="profile-image" 
+                 alt="Foto de perfil"/>
+        </h:panelGroup>
+        <h:panelGroup rendered="#{empty userProfileController.user.imageUser}">
+            <i class="pi pi-user"></i>
+        </h:panelGroup>
+    </div>
+    
+    <div class="profile-info">
+        <h2 class="profile-name">#{userProfileController.user.nameUser}</h2>
+        <p>
+            <i class="pi pi-envelope"></i>
+            #{userProfileController.user.emailUser}
+        </p>
+        <p:fileUpload value="#{userProfileController.uploadedFile}" 
+                      mode="simple" 
+                      skinSimple="true"
+                      styleClass="profile-upload"
+                      rendered="#{userProfileController.editing}"
+                      accept="image/*"
+                      allowTypes="/(\.|\/)(gif|jpe?g|png)$/"/>
+    </div>
+</div>
+
+                    <div class="form-grid">
+                        <div class="field-group">
+                            <p:outputLabel for="name" value="Nombre"/>
+                            <p:inputText id="name" 
+                                        value="#{userProfileController.user.nameUser}"
+                                        disabled="#{!userProfileController.editing}"/>
+                        </div>
+
+                        <div class="field-group">
+                            <p:outputLabel for="email" value="Correo Electrónico"/>
+                            <p:inputText id="email" 
+                                        value="#{userProfileController.user.emailUser}"
+                                        disabled="#{!userProfileController.editing}"/>
+                        </div>
+
+                        <div class="field-group">
+                            <p:outputLabel for="phone" value="Teléfono"/>
+                            <p:inputText id="phone" 
+                                        value="#{userProfileController.user.phoneUser}"
+                                        disabled="#{!userProfileController.editing}"/>
+                        </div>
+
+                        <div class="field-group">
+                            <p:outputLabel for="identification" value="Número de Identificación"/>
+                            <p:inputText id="identification" 
+                                        value="#{userProfileController.user.idDocumentUser}"
+                                        disabled="#{!userProfileController.editing}"/>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <p:commandButton value="Editar" 
+                                        icon="pi pi-pencil" 
+                                        actionListener="#{userProfileController.startEditing}"
+                                        update="profileForm"
+                                        styleClass="edit-button"
+                                        rendered="#{!userProfileController.editing}"/>
+
+                        <p:commandButton value="Guardar" 
+                                        icon="pi pi-check" 
+                                        actionListener="#{userProfileController.saveChanges}"
+                                        update="profileForm"
+                                        styleClass="save-button"
+                                        rendered="#{userProfileController.editing}"/>
+
+                        <p:commandButton value="Cancelar" 
+                                        icon="pi pi-times" 
+                                        actionListener="#{userProfileController.cancelEditing}"
+                                        update="profileForm"
+                                        styleClass="cancel-button"
+                                        immediate="true"
+                                        rendered="#{userProfileController.editing}"/>
+                    </div>
+                </h:form>
+            </div>
+
+            <div class="tabs-container">
+                <h:form id="tabsForm">
+                    <p:tabView>
+                        <p:tab title="Pedidos">
+                            <p:dataTable id="ordersTable"
+                                        value="#{userProfileController.orders}" 
+                                        var="order"
+                                        emptyMessage="No hay pedidos registrados">
+                                <p:column headerText="Número de Orden">
+                                    #{order.idOrder}
+                                </p:column>
+
+                                <p:column headerText="Fecha">
+                                    <h:outputText value="#{order.dateOrder}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Estado">
+                                    #{order.statusOrder.valueDetail}
+                                </p:column>
+
+                                <p:column headerText="Acciones">
+                                    <p:commandButton value="Ver Detalles" 
+                                                    action="#{userProfileController.goToOrderDetails(order.idOrder)}"
+                                                    styleClass="ui-button-secondary"
+                                                    ajax="false"/>
+                                </p:column>
+                            </p:dataTable>
+                        </p:tab>
+                        
+                        <p:tab title="Citas">
+                            <p:dataTable value="#{userProfileController.appointments}" 
+                                        var="appointment"
+                                        emptyMessage="No hay citas registradas"
+                                        styleClass="mt-3">
+                                <p:column headerText="Fecha">
+                                    <h:outputText value="#{appointment.dateAppointment}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Hora">
+                                    <h:outputText value="#{appointment.dateAppointment}">
+                                        <f:convertDateTime pattern="HH:mm" timeZone="America/Mexico_City"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="Tipo">
+                                    <h:outputText value="#{appointment.typeAppointment.valueDetail}"/>
+                                </p:column>
+
+                                <p:column headerText="Mascota">
+                                    <h:outputText value="#{appointment.petAppointment.valueDetail}"/>
+                                </p:column>
+
+                                <p:column headerText="Estado">
+                                    <h:outputText value="#{appointment.statusAppointment.valueDetail}"/>
+                                </p:column>
+                            </p:dataTable>
+                        </p:tab>
+                    </p:tabView>
+                </h:form>
+            </div>
+        </div>
+    </h:body>
+</html>
