@@ -244,6 +244,28 @@
             }
             }
 
+            .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            }
+
+            .profile-upload {
+            margin-top: 1rem;
+            }
+
+            .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            }
+
         </h:outputStylesheet>
     </h:head>
 
@@ -251,6 +273,15 @@
         <h:form id="cartForm">
             <div class="header">
                 <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+                <div style="display: flex; gap: 1rem;">
+                    <p:button value="Historial" 
+                              icon="pi pi-history"
+                              styleClass="header-button"
+                              outcome="/orderHistory"/>
+                    <p:button icon="pi pi-user" 
+                              styleClass="cart-button"
+                              outcome="/userProfile" />
+                </div>
             </div>
 
             <div class="cart-container">
@@ -276,7 +307,7 @@
                                  var="entry"
                                  styleClass="cart-table"
                                  emptyMessage="Tu carrito está vacío">
-                        
+
 
                         <p:column headerText="Producto" styleClass="product-column">
                             <div class="product-info">
@@ -316,7 +347,7 @@
                                              update="@form messages"/>
 
                         </p:column>
-                        
+
                     </p:dataTable>
 
                 </div>

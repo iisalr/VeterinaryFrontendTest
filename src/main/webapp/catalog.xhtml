@@ -9,7 +9,7 @@
         <f:event type="preRenderView" listener="#{catalogController.onViewLoad}" />
     </f:metadata>
     <h:head>
-        <title>Catálogo</title>
+        <title>CatÃ¡logo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="stylesheet" href="resources/demo/styles/style.css" />
         <link rel="stylesheet" href="resources/demo/styles/pages/catalogo.css" />
@@ -36,14 +36,22 @@
                         <p:button icon="pi pi-shopping-cart" 
                                   styleClass="cart-button" 
                                   outcome="/shoppingCart" />
-                        <p:commandButton icon="pi pi-user" 
-                                         styleClass="cart-button" />
+                        <p:button icon="pi pi-user" 
+                                  styleClass="cart-button"
+                                  outcome="/userProfile" />
+                        <p:button icon="pi pi-phone"
+                                  styleClass="contact-button"
+                                  outcome="/contact"/>
+                        <p:commandButton icon="pi pi-sign-out" 
+                                         styleClass="contact-button"
+                                         action="#{catalogController.logout}"
+                                         immediate="true"/>
                     </div>
                 </div>
             </div>
         </h:form>
 
-        <!-- Main Content Form -->
+
         <h:form id="mainForm">
             <div class="content">
                 <!-- Sidebar Filters -->

@@ -114,16 +114,16 @@ public class CatalogController implements Serializable {
             }
 
             if (userLogged != null) {
-                // Intentar obtener el carrito de compras del usuario
+                // obtener el carrito de compras del usuario
                 ShoppingCartTO shoppingCart = shoppingCartService.getShoppingCartByUser(userLogged);
 
-                // Lógica para actualizar el carrito
+                // actualizar carrito
                 int idProduct = product.getIdProduct();
                 String productsString = shoppingCart.getProductsShoppingCart();
                 StringBuilder updatedProducts = new StringBuilder();
                 boolean productFound = false;
 
-                // Recorre los productos en el carrito actual
+                // Recorrer productos en el carrito actual
                 if (!productsString.isEmpty()) {
                     String[] items = productsString.split(", ");
                     for (String item : items) {
@@ -132,7 +132,7 @@ public class CatalogController implements Serializable {
                         int quantity = Integer.parseInt(parts[1]);
 
                         if (existingProductId == idProduct) {
-                            // Si el producto ya está en el carrito, incrementa su cantidad
+                            // si el producto ya está en el carrito, aumenta su cantidad
                             quantity += 1;
                             productFound = true;
                         }
@@ -146,7 +146,7 @@ public class CatalogController implements Serializable {
                     updatedProducts.append(idProduct).append("/1, ");
                 }
 
-                // Elimina la última coma y espacio
+                // elimina la última coma y espacio
                 if (updatedProducts.length() > 0) {
                     updatedProducts.setLength(updatedProducts.length() - 2);
                 }
@@ -218,6 +218,18 @@ public class CatalogController implements Serializable {
         }
     }
 
+    public String logout() {
+        try {
+            FacesContext context = FacesContext.getCurrentInstance();
+            context.getExternalContext().getSessionMap().clear();
+            context.getExternalContext().invalidateSession();
+            return "/login?faces-redirect=true";
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error during logout", e);
+            return null;
+        }
+    }
+
     public void setFoodTypeParam(String foodTypeParam) {
         this.foodTypeParam = foodTypeParam;
     }
@@ -237,7 +249,7 @@ public class CatalogController implements Serializable {
     public void setSearchParam(String searchParam) {
         this.searchParam = searchParam;
     }
-    
+
     public String getSearchParam() {
         return searchParam;
     }
@@ -337,6 +349,5 @@ public class CatalogController implements Serializable {
     public void setTempSearchText(String tempSearchText) {
         this.tempSearchText = tempSearchText;
     }
-    
-    
+
 }

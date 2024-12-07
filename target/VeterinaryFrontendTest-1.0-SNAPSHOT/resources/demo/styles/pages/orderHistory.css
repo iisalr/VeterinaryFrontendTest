@@ -1,0 +1,210 @@
+/* 
+    Created on : Nov 28, 2024, 7:36:08 PM
+    Author     : isalo
+*/
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+.header {
+    background: #003B7E;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+     justify-content: space-between;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background-color: #2196F3;
+    color: white !important;
+    border-radius: 2px;
+    text-decoration: none;
+    font-weight: 500;
+    margin: 2rem 0 2rem -1rem;
+    position: relative; 
+    left: -190px;
+    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+    transition: all 0.3s ease;
+}
+
+.back-button:hover {
+    background-color: #1976D2;
+    transform: translateY(-1px);
+}
+
+.main-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.page-title {
+    font-size: 3rem;
+    color: #003B7E;
+    margin: 0rem 0;
+    font-weight: 650;
+    text-align: center;
+}
+
+.order-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #eef2f6;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.order-id {
+    font-size: 1.5rem;
+    color: #003B7E;
+    font-weight: 600;
+    margin: 0;
+}
+
+.order-date {
+    color: #6c757d;
+    font-size: 0.95rem;
+}
+
+.order-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.order-status {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background-color: #e3f2fd;
+    color: #1976D2;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.order-amount {
+    font-size: 1.25rem;
+    color: #2196F3;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.details-button {
+    padding: 0.75rem 1.5rem !important;
+    background-color: white !important;
+    color: #003B7E !important;
+    border: 2px solid #003B7E !important;
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: all 0.3s ease !important;
+}
+
+.details-button:hover {
+    background-color: #003B7E !important;
+    color: white !important;
+}
+
+.repeat-button {
+    padding: 0.75rem 1.5rem !important;
+    background-color: #003B7E !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: all 0.3s ease !important;
+}
+
+.repeat-button:hover {
+    background-color: #002857 !important;
+    transform: translateY(-1px);
+}
+
+.item-count {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+.details-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.5rem 1rem !important;
+    text-decoration: none !important;
+    border: 1px solid #003B7E !important;
+    color: #003B7E !important;
+    border-radius: 4px !important;
+    background: transparent !important;
+}
+
+.details-button:hover {
+    background: rgba(0, 59, 126, 0.1) !important;
+}
+
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.filter-button {
+    margin-left: auto;
+}
+
+.filter-dialog-content {
+    padding: 1rem;
+}
+
+.p-field {
+    margin-bottom: 1.5rem;
+}
+
+.p-field label {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+.w-100 {
+    width: 100%;
+}

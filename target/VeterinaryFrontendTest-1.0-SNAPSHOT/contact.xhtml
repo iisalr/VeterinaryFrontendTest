@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{contactController.onPageLoad}"/>
+    </f:metadata>
+
+    <h:head>
+        <title>Información de Contacto</title>
+        <link rel="stylesheet" href="resources/demo/styles/style.css" />
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <link rel="stylesheet" href="resources/demo/styles/pages/contact.css" />
+    </h:head>
+
+    <h:body>
+        <div class="header">
+            <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+            <div class="header-buttons">
+                <h:link outcome="/catalog" styleClass="catalog-button">
+                    <i class="pi pi-arrow-left"></i>
+                    <span>Volver al Catálogo</span>
+                </h:link>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="page-header">
+                <h1 class="page-title">Nuestras Sucursales</h1>
+                <p class="page-subtitle">Encuentra la sucursal más cercana y contáctanos</p>
+            </div>
+
+            <div class="contact-grid">
+                <p:repeat value="#{contactController.establishments}" var="establishment">
+                    <div class="contact-card">
+                        <div class="card-content">
+                            <div class="establishment-info">
+                                <div class="establishment-header">
+                                    <h2 class="establishment-name">#{establishment.nameEstablishment}</h2>
+                                    <span class="status-badge #{contactController.establishmentStatus}">
+                                        #{contactController.getStatusText(contactController.establishmentStatus)}
+                                    </span>
+                                </div>
+
+                                <div class="info-section">
+                                    <div class="info-group">
+                                        <div class="info-item location">
+                                            <i class="pi pi-map-marker"></i>
+                                            <div class="info-text">
+                                                <span class="label">Dirección</span>
+                                                <span class="value">#{establishment.locationEstablishment}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="info-item">
+                                            <i class="pi pi-phone"></i>
+                                            <div class="info-text">
+                                                <span class="label">Teléfono</span>
+                                                <span class="value">#{establishment.phoneEstablishment}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="info-item">
+                                            <i class="pi pi-whatsapp"></i>
+                                            <div class="info-text">
+                                                <span class="label">WhatsApp</span>
+                                                <span class="value">#{establishment.whatsappEstablishment}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="schedule-section">
+                                        <h3><i class="pi pi-clock"></i> Horario de Atención</h3>
+                                        <div class="schedule-grid">
+                                            <div class="schedule-item">
+                                                <span class="day">Lunes - Sábado</span>
+                                                <span class="hours">8:00 AM - 4:30 PM</span>
+                                            </div>
+                                            <div class="schedule-item">
+                                                <span class="day">Domingos</span>
+                                                <span class="hours">8:30 AM - 12:30 PM</span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="social-links">
+                                    <h:panelGroup rendered="#{not empty establishment.facebookEstablishment}">
+                                        <a href="#{establishment.facebookEstablishment}" 
+                                           target="_blank" 
+                                           class="social-button facebook">
+                                            <i class="pi pi-facebook"></i>
+                                        </a>
+                                    </h:panelGroup>
+
+                                    <h:panelGroup rendered="#{not empty establishment.instagramEstablishment}">
+                                        <a href="#{establishment.instagramEstablishment}" 
+                                           target="_blank" 
+                                           class="social-button instagram">
+                                            <i class="pi pi-instagram"></i>
+                                        </a>
+                                    </h:panelGroup>
+
+                                    <h:panelGroup rendered="#{not empty establishment.whatsappEstablishment}">
+                                        <a href="https://wa.me/#{establishment.whatsappEstablishment}" 
+                                           target="_blank" 
+                                           class="social-button whatsapp">
+                                            <i class="pi pi-whatsapp"></i>
+                                        </a>
+                                    </h:panelGroup>
+                                </div>
+                            </div>
+
+                            <div id="map_#{establishment.idEstablishment}" class="map-container"></div>
+                        </div>
+                    </div>
+                </p:repeat>
+            </div>
+        </div>
+
+
+
+        <!-- Script para los mapas :) -->
+        <h:outputScript>
+            function initMaps() {
+            var establishments = #{contactController.establishmentsJson};
+
+            establishments.forEach(function(establishment) {
+            var mapId = 'map_' + establishment.idEstablishment;
+            var map = L.map(mapId).setView([9.9281, -84.0907], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            var marker = L.marker([9.9281, -84.0907]).addTo(map);
+            marker.bindPopup(establishment.nameEstablishment).openPopup();
+            });
+            }
+
+            document.addEventListener('DOMContentLoaded', initMaps);
+        </h:outputScript>
+    </h:body>
+</html>

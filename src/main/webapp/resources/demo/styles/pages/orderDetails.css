@@ -1,0 +1,180 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/ClientSide/css.css to edit this template
+*/
+/* 
+    Created on : Dec 2, 2024, 4:03:51 PM
+    Author     : isalo
+*/
+
+
+
+.header {
+    background: #003B7E;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin: 0;
+    width: 100%;
+    position: relative;
+    top: 0;
+    left: 0;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.order-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #003B7E;
+}
+
+.order-title {
+    font-size: 1.5rem;
+    color: #003B7E;
+    margin: 0;
+}
+
+.order-meta {
+    display: flex;
+    gap: 2rem;
+    color: #666;
+}
+
+.order-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.products-table {
+    margin: 2rem 0;
+}
+
+.product-cell {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.product-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.product-info {
+    flex: 1;
+}
+
+.product-name {
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.25rem;
+}
+
+.product-description {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.order-summary {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.summary-row.total {
+    border-bottom: none;
+    padding-top: 1rem;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: #003B7E;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.status-badge.pending {
+    background-color: #FFF3CD;
+    color: #856404;
+}
+
+.status-badge.delivered {
+    background-color: #D4EDDA;
+    color: #155724;
+}
+
+.ui-datatable {
+    box-shadow: none !important;
+    border: none !important;
+}
+
+.ui-datatable thead th {
+    background: #f8f9fa !important;
+    border: none !important;
+    color: #666 !important;
+    font-weight: 600 !important;
+}
+
+.ui-datatable tbody td {
+    border: none !important;
+    border-bottom: 1px solid #f0f0f0 !important;
+}
+
+.back-button:hover {
+    background-color: #1976D2;
+    transform: translateY(-1px);
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background-color: #2196F3;
+    color: white !important;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    margin: 2rem 0;
+    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+    transition: all 0.3s ease;
+}

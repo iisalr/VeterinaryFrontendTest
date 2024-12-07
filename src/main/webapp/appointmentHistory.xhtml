@@ -1,0 +1,193 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{appointmentHistoryController.onPageLoad}"/>
+    </f:metadata>
+
+    <h:head>
+        <title>Historial de Citas</title>
+        <link rel="stylesheet" href="resources/demo/styles/style.css" />
+        <link rel="stylesheet" href="resources/demo/styles/pages/appointmentHistory.css" />
+    </h:head>
+
+    <h:body>
+        <div class="header">
+            <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+            <div class="header-buttons">
+                <p:commandButton value="Filtrar" 
+                                 icon="pi pi-filter"
+                                 styleClass="filter-button"
+                                 onclick="PF('filterDialog').show()"/>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="ui-button-secondary.ui-button">
+                <p:button value="Volver a Agendar Cita" 
+                          outcome="/appointment" 
+                          icon="pi pi-arrow-left"
+                          styleClass="ui-button-secondary"/>
+            </div>
+
+            <h1 class="page-title">Historial de Citas</h1>
+
+            <h:form id="mainForm">
+                <div class="appointments-grid">
+                    <h:panelGroup rendered="#{empty appointmentHistoryController.appointments}">
+                        <div class="empty-message">
+                            <i class="pi pi-calendar-times"></i>
+                            <p>No tienes citas registradas aún</p>
+                        </div>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{not empty appointmentHistoryController.appointments}">
+                        <p:repeat value="#{appointmentHistoryController.appointments}" 
+                                  var="appointment">
+                            <div class="appointment-card">
+                                <div class="appointment-header">
+                                    <div class="appointment-date">
+                                        <div class="date">
+                                            <i class="pi pi-calendar"></i>
+                                            <h:outputText value="#{appointment.dateAppointment}">
+                                                <f:convertDateTime pattern="dd 'de' MMMM, yyyy" locale="es" timeZone="America/Mexico_City"/>
+                                            </h:outputText>
+                                        </div>
+                                        <div class="time">
+                                            <i class="pi pi-clock"></i>
+                                            <h:outputText value="#{appointment.dateAppointment}">
+                                                <f:convertDateTime pattern="hh:mm a" locale="es" timeZone="America/Mexico_City"/>
+                                            </h:outputText>
+                                        </div>
+                                    </div>
+                                    <div class="appointment-status #{appointment.statusAppointment.codeDetail == 'SCHEDULED_APPOINTMENT' ? 'status-scheduled' : 
+                                                                     appointment.statusAppointment.codeDetail == 'COMPLETED_APPOINTMENT' ? 'status-completed' : 
+                                                                     appointment.statusAppointment.codeDetail == 'CANCELLED_APPOINTMENT' ? 'status-cancelled' : 'status-default'}">
+                                         #{appointment.statusAppointment.valueDetail}
+                                    </div>
+                                </div>
+
+                                <div class="appointment-content">
+                                    <div class="appointment-info">
+                                        <div class="info-row">
+                                            <span class="label"><i class="pi pi-bookmark"></i> Tipo de Cita:</span>
+                                            <span class="value">#{appointment.typeAppointment.valueDetail}</span>
+                                        </div>
+                                        <div class="info-row">
+                                            <span class="label"><i class="pi pi-heart"></i> Mascota:</span>
+                                            <span class="value">#{appointment.petAppointment.valueDetail}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="establishment-info">
+                                        <div class="info-row">
+                                            <span class="label"><i class="pi pi-building"></i> Establecimiento:</span>
+                                            <span class="value">#{appointment.establishmentAppointment.nameEstablishment}</span>
+                                        </div>
+                                        <div class="info-row">
+                                            <span class="label"><i class="pi pi-map-marker"></i> Dirección:</span>
+                                            <span class="value">#{appointment.establishmentAppointment.locationEstablishment}</span>
+                                        </div>
+                                        <div class="info-row contact-row">
+                                            <div class="contact-item">
+                                                <span class="label"><i class="pi pi-phone"></i> Teléfono:</span>
+                                                <span class="value">#{appointment.establishmentAppointment.phoneEstablishment}</span>
+                                            </div>
+                                            <div class="contact-item">
+                                                <span class="label"><i class="pi pi-whatsapp"></i> WhatsApp:</span>
+                                                <span class="value">#{appointment.establishmentAppointment.whatsappEstablishment}</span>
+                                            </div>
+                                        </div>
+                                        <div class="social-row">
+                                            <h:panelGroup rendered="#{not empty appointment.establishmentAppointment.facebookEstablishment}">
+                                                <a href="#{appointment.establishmentAppointment.facebookEstablishment}" 
+                                                   target="_blank" 
+                                                   class="social-link">
+                                                    <i class="pi pi-facebook"></i>
+                                                </a>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{not empty appointment.establishmentAppointment.instagramEstablishment}">
+                                                <a href="#{appointment.establishmentAppointment.instagramEstablishment}" 
+                                                   target="_blank" 
+                                                   class="social-link">
+                                                    <i class="pi pi-instagram"></i>
+                                                </a>
+                                            </h:panelGroup>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </p:repeat>
+                    </h:panelGroup>
+                </div>
+            </h:form>
+
+            <!-- filtros -->
+            <p:dialog header="Filtros" 
+                      widgetVar="filterDialog" 
+                      modal="true" 
+                      showEffect="fade" 
+                      hideEffect="fade"
+                      responsive="true"
+                      width="500">
+                <h:form id="filterForm">
+                    <div class="p-field">
+                        <p:outputLabel for="dateFrom" value="Desde:" />
+                        <p:datePicker id="dateFrom" 
+                                      value="#{appointmentHistoryController.dateFrom}"
+                                      pattern="dd/MM/yyyy"
+                                      showIcon="true"/>
+                    </div>
+
+                    <div class="p-field">
+                        <p:outputLabel for="dateTo" value="Hasta:" />
+                        <p:datePicker id="dateTo" 
+                                      value="#{appointmentHistoryController.dateTo}"
+                                      pattern="dd/MM/yyyy"
+                                      showIcon="true"/>
+                    </div>
+
+                    <div class="p-field">
+                        <p:outputLabel for="establishment" value="Establecimiento:" />
+                        <p:selectOneMenu id="establishment" 
+                                         value="#{appointmentHistoryController.selectedEstablishment}">
+                            <f:selectItem itemLabel="Todos" itemValue="#{null}" />
+                            <f:selectItems value="#{appointmentHistoryController.establishments}"
+                                           var="est" 
+                                           itemLabel="#{est.nameEstablishment}"
+                                           itemValue="#{est.idEstablishment}" />
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="p-field">
+                        <p:outputLabel for="appointmentType" value="Tipo de Cita:" />
+                        <p:selectOneMenu id="appointmentType" 
+                                         value="#{appointmentHistoryController.selectedAppointmentType}">
+                            <f:selectItem itemLabel="Todos" itemValue="#{null}" />
+                            <f:selectItems value="#{appointmentHistoryController.appointmentTypes}"
+                                           var="type" 
+                                           itemLabel="#{type.valueDetail}"
+                                           itemValue="#{type.codeDetail}" />
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="dialog-footer">
+                        <p:commandButton value="Aplicar" 
+                                         actionListener="#{appointmentHistoryController.applyFilters}"
+                                         update=":mainForm"
+                                         oncomplete="PF('filterDialog').hide()"/>
+
+                        <p:commandButton value="Limpiar" 
+                                         actionListener="#{appointmentHistoryController.clearFilters}"
+                                         update=":mainForm"
+                                         styleClass="ui-button-secondary"/>
+                    </div>
+                </h:form>
+            </p:dialog>
+        </div>
+    </h:body>
+</html>
