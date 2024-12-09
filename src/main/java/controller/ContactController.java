@@ -50,7 +50,7 @@ public class ContactController implements Serializable {
 
     private void loadEstablishments() {
         try {
-            establishments = establishmentService.getEstablishments();
+            establishments = establishmentService.getActiveEstablishments();
             LOGGER.log(Level.INFO, "Loaded {0} establishments",
                     establishments != null ? establishments.size() : 0);
         } catch (Exception e) {

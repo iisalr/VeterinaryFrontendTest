@@ -1,38 +1,38 @@
 @import url(/styles/style.css);
 
 :root {
-  --color-azul: #023d77;
-  --color-verde: #70cd46;
-  --color-gris: #f1f1f1;
+    --color-azul: #023d77;
+    --color-verde: #70cd46;
+    --color-gris: #f1f1f1;
 
-  --color-blanco-10: rgba(255, 255, 255, 0.1);
-  --color-blanco-20: rgba(255, 255, 255, 0.2);
-  --color-blanco-30: rgba(255, 255, 255, 0.3);
-  --color-blanco-40: rgba(255, 255, 255, 0.4);
-  --color-blanco-50: rgba(255, 255, 255, 0.5);
-  --color-blanco-60: rgba(255, 255, 255, 0.6);
-  --color-blanco-70: rgba(255, 255, 255, 0.7);
-  --color-blanco-80: rgba(255, 255, 255, 0.8);
-  --color-blanco-90: rgba(255, 255, 255, 0.9);
-  --color-blanco-100: rgba(255, 255, 255, 1); /* This is pure white */
+    --color-blanco-10: rgba(255, 255, 255, 0.1);
+    --color-blanco-20: rgba(255, 255, 255, 0.2);
+    --color-blanco-30: rgba(255, 255, 255, 0.3);
+    --color-blanco-40: rgba(255, 255, 255, 0.4);
+    --color-blanco-50: rgba(255, 255, 255, 0.5);
+    --color-blanco-60: rgba(255, 255, 255, 0.6);
+    --color-blanco-70: rgba(255, 255, 255, 0.7);
+    --color-blanco-80: rgba(255, 255, 255, 0.8);
+    --color-blanco-90: rgba(255, 255, 255, 0.9);
+    --color-blanco-100: rgba(255, 255, 255, 1); /* This is pure white */
 
-  --color-negro-10: rgba(0, 0, 0, 0.1);
-  --color-negro-20: rgba(0, 0, 0, 0.2);
-  --color-negro-30: rgba(0, 0, 0, 0.3);
-  --color-negro-40: rgba(0, 0, 0, 0.4);
-  --color-negro-50: rgba(0, 0, 0, 0.5);
-  --color-negro-60: rgba(0, 0, 0, 0.6);
-  --color-negro-70: rgba(0, 0, 0, 0.7);
-  --color-negro-80: rgba(0, 0, 0, 0.8);
-  --color-negro-90: rgba(0, 0, 0, 0.9);
-  --color-negro-100: rgba(0, 0, 0, 1); /* This is pure black */
+    --color-negro-10: rgba(0, 0, 0, 0.1);
+    --color-negro-20: rgba(0, 0, 0, 0.2);
+    --color-negro-30: rgba(0, 0, 0, 0.3);
+    --color-negro-40: rgba(0, 0, 0, 0.4);
+    --color-negro-50: rgba(0, 0, 0, 0.5);
+    --color-negro-60: rgba(0, 0, 0, 0.6);
+    --color-negro-70: rgba(0, 0, 0, 0.7);
+    --color-negro-80: rgba(0, 0, 0, 0.8);
+    --color-negro-90: rgba(0, 0, 0, 0.9);
+    --color-negro-100: rgba(0, 0, 0, 1); /* This is pure black */
 }
 
 body{
     background: #ffffff;
     padding: 0;
     text-align: center;
-   
+
 }
 
 form{
@@ -43,20 +43,121 @@ form{
     align-items: center;
 }
 
-.buttons-container{
-    
-    display: flex;
-    flex-direction: column !important;
-    justify-content: center;
-    align-items: center;
-    width: 50% !important;
+.title{
+    color:var(--color-azul);
 }
 
-.btn{
-    width:100%;
-    padding: 1rem;
-    border-radius: 25px;
-    background-color: var(--color-azul) !important;
-    border: none !important;
-    font-weight: normal !important;
+.menus-container{
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+    flex-direction: row !important;
+    justify-content: center;
+    align-items: center;
+    width: 90% !important;
+
 }
+
+.menu-card{
+
+    height: 100%;
+    max-height:500px;
+
+    width: 300px;
+
+
+    & .pi{
+        color: var(--color-azul) !important;
+    }
+
+    h4{
+        color:var(--color-azul);
+    }
+
+
+    & .btn{
+        width:100%;
+        padding: .75rem;
+        border-radius: 10px;
+        background-color: var(--color-azul) !important;
+        border: none !important;
+        font-weight: normal !important;
+    }
+}
+
+
+
+.header-section {
+    background-color: var(--color-azul);
+    color: var(--color-blanco-100);
+    padding: 1rem 2rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-text {
+    font-size: 2.5em;
+    color: var(--color-blanco-100);
+    margin: 0;
+    text-align: center;
+    font-weight: 600 !important;
+}
+
+.menu-toggle {
+    position: fixed !important;
+    left: 1rem !important;
+    top: 1rem !important;
+    z-index: 1002 !important;
+    background-color: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: var(--text-light) !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 4px !important;
+}
+
+.menu-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.logout-menu {
+    position: fixed;
+    left: 1rem;
+    top: 4rem;
+    background-color: white;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1002;
+    min-width: 200px;
+    display: none;
+}
+
+.logout-menu.active {
+    display: block;
+}
+
+.menu-item {
+    padding: 0.8rem 1rem;
+    color: var(--primary-color);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+}
+
+.menu-item:hover {
+    background-color: var(--secondary-color);
+}
+
+.menu-separator {
+    height: 1px;
+    background-color: #eee;
+    margin: 0.5rem 0;
+}
+

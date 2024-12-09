@@ -2,34 +2,126 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:p="http://primefaces.org/ui">
-<h:head>
-    <title>Vertical Buttons</title>
-    <link rel="stylesheet" href="resources/demo/styles/pages/adminPages.css"/>
-    <link rel="stylesheet" href="resources/demo/styles/style.css"/>
-</h:head>
-<h:body>
-    
-    
-    <h:form>
-        <h1>Bienvenido al Menu de Administrador</h1>
+    <h:head>
+        <title>Menu Administrador</title>
+        <link rel="stylesheet" href="resources/demo/styles/pages/adminPages.css"/>
+        <link rel="stylesheet" href="resources/demo/styles/style.css"/>
         
-        <div class="buttons-container">
-             <!-- Button 1 -->
-            <p:button value="Administrador de Productos" styleClass="btn" outcome="productAdministrator.xhtml" />
+         <script type="text/javascript">
+            function toggleMenu() {
+                document.getElementById('logoutMenu').classList.toggle('active');
+            }
 
-            <!-- Button 2 -->
-            <p:button value="Administrador de Citas" styleClass="btn" outcome="appointmentAdministrator.xhtml" />
+            function toggleFilters() {
+                document.getElementById('filterSidebar').classList.toggle('active');
+                document.querySelector('.main-content').classList.toggle('filter-active');
+            }
 
-            <!-- Button 3 -->
-            <p:button value="Administracion de Usuarios" styleClass="btn" outcome="userAdministrator.xhtml"/>
+            function toggleFilterSidebar() {
+                const filterSidebar = document.querySelector('.filter-sidebar');
+                const mainContent = document.querySelector('.main-content');
+                filterSidebar.classList.toggle('active');
+                mainContent.classList.toggle('filter-active');
+            }
+        </script>
+    </h:head>
+    <h:body>
 
-            <!-- Button 4 -->
-            <p:button value="Administrador de Pedidos" styleClass="btn" outcome="orderAdministrator.xhtml" />
+        <!-- Header Section -->
+            <div class="header-section">
+                <p:commandButton id="menuButton"
+                                 icon="pi pi-bars"
+                                 styleClass="menu-toggle"
+                                 onclick="toggleMenu()"
+                                 value="Menú"/>
+
+                <div id="logoutMenu" class="logout-menu">
+                    <a href="#" class="menu-item">
+                        <i class="pi pi-user"></i>
+                        Perfil
+                    </a>
+                    <div class="menu-separator"></div>
+                    <p:commandLink styleClass="menu-item" 
+                                   action="#{loginController.logout}"
+                                   style="color: var(--primary-color) !important">
+                        <i class="pi pi-sign-out"></i>
+                        Cerrar Sesión
+                    </p:commandLink>
+                </div>
+
+                <h1 class="header-text">Bienvenido al Menu de Administrador</h1>
+
+               
+            </div>
+
+        <h:form>
             
-            <p:button value="Establecimientos (No disponible)" styleClass="btn"  />
-        
-        </div>
-           
-    </h:form>
-</h:body>
+
+            <div class="menus-container">
+
+                
+
+                <div class="menu-card" style="text-align: center; padding: 20px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+                    <!-- Icon -->
+                    <i class="pi pi-box" style="font-size: 36px; color: #007ad9; margin-bottom: 10px;"></i>
+
+                    <!-- Title -->
+                    <h4 style="margin: 10px 0;">Administrador de Productos</h4>
+
+                    <!-- Button -->
+                    <p:button value="Ir" styleClass="btn" outcome="productAdministrator.xhtml" />
+                </div>
+
+                <div class="menu-card" style="text-align: center; padding: 20px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+                    <!-- Icon -->
+                    <i class="pi pi-calendar" style="font-size: 36px; color: #007ad9; margin-bottom: 10px;"></i>
+
+                    <!-- Title -->
+                    <h4 style="margin: 10px 0;">Administrador de Citas</h4>
+
+                    <!-- Button -->
+                    <p:button value="Ir" styleClass="btn" outcome="appointmentAdministrator.xhtml" />
+                </div>
+
+                <div class="menu-card" style="text-align: center; padding: 20px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+                    <!-- Icon -->
+                    <i class="pi pi-user" style="font-size: 36px; color: #007ad9; margin-bottom: 10px;"></i>
+
+                    <!-- Title -->
+                    <h4 style="margin: 10px 0;">Administrador de Usuarios</h4>
+
+                    <!-- Button -->
+                    <p:button value="Ir" styleClass="btn" outcome="userAdministrator.xhtml" />
+                </div>
+
+                <div class="menu-card" style="text-align: center; padding: 20px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+                    <!-- Icon -->
+                    <i class="pi pi-inbox" style="font-size: 36px; color: #007ad9; margin-bottom: 10px;"></i>
+
+                    <!-- Title -->
+                    <h4 style="margin: 10px 0;">Administrador de Pedidos</h4>
+
+                    <!-- Button -->
+                    <p:button value="Ir" styleClass="btn" outcome="orderAdministrator.xhtml" />
+                </div>
+
+                <div class="menu-card" style="text-align: center; padding: 20px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+                    <!-- Icon -->
+                    <i class="pi pi-building" style="font-size: 36px; color: #007ad9; margin-bottom: 10px;"></i>
+
+                    <!-- Title -->
+                    <h4 style="margin: 10px 0;">Administrador de Establecimientos</h4>
+
+                    <!-- Button -->
+                    <p:button value="Ir" styleClass="btn" outcome="establishmentAdministrator.xhtml" />
+                </div>
+
+                
+
+              
+
+            </div>
+
+        </h:form>
+    </h:body>
 </html>
