@@ -186,11 +186,13 @@ public class AppointmentHistoryController implements Serializable {
                 LOGGER.log(Level.INFO, "Date range: {0} to {1}", new Object[]{fromDateStr, toDateStr});
 
                 // Obteniene las citas
-                List<AppointmentTO> allAppointments = appointmentService.administrationAppointments(
+                List<AppointmentTO> allAppointments = appointmentService.clientAppointments(
                         fromDateStr,
                         toDateStr,
                         selectedAppointmentType != null ? selectedAppointmentType : "EMPTY",
-                        selectedEstablishment
+                        selectedEstablishment,
+                        getCurrentUser().getIdUser()
+                        
                 );
 
                 // Filtrar por el usuario actual

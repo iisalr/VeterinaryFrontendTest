@@ -10,6 +10,8 @@ service\ProductService$1.class
 service\AppointmentService$1.class
 service\DetailService.class
 service\AppointmentService.class
+service\EstablishmentService$2.class
+controller\EstablishmentAdministratorController.class
 controller\UserAdministratorController.class
 controller\OrderController.class
 controller\UserProfileController.class
@@ -18,6 +20,7 @@ Application.class
 service\OrderService$2.class
 controller\AppointmentController.class
 service\ProductService$5.class
+service\EstablishmentService$3.class
 controller\OrderAdministratorController.class
 controller\AppointmentHistoryController.class
 service\AppointmentService$2.class
@@ -45,6 +48,7 @@ service\EncryptionSecurityService.class
 controller\ProductAdministratorController.class
 service\ProductService$3.class
 controller\OrderHistoryController.class
+service\AppointmentService$4.class
 service\OrderService$4.class
 service\UserService$5.class
 service\ShoppingCartService$3.class

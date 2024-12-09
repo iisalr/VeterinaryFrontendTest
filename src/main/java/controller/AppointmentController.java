@@ -131,7 +131,7 @@ public class AppointmentController implements Serializable {
                 logger.log(Level.INFO, "Appointment types loaded: {0}",
                         appointmentTypes != null ? appointmentTypes.size() : 0);
 
-                establishmentsList = establishmentService.getEstablishments();
+                establishmentsList = establishmentService.getActiveEstablishments();
                 logger.log(Level.INFO, "Establishments loaded: {0}",
                         establishmentsList != null ? establishmentsList.size() : 0);
 

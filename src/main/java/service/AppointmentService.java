@@ -36,10 +36,73 @@ public class AppointmentService implements Serializable {
     private static final Logger logger = Logger.getLogger(AppointmentService.class.getName());
 
     public List<AppointmentTO> administrationAppointments(
+            Timestamp firstExactlyDateTime,
+            Timestamp secondExactlyDateTime,
+            String appointmentTypeParam,
+            Integer establishmentIdParam) {
+        List<AppointmentTO> appointmentList = new ArrayList<>();
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            String authenticationToken = getAuthenticationToken();
+            if (authenticationToken != null) {
+                headers.set("Authorization", "Bearer " + authenticationToken);
+            }
+
+            HttpEntity<?> request = new HttpEntity<>(headers);
+            RestTemplate restTemplate = new RestTemplate();
+
+            DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String formattedFirstDateTime = null;
+            String formattedSecondDateTime = null;
+
+            if (firstExactlyDateTime != null) {
+                formattedFirstDateTime = dateFormat.format(new Date(firstExactlyDateTime.getTime()));
+            }
+
+            if (secondExactlyDateTime != null) {
+                formattedSecondDateTime = dateFormat.format(new Date(secondExactlyDateTime.getTime()));
+            }
+
+            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(BASEURL + "/appointments/adminAppointments");
+
+            if (formattedFirstDateTime != null) {
+                builder.queryParam("firstExactlyDateTime", formattedFirstDateTime);
+            }
+            if (formattedSecondDateTime != null) {
+                builder.queryParam("secondExactlyDateTime", formattedSecondDateTime);
+            }
+
+            builder.queryParam("appointmentTypeParam",
+                    (appointmentTypeParam == null || appointmentTypeParam.isEmpty()) ? "EMPTY" : appointmentTypeParam);
+
+            if (establishmentIdParam != null) {
+                builder.queryParam("establishmentIdParam", establishmentIdParam);
+            }
+
+            ResponseEntity<List<AppointmentTO>> response = restTemplate.exchange(
+                    builder.toUriString(),
+                    HttpMethod.GET,
+                    request,
+                    new ParameterizedTypeReference<List<AppointmentTO>>() {
+            }
+            );
+
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                return response.getBody();
+            }
+        } catch (RestClientException e) {
+            logger.log(Level.SEVERE, "Error al obtener citas del servidor", e);
+        }
+        return appointmentList;
+    }
+    
+    public List<AppointmentTO> clientAppointments(
             String firstExactlyDateTime,
             String secondExactlyDateTime,
             String appointmentTypeParam,
-            Integer establishmentIdParam) {
+            Integer establishmentIdParam,
+            Integer idUser) {
         List<AppointmentTO> appointmentList = new ArrayList<>();
         try {
             HttpHeaders headers = new HttpHeaders();
@@ -74,7 +137,7 @@ public class AppointmentService implements Serializable {
                 }
             }
 
-            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(BASEURL + "/appointments/adminAppointments");
+            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(BASEURL + "/appointments/clientAppointments");
 
             if (formattedFirstDateTime != null) {
                 builder.queryParam("firstExactlyDateTime", formattedFirstDateTime);
@@ -89,6 +152,8 @@ public class AppointmentService implements Serializable {
             if (establishmentIdParam != null) {
                 builder.queryParam("establishmentIdParam", establishmentIdParam);
             }
+            
+            builder.queryParam("idUser", idUser);
 
             ResponseEntity<List<AppointmentTO>> response = restTemplate.exchange(
                     builder.toUriString(),
@@ -227,6 +292,45 @@ public class AppointmentService implements Serializable {
             logger.log(Level.SEVERE, "Error getting appointments for user: {0}", e.getMessage());
         }
         return new ArrayList<>();
+    }
+    
+    public AppointmentTO updateAppointment(AppointmentTO appointment) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            // Add authorization header if authentication token exists
+            String authToken = getAuthenticationToken();
+            if (authToken != null) {
+                headers.set("Authorization", "Bearer " + authToken);
+            }
+
+            // Create request entity
+            HttpEntity<AppointmentTO> request = new HttpEntity<>(appointment, headers);
+            RestTemplate restTemplate = new RestTemplate();
+
+            // Define the update endpoint
+            String url = BASEURL + "/appointments/updateAppointment";
+            logger.log(Level.INFO, "Updating appointment at: {0}", url);
+
+            // Send PUT request
+            ResponseEntity<AppointmentTO> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.PUT,
+                    request,
+                    AppointmentTO.class
+            );
+
+            // Check HTTP status code and return the updated appointment
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                logger.log(Level.INFO, "Appointment updated successfully: {0}", response.getBody());
+                return response.getBody();
+            }
+        } catch (RestClientException e) {
+            logger.log(Level.SEVERE, "Error updating appointment: {0}", e.getMessage());
+            throw e;
+        }
+        return null;
     }
 
     private String getAuthenticationToken() {
