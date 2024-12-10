@@ -365,18 +365,40 @@
                                  value="Menú"/>
 
                 <div id="logoutMenu" class="logout-menu">
-                    <a href="#" class="menu-item">
-                        <i class="pi pi-user"></i>
-                        Perfil
-                    </a>
-                    <div class="menu-separator"></div>
-                    <p:commandLink styleClass="menu-item" 
-                                   action="#{loginController.logout}"
-                                   style="color: var(--primary-color) !important">
-                        <i class="pi pi-sign-out"></i>
-                        Cerrar Sesión
-                    </p:commandLink>
-                </div>
+                <a href="adminMenu.xhtml" class="menu-item">
+                    <i class="pi pi-user"></i>
+                    Volver al Menu
+                </a>
+
+                <a href="appointmentAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-calendar"></i>
+                    Administración de Citas
+                </a>
+
+                <a href="productAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-shopping-bag"></i>
+                    Administración de Productos
+                </a>
+
+                <a href="orderAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-shopping-cart"></i>
+                    Administración de Pedidos
+                </a>
+
+                <a href="establishmentAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-building"></i>
+                    Administración de Establecimientos
+                </a>
+
+                <div class="menu-separator"></div>
+
+                <p:commandLink styleClass="menu-item"
+                               action="#{loginController.logout}"
+                               style="color: var(--primary-color) !important">
+                    <i class="pi pi-sign-out"></i>
+                    Cerrar Sesión
+                </p:commandLink>
+            </div>
 
                 <p:commandButton id="filterButton"
                                  icon="pi pi-filter"

@@ -278,7 +278,7 @@
             }
 
             .dialog-field label {
-                margin-bottom: 0.5em; /* Espacio opcional entre el título y el campo */
+                margin-bottom: 0.5em; /* Espacio opcional entre el tÃ­tulo y el campo */
             }
 
 
@@ -320,7 +320,7 @@
                     width: 100% !important;
                 }
             }
-            
+
             .fixed-messages {
                 position: fixed !important;
                 top: 20px !important;
@@ -362,16 +362,39 @@
                              icon="pi pi-bars"
                              styleClass="menu-toggle"
                              onclick="toggleMenu()"
-                             value="Menú"/>
+                             value="Menu"/>
 
             <div id="logoutMenu" class="logout-menu">
-                <a href="#" class="menu-item">
+                <a href="adminMenu.xhtml" class="menu-item">
                     <i class="pi pi-user"></i>
-                    Perfil
+                    Volver al Menu
                 </a>
+
+                <a href="appointmentAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-calendar"></i>
+                    Administración de Citas
+                </a>
+
+                <a href="userAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-users"></i>
+                    Administración de Usuarios
+                </a>
+
+                <a href="orderAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-shopping-cart"></i>
+                    Administración de Pedidos
+                </a>
+
+                <a href="establishmentAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-building"></i>
+                    Administración de Establecimientos
+                </a>
+
                 <div class="menu-separator"></div>
-                <p:commandLink styleClass="menu-item" 
-                               action="#{loginController.logout}" style="color: var(--primary-color) !important">
+
+                <p:commandLink styleClass="menu-item"
+                               action="#{loginController.logout}"
+                               style="color: var(--primary-color) !important">
                     <i class="pi pi-sign-out"></i>
                     Cerrar Sesión
                 </p:commandLink>
@@ -389,10 +412,10 @@
                         <h3>Filtros</h3>
 
                         <div class="filter-item">
-                            <label>Categoría</label>
+                            <label>CategorÃ­a</label>
                             <p:selectOneMenu value="#{productAdministratorController.typeParam}"
                                              style="width: 100%">
-                                <f:selectItem itemLabel="Todas las categorías" itemValue="EMPTY" />
+                                <f:selectItem itemLabel="Todas las categorÃ­as" itemValue="EMPTY" />
                                 <f:selectItems value="#{productAdministratorController.typeProductList}" 
                                                var="category"
                                                itemLabel="#{category.valueDetail}" 
@@ -480,12 +503,12 @@
                                 <h:outputText value="#{product.brandProduct}" styleClass="product-name"/>
                             </p:column>
 
-                            <p:column headerText="Categoría" >
+                            <p:column headerText="CategorÃ­a" >
                                 <h:outputText value="#{product.typeProduct.valueDetail}"/>
                             </p:column>
 
                             <p:column headerText="Precio">
-                                <h:outputText value="₡#{product.priceProduct}"/>
+                                <h:outputText value="â‚¡#{product.priceProduct}"/>
                             </p:column>
 
                             <p:column headerText="Detalles" >
@@ -567,7 +590,7 @@
                               modal="true" 
                               width="650" 
                               styleClass="product-dialog">
-                        
+
                         <p:growl id="growl"  life="3000" >
                             <p:autoUpdate/>
                         </p:growl>
@@ -583,11 +606,11 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="description" value="Descripción" style="font-weight: bold;" />
+                                <p:outputLabel for="description" value="DescripciÃ³n" style="font-weight: bold;" />
                                 <p:inputTextarea id="description" 
                                                  value="#{productAdministratorController.newProduct.descriptionProduct}"
                                                  required="true"
-                                                 requiredMessage="La descripción es requerida"
+                                                 requiredMessage="La descripciÃ³n es requerida"
                                                  style="width: 100%"/>
                             </div>
 
@@ -611,12 +634,12 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="size" value="Tamaño"  style="font-weight: bold;" />
+                                <p:outputLabel for="size" value="TamaÃ±o"  style="font-weight: bold;" />
                                 <p:inputNumber id="size" 
                                                value="#{productAdministratorController.newProduct.sizeProduct}"
                                                minValue="0"
                                                required="true"
-                                               requiredMessage="El tamaño es requerido"
+                                               requiredMessage="El tamaÃ±o es requerido"
                                                style="width: 100%"/>
                             </div>
                             <br/>
@@ -631,11 +654,11 @@
                             <br/>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="type" value="Categoría  "  style="font-weight: bold;"/>
+                                <p:outputLabel for="type" value="CategorÃ­a  "  style="font-weight: bold;"/>
                                 <p:selectOneMenu id="type" 
                                                  value="#{productAdministratorController.productTypeCreate}"
                                                  required="true"
-                                                 requiredMessage="La categoría es requerida"
+                                                 requiredMessage="La categorÃ­a es requerida"
                                                  style="width: 100%">
                                     <f:selectItems value="#{productAdministratorController.typeProductList}"
                                                    var="category"
@@ -651,7 +674,7 @@
                                               mode="simple"
                                               skinSimple="true"
                                               allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
-                                              invalidFileMessage="Solo se permiten imágenes (gif, jpg, jpeg, png)"
+                                              invalidFileMessage="Solo se permiten imÃ¡genes (gif, jpg, jpeg, png)"
                                               required="true"
                                               requiredMessage="La imagen es requerida"/>
                             </div>
@@ -699,11 +722,11 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="description" value="Descripción" style="font-weight: bold;" />
+                                <p:outputLabel for="description" value="DescripciÃ³n" style="font-weight: bold;" />
                                 <p:inputTextarea id="description" 
                                                  value="#{productAdministratorController.selectedProduct.descriptionProduct}"
                                                  required="true"
-                                                 requiredMessage="La descripción es requerida"
+                                                 requiredMessage="La descripciÃ³n es requerida"
                                                  style="width: 100%"/>
                             </div>
 
@@ -727,12 +750,12 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="size" value="Tamaño"  style="font-weight: bold;" />
+                                <p:outputLabel for="size" value="TamaÃ±o"  style="font-weight: bold;" />
                                 <p:inputNumber id="size" 
                                                value="#{productAdministratorController.selectedProduct.sizeProduct}"
                                                minValue="0"
                                                required="true"
-                                               requiredMessage="El tamaño es requerido"
+                                               requiredMessage="El tamaÃ±o es requerido"
                                                style="width: 100%"/>
                             </div>
                             <br/>
@@ -747,11 +770,11 @@
                             <br/>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="type" value="Categoría  "  style="font-weight: bold;"/>
+                                <p:outputLabel for="type" value="CategorÃ­a  "  style="font-weight: bold;"/>
                                 <p:selectOneMenu id="type" 
                                                  value="#{productAdministratorController.selectedProduct.typeProduct.codeDetail}"
                                                  required="true"
-                                                 requiredMessage="La categoría es requerida"
+                                                 requiredMessage="La categorÃ­a es requerida"
                                                  style="width: 100%">
                                     <f:selectItems value="#{productAdministratorController.typeProductList}"
                                                    var="category"
@@ -767,7 +790,7 @@
                                               mode="simple"
                                               skinSimple="true"
                                               allowTypes="/(\.|\/)(gif|jpe?g|png)$/"
-                                              invalidFileMessage="Solo se permiten imágenes (gif, jpg, jpeg, png)"/>
+                                              invalidFileMessage="Solo se permiten imÃ¡genes (gif, jpg, jpeg, png)"/>
                             </div>
                         </div>
 
@@ -792,15 +815,15 @@
                     </p:dialog>
                 </h:form>
 
-                <!-- Diálogos de Confirmación -->
+                <!-- DiÃ¡logos de ConfirmaciÃ³n -->
                 <h:form id="confirmForm">
-                    <p:dialog header="Confirmar Activación" 
+                    <p:dialog header="Confirmar ActivaciÃ³n" 
                               widgetVar="activateProductDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>¿Está seguro que desea activar este producto?</p>
+                            <p>Â¿EstÃ¡ seguro que desea activar este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('activateProductDialog').hide()" 
@@ -815,13 +838,13 @@
                         </div>
                     </p:dialog>
 
-                    <p:dialog header="Confirmar Desactivación" 
+                    <p:dialog header="Confirmar DesactivaciÃ³n" 
                               widgetVar="deactivateProductDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>¿Está seguro que desea desactivar este producto?</p>
+                            <p>Â¿EstÃ¡ seguro que desea desactivar este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('deactivateProductDialog').hide()" 
@@ -836,13 +859,13 @@
                         </div>
                     </p:dialog>
 
-                    <p:dialog header="Confirmar Activación de Existencias" 
+                    <p:dialog header="Confirmar ActivaciÃ³n de Existencias" 
                               widgetVar="activateStockDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>¿Está seguro que desea activar las existencias de este producto?</p>
+                            <p>Â¿EstÃ¡ seguro que desea activar las existencias de este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('activateStockDialog').hide()" 
@@ -857,13 +880,13 @@
                         </div>
                     </p:dialog>
 
-                    <p:dialog header="Confirmar Desactivación de Existencias" 
+                    <p:dialog header="Confirmar DesactivaciÃ³n de Existencias" 
                               widgetVar="deactivateStockDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>¿Está seguro que desea desactivar las existencias de este producto?</p>
+                            <p>Â¿EstÃ¡ seguro que desea desactivar las existencias de este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('deactivateStockDialog').hide()" 

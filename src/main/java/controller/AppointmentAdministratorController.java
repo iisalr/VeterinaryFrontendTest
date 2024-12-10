@@ -55,7 +55,7 @@ public class AppointmentAdministratorController implements Serializable {
     private Integer selectedEstablishmentId;
     private Date selectedDate;
     private String selectedTime;
-    private String selectedStatusAppointment;
+    private Integer selectedStatusAppointment;
     private UploadedFile vaccineBook;
     private Date timeStampToDate;
     private String appointmentHourToEdit;
@@ -71,9 +71,10 @@ public class AppointmentAdministratorController implements Serializable {
     // Listas para dropdowns
     private List<DetailTO> petTypes;
     private List<DetailTO> appointmentTypes;
+    private List<DetailTO> appointmentStatuses;
     private List<EstablishmentTO> establishmentsList;
     private List<String> availableTimeSlots;
-    private List<String> availableAppointmentStatus;
+
     private AppointmentTO selectedAppointment;
 
     // Estados
@@ -85,18 +86,15 @@ public class AppointmentAdministratorController implements Serializable {
             "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
             "16:00", "16:30", "17:00", "17:30"
     );
-    
-    private static final List<String> ALL_APPOINTMENT_STATUS = Arrays.asList(
-            "SCHEDULED_APPOINTMENT", "CANCELLED_APPOINTMENT", "COMPLETED_APPOINTMENT"
-    );
 
     @PostConstruct
     public void init() {
         petTypes = new ArrayList<>();
         appointmentTypes = new ArrayList<>();
+        appointmentStatuses = new ArrayList<>();
         establishmentsList = new ArrayList<>();
         availableTimeSlots = new ArrayList<>();
-        availableAppointmentStatus = new ArrayList<>();
+
         adminAppointments = new ArrayList<>();
 
         // Modify these lines
@@ -176,7 +174,7 @@ public class AppointmentAdministratorController implements Serializable {
                     startDate,
                     endDate,
                     appointmentType,
-                    
+                    appointmentStatus,
                     establishmentParam
             );
 
@@ -193,8 +191,6 @@ public class AppointmentAdministratorController implements Serializable {
                     FacesMessage.SEVERITY_ERROR);
         }
     }
-
-    
 
     private Date convertStringToDate(String dateString) throws ParseException {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
@@ -230,6 +226,10 @@ public class AppointmentAdministratorController implements Serializable {
                 appointmentTypes = detailService.detailsByMaster("TYPE_APPOINTMENT");
                 logger.log(Level.INFO, "Appointment types loaded: {0}",
                         appointmentTypes != null ? appointmentTypes.size() : 0);
+
+                appointmentStatuses = detailService.detailsByMaster("STATUS_APPOINTMENT");
+                logger.log(Level.INFO, "Appointment statuses loaded: {0}",
+                        appointmentStatuses != null ? appointmentStatuses.size() : 0);
 
                 establishmentsList = establishmentService.administrationEstablishments("EMPTY", "EMPTY");
                 logger.log(Level.INFO, "Establishments loaded: {0}",
@@ -410,10 +410,7 @@ public class AppointmentAdministratorController implements Serializable {
             selectedAppointment.setDateAppointment(newTimestamp);
 
             // Validate and set pet type
-            DetailTO selectedPetTypeDetail = petTypes.stream()
-                    .filter(type -> type.getIdDetail() == selectedPetType)
-                    .findFirst()
-                    .orElse(null);
+            DetailTO selectedPetTypeDetail = detailService.detailByCode(selectedAppointment.getPetAppointment().getCodeDetail());
             if (selectedPetTypeDetail == null) {
                 showMessage("Error", "Tipo de mascota no encontrado.", FacesMessage.SEVERITY_ERROR);
                 return;
@@ -421,21 +418,23 @@ public class AppointmentAdministratorController implements Serializable {
             selectedAppointment.setPetAppointment(selectedPetTypeDetail);
 
             // Validate and set appointment type
-            DetailTO selectedAppointmentTypeDetail = appointmentTypes.stream()
-                    .filter(type -> type.getIdDetail() == selectedAppointmentType)
-                    .findFirst()
-                    .orElse(null);
+            DetailTO selectedAppointmentTypeDetail = detailService.detailByCode(selectedAppointment.getTypeAppointment().getCodeDetail());
             if (selectedAppointmentTypeDetail == null) {
                 showMessage("Error", "Tipo de cita no encontrado.", FacesMessage.SEVERITY_ERROR);
                 return;
             }
             selectedAppointment.setTypeAppointment(selectedAppointmentTypeDetail);
 
+            // Validate and set appointment status
+            DetailTO selectedAppointmentStatusDetail = detailService.detailByCode(selectedAppointment.getStatusAppointment().getCodeDetail());
+            if (selectedAppointmentStatusDetail == null) {
+                showMessage("Error", "Estado de cita no encontrado.", FacesMessage.SEVERITY_ERROR);
+                return;
+            }
+            selectedAppointment.setStatusAppointment(selectedAppointmentStatusDetail);
+
             // Validate and set establishment
-            EstablishmentTO selectedEstablishment = establishmentsList.stream()
-                    .filter(est -> est.getIdEstablishment() != null && est.getIdEstablishment().equals(selectedEstablishmentId))
-                    .findFirst()
-                    .orElse(null);
+            EstablishmentTO selectedEstablishment = establishmentService.getEstablishmentById(selectedAppointment.getEstablishmentAppointment().getIdEstablishment());
             if (selectedEstablishment == null) {
                 showMessage("Error", "Establecimiento no encontrado.", FacesMessage.SEVERITY_ERROR);
                 return;
@@ -832,21 +831,28 @@ public class AppointmentAdministratorController implements Serializable {
         this.dateFilterType = dateFilterType;
     }
 
-    public String getSelectedStatusAppointment() {
+    public Integer getSelectedStatusAppointment() {
         return selectedStatusAppointment;
     }
 
-    public void setSelectedStatusAppointment(String selectedStatusAppointment) {
+    public void setSelectedStatusAppointment(Integer selectedStatusAppointment) {
         this.selectedStatusAppointment = selectedStatusAppointment;
     }
 
-    public List<String> getAvailableAppointmentStatus() {
-        return availableAppointmentStatus;
+    public String getAppointmentStatusParam() {
+        return appointmentStatusParam;
     }
 
-    public void setAvailableAppointmentStatus(List<String> availableAppointmentStatus) {
-        this.availableAppointmentStatus = availableAppointmentStatus;
+    public void setAppointmentStatusParam(String appointmentStatusParam) {
+        this.appointmentStatusParam = appointmentStatusParam;
     }
 
-    
+    public List<DetailTO> getAppointmentStatuses() {
+        return appointmentStatuses;
+    }
+
+    public void setAppointmentStatuses(List<DetailTO> appointmentStatuses) {
+        this.appointmentStatuses = appointmentStatuses;
+    }
+
 }

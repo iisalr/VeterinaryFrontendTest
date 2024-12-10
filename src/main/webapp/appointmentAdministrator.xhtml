@@ -8,7 +8,7 @@
     <f:metadata>
         <f:event type="preRenderView" listener="#{appointmentAdministratorController.onViewLoad}" />
     </f:metadata>
-    
+
     <h:head>
         <title>Administrador de Citas</title>
         <link rel="stylesheet" href="resources/demo/styles/pages/appointmentAdministrator.css"/>
@@ -147,6 +147,21 @@
                             </p:selectOneMenu>
                         </div>
 
+                        <!-- Appointment status -->
+                        <div class="p-col-12 p-md-3 filter-item">
+                            <p:outputLabel value="Estado de Cita" styleClass="filter-item-label" />
+                            <p:selectOneMenu value="#{appointmentAdministratorController.appointmentStatusParam}"
+                                             styleClass="form-control"
+                                             id="appointmentStatusFilter">
+
+                                <f:selectItem itemLabel="Todos" itemValue="" />
+                                <f:selectItems value="#{appointmentAdministratorController.appointmentStatuses}" 
+                                               var="status" 
+                                               itemLabel="#{status.valueDetail}" 
+                                               itemValue="#{status.codeDetail}"/>
+                            </p:selectOneMenu>
+                        </div>
+
                         <!-- Establishment -->
                         <div class="p-col-12 p-md-3 filter-item">
                             <p:outputLabel value="Establecimiento" styleClass="filter-item-label" />
@@ -190,7 +205,7 @@
                                  rows="10" 
                                  emptyMessage="No hay citas registradas"
                                  styleClass="product-table">
-                        
+
                         <p:column headerText="Usuario">
                             <h:outputText value="#{appointment.userAppointment.nameUser}" />
                         </p:column>
@@ -251,7 +266,7 @@
                                 <p:selectOneMenu id="selectedPetTypeEdit" 
                                                  value="#{appointmentAdministratorController.selectedAppointment.petAppointment.codeDetail}" 
                                                  required="true" 
-                                                 disabled="true"
+                                                 disabled="false"
                                                  requiredMessage="Debe seleccionar un tipo de mascota">
                                     <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
                                     <f:selectItems value="#{appointmentAdministratorController.petTypes}" 
@@ -266,7 +281,7 @@
                                 <p:selectOneMenu id="selectedAppointmentTypeEdit" 
                                                  value="#{appointmentAdministratorController.selectedAppointment.typeAppointment.codeDetail}" 
                                                  required="true"
-                                                 disabled="true"
+                                                 disabled="false"
                                                  requiredMessage="Debe seleccionar un tipo de cita">
                                     <f:selectItem itemLabel="Seleccione" itemValue="#{null}" />
                                     <f:selectItems value="#{appointmentAdministratorController.appointmentTypes}" 
@@ -293,6 +308,20 @@
                                             listener="#{appointmentAdministratorController.onEstablishmentChange}" 
                                             update="appointmentDateEdit availableTimeSlotsEdit" />
                                 </p:selectOneMenu>
+                            </div>
+                            
+                            <div class="dialog-field">
+                                <p:outputLabel for="availableAppointmentStatusEdit" value="Estado:" />
+                                <p:selectOneMenu id="availableAppointmentStatusEdit" 
+                                                 value="#{appointmentAdministratorController.selectedAppointment.statusAppointment.codeDetail}" 
+                                                 required="true">
+                                    <f:selectItem itemLabel="Seleccione el estado" itemValue="" />
+                                    <f:selectItems value="#{appointmentAdministratorController.appointmentStatuses}" 
+                                                   var="type" 
+                                               itemLabel="#{type.valueDetail}" 
+                                               itemValue="#{type.codeDetail}" />
+                                </p:selectOneMenu>
+
                             </div>
 
                             <div class="dialog-field">
@@ -324,22 +353,15 @@
                                 </p:selectOneMenu>
 
                             </div>
-                            
-                            <div class="dialog-field">
-                                <p:outputLabel for="availableAppointmentStatusEdit" value="Hora:" />
-                                <p:selectOneMenu id="availableAppointmentStatusEdit" 
-                                                 value="#{appointmentAdministratorController.statusAppointment}" 
-                                                 required="true">
-                                    <f:selectItem itemLabel="Seleccione hora" itemValue="" />
-                                    <f:selectItems value="#{appointmentAdministratorController.availableTimeSlots}" 
-                                                   var="time" 
-                                                   itemLabel="#{time}" 
-                                                   itemValue="#{time}" />
-                                </p:selectOneMenu>
 
-                            </div>
 
                             
+                            
+                           
+
+
+
+
                             <div class="dialog-field" rendered="#{appointmentAdministratorController.showVaccineBook}">
                                 <p:outputLabel for="vaccineBookEdit" value="Libro de Vacunas:" />
                                 <p:fileUpload id="vaccineBookEdit" 
@@ -354,18 +376,18 @@
 
                         </div>
 
-                            <div class="dialog-buttons">
-                                <p:commandButton value="Guardar"
-                                                 actionListener="#{appointmentAdministratorController.processAppointmentUpdate}" 
-                                                 update=":appointmentTableForm:appointmentTable :editAppointmentForm:editAppointmentMessages" 
-                                                 oncomplete="if (!args.validationFailed) PF('editAppointmentDialog').hide()" 
-                                                 styleClass="main-button" />
+                        <div class="dialog-buttons">
+                            <p:commandButton value="Guardar"
+                                             actionListener="#{appointmentAdministratorController.processAppointmentUpdate}" 
+                                             update=":appointmentTableForm:appointmentTable :editAppointmentForm:editAppointmentMessages" 
+                                             oncomplete="if (!args.validationFailed) PF('editAppointmentDialog').hide()" 
+                                             styleClass="main-button" />
 
-                                <p:commandButton value="Cancelar" 
-                                                 onclick="PF('editAppointmentDialog').hide()" 
-                                                 immediate="true" 
-                                                 styleClass="secondary-button" />
-                            </div>
+                            <p:commandButton value="Cancelar" 
+                                             onclick="PF('editAppointmentDialog').hide()" 
+                                             immediate="true" 
+                                             styleClass="secondary-button" />
+                        </div>
                     </p:outputPanel>
                     <!-- Messages específicos para editar appointment -->
                     <p:growl id="editAppointmentMessages" showDetail="true" />

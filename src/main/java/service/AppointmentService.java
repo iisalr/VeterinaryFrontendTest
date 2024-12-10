@@ -39,6 +39,7 @@ public class AppointmentService implements Serializable {
             Timestamp firstExactlyDateTime,
             Timestamp secondExactlyDateTime,
             String appointmentTypeParam,
+            String appointmentStatusParam,
             Integer establishmentIdParam) {
         List<AppointmentTO> appointmentList = new ArrayList<>();
         try {
@@ -75,6 +76,9 @@ public class AppointmentService implements Serializable {
 
             builder.queryParam("appointmentTypeParam",
                     (appointmentTypeParam == null || appointmentTypeParam.isEmpty()) ? "EMPTY" : appointmentTypeParam);
+            
+            builder.queryParam("appointmentStatusParam",
+                    (appointmentStatusParam == null || appointmentStatusParam.isEmpty()) ? "EMPTY" : appointmentStatusParam);
 
             if (establishmentIdParam != null) {
                 builder.queryParam("establishmentIdParam", establishmentIdParam);

@@ -172,6 +172,45 @@ public class EstablishmentService implements Serializable {
         }
 
     }
+    
+    public EstablishmentTO getEstablishmentById(int establishmentId) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            String authenticationToken = getAuthenticationToken();
+            if (authenticationToken != null) {
+                headers.set("Authorization", "Bearer " + authenticationToken);
+            }
+            HttpEntity request = new HttpEntity<>(headers);
+            RestTemplate restTemplate = new RestTemplate();
+
+            String url = String.format("%s/establishments/establishmentById?id=%d", BASEURL, establishmentId);
+
+            ResponseEntity<EstablishmentTO> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    request,
+                    new ParameterizedTypeReference<EstablishmentTO>() {
+            }
+            );
+            if (Util.validateHttpStatus(response.getStatusCodeValue())) {
+                EstablishmentTO establishment = response.getBody();
+                if (establishment != null) {
+                    logger.log(Level.INFO, "Establecimiento encontrado: {0} con ID: {1}", new Object[]{establishment.getNameEstablishment(), establishment.getIdEstablishment()});
+                    return establishment;
+                } else {
+                    logger.warning("La respuesta del servidor es exitosa pero el establecimiento es null");
+                }
+            } else {
+                logger.log(Level.WARNING, "Error en la respuesta del servidor: {0}", response.getStatusCodeValue());
+            }
+        } catch (RestClientException e) {
+            logger.log(Level.SEVERE, "Error al obtener el establecimiento con ID: " + establishmentId + ". Error: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
 
     private String getAuthenticationToken() {
         try {
