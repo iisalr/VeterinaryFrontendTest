@@ -356,7 +356,7 @@ public class AppointmentController implements Serializable {
 
                 // 7. Información de vacunas si aplica
                 if (showVaccineBook && vaccineBook != null) {
-                    appointment.setVaccineInformationAppointment(vaccineBook.getFileName());
+                    appointment.setVaccineInformationAppointment("/images/" + vaccineBook.getFileName());
                 }
 
                 // 8. Crear la cita
