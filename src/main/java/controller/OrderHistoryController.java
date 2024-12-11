@@ -13,8 +13,10 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -111,16 +113,18 @@ public class OrderHistoryController implements Serializable {
         try {
             UserTO user = getCurrentUser();
             if (user != null) {
-                // Formatear las fechas si están presentes
-                String fromDate = dateFrom != null ? formatDateForAPI(dateFrom) : null;
-                String toDate = dateTo != null ? formatDateForAPI(dateTo) : null;
-
+                
+                String fromDateStr = dateFrom != null
+                        ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(dateFrom) : null;
+                String toDateStr = dateTo != null
+                        ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(dateTo) : null;
+                
                 // Cargar órdenes con los filtros actuales
                 orders = orderService.getOrdersByUser(
                         user.getIdUser(),
                         selectedStatus,
-                        fromDate,
-                        toDate
+                        fromDateStr,
+                        toDateStr
                 );
 
                 // Guardar todas las órdenes del usuario sin filtros
@@ -273,19 +277,21 @@ public class OrderHistoryController implements Serializable {
         try {
             if (currentUser != null) {
                 // Formatear las fechas si están presentes
-                String fromDate = dateFrom != null ? formatDateForAPI(dateFrom) : null;
-                String toDate = dateTo != null ? formatDateForAPI(dateTo) : null;
+                String fromDateStr = dateFrom != null
+                        ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(dateFrom) : null;
+                String toDateStr = dateTo != null
+                        ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(dateTo) : null;
 
                 // Cargar órdenes con filtros
                 orders = orderService.getOrdersByUser(
                         currentUser.getIdUser(),
                         selectedStatus,
-                        fromDate,
-                        toDate
+                        fromDateStr,
+                        toDateStr
                 );
 
                 LOGGER.log(Level.INFO, "Filtros aplicados: estado={0}, desde={1}, hasta={2}",
-                        new Object[]{selectedStatus, fromDate, toDate});
+                        new Object[]{selectedStatus, fromDateStr, toDateStr});
             }
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error al aplicar filtros", e);
@@ -300,15 +306,6 @@ public class OrderHistoryController implements Serializable {
         dateFrom = null;
         dateTo = null;
         loadOrders();
-    }
-
-    // Método para formatear fechas
-    private String formatDateForAPI(Date date) {
-        if (date == null) {
-            return null;
-        }
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        return sdf.format(date);
     }
 
     public String goToDetails(Integer orderId) {

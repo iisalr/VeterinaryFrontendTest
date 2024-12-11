@@ -285,10 +285,10 @@ public class OrderService implements Serializable {
 
             // Agregar fechas si están presentes
             if (dateFrom != null && !dateFrom.isEmpty()) {
-                urlBuilder.append("&dateFromParam=").append(dateFrom);
+                urlBuilder.append("&firstExactlyDateTime=").append(dateFrom);
             }
             if (dateTo != null && !dateTo.isEmpty()) {
-                urlBuilder.append("&dateToParam=").append(dateTo);
+                urlBuilder.append("&secondExactlyDateTime=").append(dateTo);
             }
 
             logger.log(Level.INFO, "Requesting URL: {0}", urlBuilder.toString());
