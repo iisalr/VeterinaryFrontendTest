@@ -107,7 +107,7 @@ body {
     color: var(--text-light) !important;
     padding: 0.5rem 1rem !important;
     border-radius: 4px !important;
-    
+
 }
 
 .filter-sidebar {
@@ -156,7 +156,7 @@ body {
     align-items: center;
     margin-bottom: 1rem;
     padding-bottom: 1rem;
- border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #eee;
 }
 
 .filter-sidebar-header h3 {
@@ -175,7 +175,7 @@ body {
     min-width: auto !important;
     width: 200px !important;
     height: 50px !important;
-    
+
     top: 0;
     right: 0;
     margin: 2rem;
@@ -196,7 +196,7 @@ body {
 
 .main-content {
     flex: 1;
-    
+
     margin-right: 0;
     transition: margin-right 0.3s ease;
 }
@@ -213,6 +213,7 @@ body {
     width: 100vw;
     margin-left: 0;
     padding-left: 0;
+    margin-top: 2rem;
     box-sizing: border-box;
 }
 
@@ -270,7 +271,7 @@ body {
     padding: 1rem;
     background-color: white;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
 .main-button {
@@ -421,15 +422,15 @@ body {
     .p-grid.p-fluid {
         flex-direction: column;
     }
-    
+
     .p-col-12 {
         min-width: 100%;
     }
-    
+
     .filter-buttons {
         flex-direction: column;
     }
-    
+
     .filter-buttons .p-button {
         width: 100%;
     }
