@@ -412,10 +412,10 @@
                         <h3>Filtros</h3>
 
                         <div class="filter-item">
-                            <label>CategorÃ­a</label>
+                            <label>Categorí­a</label>
                             <p:selectOneMenu value="#{productAdministratorController.typeParam}"
                                              style="width: 100%">
-                                <f:selectItem itemLabel="Todas las categorÃ­as" itemValue="EMPTY" />
+                                <f:selectItem itemLabel="Todas las categorí­as" itemValue="EMPTY" />
                                 <f:selectItems value="#{productAdministratorController.typeProductList}" 
                                                var="category"
                                                itemLabel="#{category.valueDetail}" 
@@ -503,12 +503,12 @@
                                 <h:outputText value="#{product.brandProduct}" styleClass="product-name"/>
                             </p:column>
 
-                            <p:column headerText="CategorÃ­a" >
+                            <p:column headerText="Categorí­a" >
                                 <h:outputText value="#{product.typeProduct.valueDetail}"/>
                             </p:column>
 
                             <p:column headerText="Precio">
-                                <h:outputText value="â‚¡#{product.priceProduct}"/>
+                                <h:outputText value="₡#{product.priceProduct}"/>
                             </p:column>
 
                             <p:column headerText="Detalles" >
@@ -606,12 +606,16 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="description" value="DescripciÃ³n" style="font-weight: bold;" />
+                                <p:outputLabel for="description" value="Descripción (máx. 80 caracteres)" style="font-weight: bold;" />
                                 <p:inputTextarea id="description" 
                                                  value="#{productAdministratorController.newProduct.descriptionProduct}"
                                                  required="true"
-                                                 requiredMessage="La descripciÃ³n es requerida"
-                                                 style="width: 100%"/>
+                                                 requiredMessage="La descripción es requerida"
+                                                 style="width: 100%"
+                                                 counter="counter"
+                                                 maxlength="80"
+                                                 counterTemplate="{0} caracteres restantes"/>
+                                <h:outputText id="counter" />
                             </div>
 
                             <div class="dialog-field">
@@ -634,12 +638,12 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="size" value="TamaÃ±o"  style="font-weight: bold;" />
+                                <p:outputLabel for="size" value="Tamaño"  style="font-weight: bold;" />
                                 <p:inputNumber id="size" 
                                                value="#{productAdministratorController.newProduct.sizeProduct}"
                                                minValue="0"
                                                required="true"
-                                               requiredMessage="El tamaÃ±o es requerido"
+                                               requiredMessage="El tamaño es requerido"
                                                style="width: 100%"/>
                             </div>
                             <br/>
@@ -654,11 +658,11 @@
                             <br/>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="type" value="CategorÃ­a  "  style="font-weight: bold;"/>
+                                <p:outputLabel for="type" value="Categorí­a  "  style="font-weight: bold;"/>
                                 <p:selectOneMenu id="type" 
                                                  value="#{productAdministratorController.productTypeCreate}"
                                                  required="true"
-                                                 requiredMessage="La categorÃ­a es requerida"
+                                                 requiredMessage="La categorí­a es requerida"
                                                  style="width: 100%">
                                     <f:selectItems value="#{productAdministratorController.typeProductList}"
                                                    var="category"
@@ -722,12 +726,16 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="description" value="DescripciÃ³n" style="font-weight: bold;" />
+                                <p:outputLabel for="description" value="Descripción (máx. 80 caracteres)" style="font-weight: bold;" />
                                 <p:inputTextarea id="description" 
                                                  value="#{productAdministratorController.selectedProduct.descriptionProduct}"
                                                  required="true"
-                                                 requiredMessage="La descripciÃ³n es requerida"
-                                                 style="width: 100%"/>
+                                                 requiredMessage="La descripción es requerida"
+                                                 style="width: 100%"
+                                                 counter="counterEdit"
+                                                 maxlength="80"
+                                                 counterTemplate="{0} caracteres restantes"/>
+                                <h:outputText id="counterEdit" />
                             </div>
 
                             <div class="dialog-field">
@@ -750,12 +758,12 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="size" value="TamaÃ±o"  style="font-weight: bold;" />
+                                <p:outputLabel for="size" value="Tamaño"  style="font-weight: bold;" />
                                 <p:inputNumber id="size" 
                                                value="#{productAdministratorController.selectedProduct.sizeProduct}"
                                                minValue="0"
                                                required="true"
-                                               requiredMessage="El tamaÃ±o es requerido"
+                                               requiredMessage="El tamaño es requerido"
                                                style="width: 100%"/>
                             </div>
                             <br/>
@@ -770,11 +778,11 @@
                             <br/>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="type" value="CategorÃ­a  "  style="font-weight: bold;"/>
+                                <p:outputLabel for="type" value="Categorí­a  "  style="font-weight: bold;"/>
                                 <p:selectOneMenu id="type" 
                                                  value="#{productAdministratorController.selectedProduct.typeProduct.codeDetail}"
                                                  required="true"
-                                                 requiredMessage="La categorÃ­a es requerida"
+                                                 requiredMessage="La categorí­a es requerida"
                                                  style="width: 100%">
                                     <f:selectItems value="#{productAdministratorController.typeProductList}"
                                                    var="category"

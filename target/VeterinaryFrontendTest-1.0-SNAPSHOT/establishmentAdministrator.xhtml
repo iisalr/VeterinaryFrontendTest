@@ -40,24 +40,46 @@
             <!-- Header Section -->
             <div class="header-section">
                 <p:commandButton id="menuButton"
-                                 icon="pi pi-bars"
-                                 styleClass="menu-toggle"
-                                 onclick="toggleMenu()"
-                                 value="Menú"/>
+                             icon="pi pi-bars"
+                             styleClass="menu-toggle"
+                             onclick="toggleMenu()"
+                             value="Menu"/>
 
-                <div id="logoutMenu" class="logout-menu">
-                    <a href="#" class="menu-item">
-                        <i class="pi pi-user"></i>
-                        Perfil
-                    </a>
-                    <div class="menu-separator"></div>
-                    <p:commandLink styleClass="menu-item" 
-                                   action="#{loginController.logout}"
-                                   style="color: var(--primary-color) !important">
-                        <i class="pi pi-sign-out"></i>
-                        Cerrar Sesión
-                    </p:commandLink>
-                </div>
+            <div id="logoutMenu" class="logout-menu">
+                <a href="adminMenu.xhtml" class="menu-item">
+                    <i class="pi pi-user"></i>
+                    Volver al Menu
+                </a>
+
+                <a href="appointmentAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-calendar"></i>
+                    Administración de Citas
+                </a>
+
+                <a href="userAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-users"></i>
+                    Administración de Usuarios
+                </a>
+
+                <a href="orderAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-shopping-cart"></i>
+                    Administración de Pedidos
+                </a>
+
+                <a href="productAdministrator.xhtml" class="menu-item">
+                    <i class="pi pi-shopping-bag"></i>
+                    Administración de Productos
+                </a>
+
+                <div class="menu-separator"></div>
+
+                <p:commandLink styleClass="menu-item"
+                               action="#{loginController.logout}"
+                               style="color: var(--primary-color) !important">
+                    <i class="pi pi-sign-out"></i>
+                    Cerrar Sesión
+                </p:commandLink>
+            </div>
 
                 <h1 class="header-text">Administrar Establecimientos</h1>
 
@@ -78,29 +100,31 @@
                                  title="Toggle Filters"
                                  value="Cerrar Filtros"/>
 
-                <!-- Panel for Filters -->
                 <p:panel header="Filtros de Establecimientos" styleClass="filter-section">
                     <div class="p-grid p-fluid">
-                        <!-- Establishment Name -->
-                        <div class="p-col-12 p-md-6 filter-item">
-                            <p:outputLabel value="Nombre del Establecimiento" styleClass="filter-item-label" />
-                            <p:inputText value="#{establishmentAdministratorController.selectedEstablishment.nameEstablishment}" 
-                                         styleClass="form-control" />
+                        <div class="filter-item">
+                            <label>Buscar</label>
+                            <p:inputText placeholder="Buscar establecimiento..." 
+                                         value="#{establishmentAdministratorController.search}"
+                                         style="width: 100%">
+                                <p:ajax event="keyup" 
+                                        listener="#{establishmentAdministratorController.loadEstablishments()}" 
+                                        update=":establishmentTableForm:establishmentTable"
+                                        delay="300"/>
+                            </p:inputText>
                         </div>
-
-                        <!-- Filter Buttons -->
-                        <div class="p-col-12 p-md-6 filter-buttons">
-                            <p:commandButton value="Buscar" 
-                                             actionListener="#{establishmentAdministratorController.loadEstablishments()}"
-                                             update=":establishmentTableForm:establishmentTable"
-                                             icon="pi pi-search"
-                                             styleClass="p-button-primary"/>
-
-                            <p:commandButton value="Limpiar Filtros" 
-                                             actionListener="#{establishmentAdministratorController.clearFields()}" 
-                                             update="@form :establishmentTableForm:establishmentTable" 
-                                             styleClass="p-button-secondary" 
-                                             icon="pi pi-refresh"/>
+                        <div class="filter-item">
+                            <label>Categorí­a</label>
+                            <p:selectOneMenu value="#{establishmentAdministratorController.statusFilter}"
+                                             style="width: 100%">
+                                <f:selectItem itemLabel="Todas los estados" itemValue="EMPTY" />
+                                <f:selectItems value="#{establishmentAdministratorController.statusTypes}" 
+                                               var="status"
+                                               itemLabel="#{status.valueDetail}" 
+                                               itemValue="#{status.codeDetail}" />
+                                <p:ajax listener="#{establishmentAdministratorController.loadEstablishments()}" 
+                                        update=":establishmentTableForm:establishmentTable"/>
+                            </p:selectOneMenu>
                         </div>
                     </div>
                 </p:panel>
@@ -112,52 +136,45 @@
                     <p:dataTable id="establishmentTable" 
                                  value="#{establishmentAdministratorController.establishmentsList}" 
                                  var="establishment" 
+                                 selection="#{establishmentAdministratorController.selectedEstablishment}"
+                                 selectionMode="single"
                                  paginator="true" 
-                                 rows="10" 
+                                 rowKey="#{establishment.idEstablishment}"
+                                 rows="7" 
                                  emptyMessage="No hay establecimientos registrados"
-                                 styleClass="product-table">
-
+                                 styleClass="product-table"
+                                 paginatorPosition="bottom">
+                        
+                        <p:ajax event="rowSelect" update=":establishmentTableForm:modifyButton :editEstablishmentForm"/>
+                        <p:ajax event="rowUnselect" update=":establishmentTableForm:modifyButton"/>
+                        
                         <p:column headerText="Nombre">
                             <h:outputText value="#{establishment.nameEstablishment}" />
-                        </p:column>
-                        <p:column headerText="Dirección">
-                            <h:outputText value="#{establishment.locationEstablishment}" />
                         </p:column>
                         <p:column headerText="Teléfono">
                             <h:outputText value="#{establishment.phoneEstablishment}" />
                         </p:column>
-                        <p:column headerText="Facebook">
-                            <h:outputText value="#{establishment.facebookEstablishment}" />
-                        </p:column>
-                        <p:column headerText="Whatsapp">
-                            <h:outputText value="#{establishment.whatsappEstablishment}" />
-                        </p:column>
-                        <p:column headerText="Instagram">
-                            <h:outputText value="#{establishment.instagramEstablishment}" />
-                        </p:column>
                         <p:column headerText="Estado">
                             <h:outputText value="#{establishment.statusEstablishment.codeDetail}" />
                         </p:column>
-                        <p:column headerText="Acciones" styleClass="action-buttons">
-                            <p:commandButton icon="pi pi-pencil" 
-                                             update=":editEstablishmentForm:editEstablishmentDialog" 
-                                             oncomplete="PF('editEstablishmentDialog').show()"
-                                             styleClass="control-button"
-                                             action="#{establishmentAdministratorController.onEstablishmentSelect(establishment)}">
-                                <f:setPropertyActionListener value="#{establishment}" 
-                                                             target="#{establishmentAdministratorController.selectedEstablishment}" />
-                            </p:commandButton>
-                        </p:column>
                     </p:dataTable>
+                    
+                    <div class="main-actions">
+                            <p:commandButton value="Agregar Establecimiento"
+                                             styleClass="add-button"
+                                             onclick="PF('createEstablishmentDialog').show()"
+                                             icon="pi pi-plus"
+                                             style="height: 52px"/>
 
-                    <div class="table-actions">
-                        <p:commandButton value="Crear Establecimiento" 
-                                         icon="pi pi-plus" 
-                                         styleClass="p-button-success" 
-                                         oncomplete="PF('createEstablishmentDialog').show()"
-                                         action="#{establishmentAdministratorController.prepareNewEstablishment()}"
-                                         update=":createEstablishmentForm:createEstablishmentDialog"/>
-                    </div>
+
+                            <p:commandButton id="modifyButton" 
+                                             value="Modificar Establecimiento"
+                                             styleClass="add-button"
+                                             onclick="PF('editEstablishmentDialog').show()" 
+                                             icon="pi pi-pencil"
+                                             disabled="#{establishmentAdministratorController.selectedEstablishment == null}"
+                                             style="height:52px"/>
+                        </div>
                 </div>
                 <p:growl id="tableMessages" showDetail="true" />
             </h:form>
@@ -181,19 +198,18 @@
                             </div>
 
                             <div class="dialog-field">
-                                <p:outputLabel for="establishmentAddressCreate" value="Dirección:" />
-                                <p:inputText id="establishmentAddressCreate" 
-                                             value="#{establishmentAdministratorController.newEstablishment.locationEstablishment}" 
-                                             required="true" 
-                                             requiredMessage="Debe ingresar una dirección" />
-                            </div>
-
-                            <div class="dialog-field">
                                 <p:outputLabel for="establishmentPhoneCreate" value="Teléfono:" />
                                 <p:inputText id="establishmentPhoneCreate" 
                                              value="#{establishmentAdministratorController.newEstablishment.phoneEstablishment}" 
                                              required="true" 
                                              requiredMessage="Debe ingresar un teléfono" />
+                            </div>
+                            <div class="dialog-field">
+                                <p:outputLabel for="establishmentAddressCreate" value="Dirección:" />
+                                <p:inputText id="establishmentAddressCreate" 
+                                             value="#{establishmentAdministratorController.newEstablishment.locationEstablishment}" 
+                                             required="true" 
+                                             requiredMessage="Debe ingresar una dirección" />
                             </div>
                             <div class="dialog-field">
                                 <p:outputLabel for="establishmentFacebookCreate" value="Facebook" />
@@ -213,6 +229,20 @@
                                              value="#{establishmentAdministratorController.newEstablishment.instagramEstablishment}" 
                                              required="false" />
                             </div>
+                            
+                            <div class="dialog-field">
+                                <p:outputLabel for="establishmentStatusEdit" value="Estado:" />
+                                <p:selectOneMenu id="establishmentStatusEdit" 
+                                                 value="#{establishmentAdministratorController.newEstablishment.statusEstablishment.codeDetail}"
+                                                 required="true"
+                                                 requiredMessage="Debe seleccionar un estado">
+                                    <f:selectItem itemLabel="Seleccione un estado" noSelectionOption="true"/>
+                                    <f:selectItems value="#{establishmentAdministratorController.statusTypes}" 
+                                                   var="status" 
+                                                   itemLabel="#{status.valueDetail}" 
+                                                   itemValue="#{status.codeDetail}"/>
+                                </p:selectOneMenu>
+                            </div>
                         </div>
 
                         <div class="dialog-buttons">
@@ -222,7 +252,7 @@
                                              oncomplete="if (!args.validationFailed) PF('createEstablishmentDialog').hide()" 
                                              styleClass="main-button" />
 
-                            <p:commandButton value="Cancelar" 
+                            <p:commandButton value="Cerrar" 
                                              onclick="PF('createEstablishmentDialog').hide()" 
                                              immediate="true" 
                                              styleClass="secondary-button" />
@@ -248,14 +278,6 @@
                                              value="#{establishmentAdministratorController.selectedEstablishment.nameEstablishment}" 
                                              required="true" 
                                              requiredMessage="Debe ingresar un nombre" />
-                            </div>
-
-                            <div class="dialog-field">
-                                <p:outputLabel for="establishmentAddressEdit" value="Dirección:" />
-                                <p:inputText id="establishmentAddressEdit" 
-                                             value="#{establishmentAdministratorController.selectedEstablishment.locationEstablishment}" 
-                                             required="true" 
-                                             requiredMessage="Debe ingresar una dirección" />
                             </div>
 
                             <div class="dialog-field">
@@ -295,14 +317,14 @@
                             <div class="dialog-field">
                                 <p:outputLabel for="establishmentStatusEdit" value="Estado:" />
                                 <p:selectOneMenu id="establishmentStatusEdit" 
-                                                 value="#{establishmentAdministratorController.selectedEstablishment.statusEstablishment}"
+                                                 value="#{establishmentAdministratorController.selectedEstablishment.statusEstablishment.codeDetail}"
                                                  required="true"
                                                  requiredMessage="Debe seleccionar un estado">
-                                    <f:selectItem itemLabel="Seleccione un estado" itemValue="" noSelectionOption="true"/>
+                                    <f:selectItem itemLabel="Seleccione un estado" noSelectionOption="true"/>
                                     <f:selectItems value="#{establishmentAdministratorController.statusTypes}" 
                                                    var="status" 
-                                                   itemLabel="#{status == 'ACTIVED_ESTABLISHMENT' ? 'Activo' : 'Inactivo'}" 
-                                                   itemValue="#{status}"/>
+                                                   itemLabel="#{status.valueDetail}" 
+                                                   itemValue="#{status.codeDetail}"/>
                                 </p:selectOneMenu>
                             </div>
                         </div>
@@ -314,7 +336,7 @@
                                              oncomplete="if (!args.validationFailed) PF('editEstablishmentDialog').hide()" 
                                              styleClass="main-button" />
 
-                            <p:commandButton value="Cancelar" 
+                            <p:commandButton value="Cerrar" 
                                              onclick="PF('editEstablishmentDialog').hide()" 
                                              immediate="true" 
                                              styleClass="secondary-button" />

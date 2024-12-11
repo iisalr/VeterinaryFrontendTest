@@ -11,9 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import model.DetailTO;
 import model.EstablishmentTO;
 import service.EstablishmentService;
 import org.primefaces.PrimeFaces;
+import service.DetailService;
 
 /*
  * @author Your Name
@@ -27,40 +29,64 @@ public class EstablishmentAdministratorController implements Serializable {
     @Inject
     private EstablishmentService establishmentService;
 
+    @Inject
+    private DetailService detailService;
+    
     private List<EstablishmentTO> establishmentsList;
     private EstablishmentTO selectedEstablishment;
     private EstablishmentTO newEstablishment;
     private boolean initialized;
-    private List<String> statusTypes;
+    private List<DetailTO> statusTypes;
+    private String search;
+    private String searchText;
+    private String statusFilter;
 
     @PostConstruct
     public void init() {
         establishmentsList = new ArrayList<>();
-        selectedEstablishment = new EstablishmentTO();
+        selectedEstablishment = null;
         newEstablishment = new EstablishmentTO();
-
-        
+        this.newEstablishment.setStatusEstablishment(new DetailTO());
         statusTypes = new ArrayList<>();
-        statusTypes.add("INACTIVATED_ESTABLISHMENT");
-        statusTypes.add("ACTIVED_ESTABLISHMENT");
-
+        search = "";
+        searchText = "EMPTY";
+        statusFilter = "EMPTY";
         initialized = false;
     }
 
     public void onViewLoad() {
         if (!initialized) {
             loadEstablishments();
+            getAllStatus();
             initialized = true;
-
-            // Force update of the form
             PrimeFaces.current().ajax().update("establishmentForm");
+        }
+    }
+    
+    public void getAllStatus() {
+        try {
+            List<DetailTO> statusProductList = detailService.detailsByMaster("STATUS_ESTABLISHMENT");
+
+            if (statusProductList != null) {
+                this.statusTypes = statusProductList;
+            } else {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Información", "No se encontraron detalles de establecimientos para cargar."));
+            }
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error al obtener el estado de los productos", e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Ocurrió un error al intentar cargar los detalles de establecimiento. Inténtelo de nuevo."));
         }
     }
 
     public void loadEstablishments() {
         try {
-            logger.log(Level.INFO, "Loading establishments...");
-            establishmentsList = establishmentService.getEstablishments();
+            
+            if(this.search.isEmpty()){
+                this.searchText = "EMPTY";
+            }else{
+                this.searchText = this.search;
+            }
+            establishmentsList = establishmentService.administrationEstablishments(searchText,statusFilter);
 
             if (establishmentsList != null && !establishmentsList.isEmpty()) {
                 logger.log(Level.INFO, "Establishments loaded: {0}", establishmentsList.size());
@@ -72,11 +98,6 @@ public class EstablishmentAdministratorController implements Serializable {
             logger.log(Level.SEVERE, "Error loading establishments: {0}", e.getMessage());
             showMessage("Error", "Error loading establishments: " + e.getMessage(), FacesMessage.SEVERITY_ERROR);
         }
-    }
-
-    public void onEstablishmentSelect(EstablishmentTO establishment) {
-        this.selectedEstablishment = establishment;
-        logger.log(Level.INFO, "Selected establishment: {0}", selectedEstablishment);
     }
 
     public void processEstablishmentUpdate() {
@@ -96,6 +117,8 @@ public class EstablishmentAdministratorController implements Serializable {
                 showMessage("Error", "Debe ingresar un teléfono", FacesMessage.SEVERITY_ERROR);
                 return;
             }
+            
+            selectedEstablishment.setStatusEstablishment(detailService.detailByCode(selectedEstablishment.getStatusEstablishment().getCodeDetail()));
 
             // Call the service to update the establishment
             establishmentService.updateEstablishment(selectedEstablishment);
@@ -113,31 +136,33 @@ public class EstablishmentAdministratorController implements Serializable {
 
         try {
             // Validate required fields
-            if (selectedEstablishment.getNameEstablishment() == null || selectedEstablishment.getNameEstablishment().isEmpty()) {
+            if (newEstablishment.getNameEstablishment() == null || newEstablishment.getNameEstablishment().isEmpty()) {
                 showMessage("Error", "Debe ingresar un nombre", FacesMessage.SEVERITY_ERROR);
                 return;
             }
 
-            if (selectedEstablishment.getLocationEstablishment() == null || selectedEstablishment.getLocationEstablishment().isEmpty()) {
+            if (newEstablishment.getLocationEstablishment() == null || newEstablishment.getLocationEstablishment().isEmpty()) {
                 showMessage("Error", "Debe ingresar una dirección", FacesMessage.SEVERITY_ERROR);
                 return;
             }
 
-            if (selectedEstablishment.getPhoneEstablishment() == null || selectedEstablishment.getPhoneEstablishment().isEmpty()) {
+            if (newEstablishment.getPhoneEstablishment() == null || newEstablishment.getPhoneEstablishment().isEmpty()) {
                 showMessage("Error", "Debe ingresar un teléfono", FacesMessage.SEVERITY_ERROR);
                 return;
             }
-
-            // Call the service to create the establishment
-            boolean created = establishmentService.createEstablishment(selectedEstablishment);
+            if(this.newEstablishment.getStatusEstablishment().getCodeDetail().isEmpty()){
+                showMessage("Error", "Debe ingresar un estado", FacesMessage.SEVERITY_ERROR);
+                return;
+            }
+            this.newEstablishment.setStatusEstablishment(this.detailService.detailByCode(this.newEstablishment.getStatusEstablishment().getCodeDetail()));
+            boolean created = establishmentService.createEstablishment(newEstablishment);
 
             if (created) {
                 showMessage("Éxito", "Establecimiento creado correctamente.", FacesMessage.SEVERITY_INFO);
 
-                // Refresh the list of establishments
                 loadEstablishments();
-
-                // Clear the fields after successful creation
+                this.newEstablishment = new EstablishmentTO();
+                this.newEstablishment.setStatusEstablishment(new DetailTO());
                 clearFields();
 
                 // Optional: Close the dialog or reset the form using PrimeFaces
@@ -180,12 +205,36 @@ public class EstablishmentAdministratorController implements Serializable {
         this.newEstablishment = newEstablishment;
     }
 
-    public List<String> getStatusTypes() {
+    public List<DetailTO> getStatusTypes() {
         return statusTypes;
     }
 
-    public void setStatusTypes(List<String> statusTypes) {
+    public void setStatusTypes(List<DetailTO> statusTypes) {
         this.statusTypes = statusTypes;
+    }
+
+    public String getSearch() {
+        return search;
+    }
+
+    public void setSearch(String search) {
+        this.search = search;
+    }
+
+    public String getSearchText() {
+        return searchText;
+    }
+
+    public void setSearchText(String searchText) {
+        this.searchText = searchText;
+    }
+
+    public String getStatusFilter() {
+        return statusFilter;
+    }
+
+    public void setStatusFilter(String statusFilter) {
+        this.statusFilter = statusFilter;
     }
 
 }
