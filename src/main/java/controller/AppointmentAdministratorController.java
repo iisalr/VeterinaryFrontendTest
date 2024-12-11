@@ -273,7 +273,6 @@ public class AppointmentAdministratorController implements Serializable {
                 }
             }
 
-            // If no format works
             throw new IllegalArgumentException("Unable to parse date: " + dateString);
         } catch (Exception e) {
             // Log the error
