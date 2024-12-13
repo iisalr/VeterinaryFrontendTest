@@ -53,6 +53,7 @@ public class AppointmentAdministratorController implements Serializable {
     private Integer selectedPetType;
     private Integer selectedAppointmentType;
     private Integer selectedEstablishmentId;
+    private int selectedEstablishmentIdToEdit;
     private Date selectedDate;
     private String selectedTime;
     private Integer selectedStatusAppointment;
@@ -60,6 +61,7 @@ public class AppointmentAdministratorController implements Serializable {
     private Date timeStampToDate;
     private String appointmentHourToEdit;
     private String dateFilterType;
+    private String vaccineBookUrl;
 
     private List<AppointmentTO> adminAppointments;
     private String firstExactlyDateTime;
@@ -120,7 +122,7 @@ public class AppointmentAdministratorController implements Serializable {
 
             initialized = true;
 
-            // Forzar actualización del formulario
+            // Forzar actualizaciÃ³n del formulario
             PrimeFaces.current().ajax().update("appointmentForm");
         }
     }
@@ -149,7 +151,7 @@ public class AppointmentAdministratorController implements Serializable {
 
     public void loadAdminAppointments() {
         try {
-            logger.log(Level.INFO, "Cargando citas administrativas...");
+            logger.log(Level.INFO, "Loading administrative appointments...");
 
             // Convert dates based on filter type
             Timestamp startDate = null;
@@ -159,9 +161,23 @@ public class AppointmentAdministratorController implements Serializable {
                 startDate = convertStringToTimestamp(firstExactlyDateTime);
                 endDate = convertStringToTimestamp(secondExactlyDateTime);
             } else if ("EXACT".equals(dateFilterType)) {
-                // Calculate start and end of the exact day
-                startDate = convertStringToTimestamp(firstExactlyDateTime);
-                endDate = convertStringToTimestamp(firstExactlyDateTime);
+                Date exactDate = convertStringToDate(firstExactlyDateTime);
+                if (exactDate != null) {
+                    Calendar startCal = Calendar.getInstance();
+                    startCal.setTime(exactDate);
+                    startCal.set(Calendar.HOUR_OF_DAY, 0);
+                    startCal.set(Calendar.MINUTE, 0);
+                    startCal.set(Calendar.SECOND, 0);
+                    startCal.set(Calendar.MILLISECOND, 0);
+
+                    Calendar endCal = (Calendar) startCal.clone();
+                    endCal.set(Calendar.HOUR_OF_DAY, 23);
+                    endCal.set(Calendar.MINUTE, 59);
+                    endCal.set(Calendar.SECOND, 59);
+
+                    startDate = new Timestamp(startCal.getTimeInMillis());
+                    endDate = new Timestamp(endCal.getTimeInMillis());
+                }
             }
 
             // Prepare other parameters
@@ -169,7 +185,7 @@ public class AppointmentAdministratorController implements Serializable {
             String appointmentStatus = appointmentStatusParam;
             Integer establishmentParam = establishmentIdParam;
 
-            // Call service method
+            // Fetch appointments
             adminAppointments = appointmentService.administrationAppointments(
                     startDate,
                     endDate,
@@ -179,22 +195,25 @@ public class AppointmentAdministratorController implements Serializable {
             );
 
             if (adminAppointments != null && !adminAppointments.isEmpty()) {
-                logger.log(Level.INFO, "Citas administrativas cargadas: {0}", adminAppointments.size());
+                logger.log(Level.INFO, "Administrative appointments loaded: {0}", adminAppointments.size());
             } else {
-                logger.log(Level.INFO, "No se encontraron citas administrativas.");
-                showMessage("Información", "No se encontraron citas administrativas.",
-                        FacesMessage.SEVERITY_INFO);
+                logger.log(Level.INFO, "No administrative appointments found.");
+                showMessage("Info", "No administrative appointments found.", FacesMessage.SEVERITY_INFO);
             }
         } catch (Exception e) {
-            logger.log(Level.SEVERE, "Error al cargar citas administrativas: {0}", e.getMessage());
-            showMessage("Error", "Error al cargar citas administrativas: " + e.getMessage(),
-                    FacesMessage.SEVERITY_ERROR);
+            logger.log(Level.SEVERE, "Error loading administrative appointments: {0}", e.getMessage());
+            showMessage("Error", "Error loading administrative appointments: " + e.getMessage(), FacesMessage.SEVERITY_ERROR);
         }
     }
 
     private Date convertStringToDate(String dateString) throws ParseException {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
         return format.parse(dateString);
+    }
+
+    public void onAppointmentPreview(AppointmentTO appointment) {
+        this.selectedAppointment = appointment;
+        System.out.println("Selected Appointment: " + selectedAppointment);  // Debugging line
     }
 
     public void onChangeTypeDateFilter() {
@@ -255,12 +274,12 @@ public class AppointmentAdministratorController implements Serializable {
         }
 
         try {
-            // Multiple possible date format parsers
+            // Existing formats + new format for the date string "Sun Dec 15 18:00:00 CST 2024"
             SimpleDateFormat[] formats = {
-                new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"),
-                new SimpleDateFormat("dd/MM/yyyy HH:mm"),
-                new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.US),
-                new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
+                new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"), // Format 1: 2024-12-15 18:00:00
+                new SimpleDateFormat("dd/MM/yyyy HH:mm"), // Format 2: 15/12/2024 18:00
+                new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.US), // Format 3: Sun Dec 15 18:00:00 CST 2024
+                new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX") // Format 4: 2024-12-15T18:00:00.000+00:00
             };
 
             for (SimpleDateFormat format : formats) {
@@ -268,16 +287,16 @@ public class AppointmentAdministratorController implements Serializable {
                     Date parsedDate = format.parse(dateString);
                     return new Timestamp(parsedDate.getTime());
                 } catch (ParseException e) {
-                    // Continue to next format
+                    // Continue to next format if the current one fails
                     continue;
                 }
             }
 
+            // If no format works, throw an exception
             throw new IllegalArgumentException("Unable to parse date: " + dateString);
         } catch (Exception e) {
             // Log the error
-            Logger.getLogger(getClass().getName()).log(Level.SEVERE,
-                    "Error converting date: " + dateString, e);
+            Logger.getLogger(getClass().getName()).log(Level.SEVERE, "Error converting date: " + dateString, e);
             return null;
         }
     }
@@ -305,8 +324,19 @@ public class AppointmentAdministratorController implements Serializable {
         }
     }
 
+    private void setEstablishmentIdToEdit() {
+        // Ensure the establishment ID is dynamically set from the selected appointment
+        selectedEstablishmentIdToEdit = selectedAppointment.getEstablishmentAppointment().getIdEstablishment();
+        selectedEstablishmentId = selectedEstablishmentIdToEdit;
+    }
+
     public void onEstablishmentChange() {
+        // Update selectedEstablishmentId dynamically based on user selection
+        selectedEstablishmentId = selectedEstablishmentIdToEdit;
+
         logger.log(Level.INFO, "Establishment changed to: {0}", selectedEstablishmentId);
+
+        // Reset dependent fields
         selectedDate = null;
         selectedTime = null;
         availableTimeSlots = new ArrayList<>(ALL_TIME_SLOTS);
@@ -317,6 +347,172 @@ public class AppointmentAdministratorController implements Serializable {
         if (selectedDate != null && selectedEstablishmentId != null) {
             updateAvailableTimeSlots();
         }
+    }
+
+    private void updateAvailableTimeSlots() {
+        try {
+            availableTimeSlots = new ArrayList<>(ALL_TIME_SLOTS);
+
+            if (selectedDate != null && selectedEstablishmentId != null) {
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(selectedDate);
+
+                if (selectedTime != null) {
+                    String[] timeParts = selectedTime.split(":");
+                    cal.set(Calendar.HOUR_OF_DAY, Integer.parseInt(timeParts[0]));
+                    cal.set(Calendar.MINUTE, Integer.parseInt(timeParts[1]));
+                }
+                cal.set(Calendar.SECOND, 0);
+                cal.set(Calendar.MILLISECOND, 0);
+
+                Timestamp queryTimestamp = new Timestamp(cal.getTimeInMillis());
+                logger.log(Level.INFO, "Querying appointments for date and time: {0}", queryTimestamp);
+
+                // Retrieve existing appointments
+                List<Timestamp> busySlots = appointmentService.existingAppointmentsByDate(
+                        queryTimestamp, selectedEstablishmentId);
+
+                if (busySlots != null && !busySlots.isEmpty()) {
+                    Set<String> busyTimes = busySlots.stream()
+                            .map(ts -> {
+                                Calendar busyCal = Calendar.getInstance();
+                                busyCal.setTimeInMillis(ts.getTime());
+                                return String.format("%02d:%02d",
+                                        busyCal.get(Calendar.HOUR_OF_DAY),
+                                        busyCal.get(Calendar.MINUTE));
+                            })
+                            .collect(Collectors.toSet());
+
+                    logger.log(Level.INFO, "Busy times found: {0}", busyTimes);
+
+                    availableTimeSlots.removeIf(timeSlot -> {
+                        boolean isBusy = busyTimes.contains(timeSlot);
+                        if (isBusy) {
+                            logger.log(Level.INFO, "Removing busy time slot: {0}", timeSlot);
+                        }
+                        return isBusy;
+                    });
+                }
+
+                // Remove past time slots if the selected date is today
+                Calendar todayCal = Calendar.getInstance();
+                boolean isToday = cal.get(Calendar.YEAR) == todayCal.get(Calendar.YEAR)
+                        && cal.get(Calendar.MONTH) == todayCal.get(Calendar.MONTH)
+                        && cal.get(Calendar.DAY_OF_MONTH) == todayCal.get(Calendar.DAY_OF_MONTH);
+
+                if (isToday) {
+                    final int currentHour = todayCal.get(Calendar.HOUR_OF_DAY);
+                    final int currentMinute = todayCal.get(Calendar.MINUTE);
+
+                    availableTimeSlots.removeIf(timeSlot -> {
+                        String[] parts = timeSlot.split(":");
+                        int slotHour = Integer.parseInt(parts[0]);
+                        int slotMinute = Integer.parseInt(parts[1]);
+                        return slotHour < currentHour
+                                || (slotHour == currentHour && slotMinute <= currentMinute);
+                    });
+                }
+
+                logger.log(Level.INFO, "Final available time slots: {0}", availableTimeSlots);
+            }
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error updating time slots: {0}", e.getMessage());
+            e.printStackTrace();
+            availableTimeSlots = new ArrayList<>();
+            showMessage("Error", "Error loading available time slots.", FacesMessage.SEVERITY_ERROR);
+        }
+    }
+
+    public void onEditButtonClick(AppointmentTO appointment) {
+        selectedAppointment = appointment;
+
+        // Initialize selectedDate for the calendar component
+        if (selectedAppointment.getDateAppointment() != null) {
+            selectedDate = new Date(selectedAppointment.getDateAppointment().getTime());
+        }
+
+        // Initialize selectedTime for the dropdown
+        splitDateAndTimeFromAppointment(appointment);
+        setEstablishmentIdToEdit();
+    }
+
+    public void processAppointmentUpdate() {
+        try {
+            // Validate required fields
+            if (selectedDate == null || selectedTime == null) {
+                showMessage("Error", "Please select a date and time.", FacesMessage.SEVERITY_ERROR);
+                return;
+            }
+
+            // Check time slot availability
+            if (!isTimeSlotAvailable(selectedDate, selectedTime)) {
+                showMessage("Error", "The selected time slot is no longer available. Please choose another.", FacesMessage.SEVERITY_ERROR);
+                updateAvailableTimeSlots();
+                return;
+            }
+
+            // Combine selectedDate and selectedTime into a Timestamp
+            Timestamp newTimestamp = createTimestampFromDateTime(selectedDate, selectedTime);
+            selectedAppointment.setDateAppointment(newTimestamp);
+
+            // Validate and set related entities (pet type, appointment type, status, establishment)
+            validateAndSetAppointmentDetails();
+
+            // Set vaccine book information if applicable
+            if (showVaccineBook && vaccineBook != null) {
+                selectedAppointment.setVaccineInformationAppointment(vaccineBook.getFileName());
+            }
+
+            // Update the appointment via service
+            appointmentService.updateAppointment(selectedAppointment);
+
+            // Show success message
+            showMessage("Success", "The appointment was successfully updated.", FacesMessage.SEVERITY_INFO);
+
+            // Refresh table and close dialog
+            loadAdminAppointments();
+            PrimeFaces.current().executeScript("PF('editAppointmentDialog').hide()");
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error updating appointment: {0}", e.getMessage());
+            showMessage("Error", "Could not update the appointment.", FacesMessage.SEVERITY_ERROR);
+        }
+    }
+
+    public String getVaccineBookUrl() {
+        if (selectedAppointment != null && selectedAppointment.getVaccineInformationAppointment() != null) {
+            return "resources/demo" + selectedAppointment.getVaccineInformationAppointment(); // Adjust the path as needed
+        }
+        return null; // No image to show
+    }
+
+    private void validateAndSetAppointmentDetails() throws Exception {
+        // Validate and set pet type
+        DetailTO selectedPetTypeDetail = detailService.detailByCode(selectedAppointment.getPetAppointment().getCodeDetail());
+        if (selectedPetTypeDetail == null) {
+            throw new Exception("Pet type not found.");
+        }
+        selectedAppointment.setPetAppointment(selectedPetTypeDetail);
+
+        // Validate and set appointment type
+        DetailTO selectedAppointmentTypeDetail = detailService.detailByCode(selectedAppointment.getTypeAppointment().getCodeDetail());
+        if (selectedAppointmentTypeDetail == null) {
+            throw new Exception("Appointment type not found.");
+        }
+        selectedAppointment.setTypeAppointment(selectedAppointmentTypeDetail);
+
+        // Validate and set appointment status
+        DetailTO selectedAppointmentStatusDetail = detailService.detailByCode(selectedAppointment.getStatusAppointment().getCodeDetail());
+        if (selectedAppointmentStatusDetail == null) {
+            throw new Exception("Appointment status not found.");
+        }
+        selectedAppointment.setStatusAppointment(selectedAppointmentStatusDetail);
+
+        // Validate and set establishment
+        EstablishmentTO selectedEstablishment = establishmentService.getEstablishmentById(selectedEstablishmentIdToEdit);
+        if (selectedEstablishment == null) {
+            throw new Exception("Establishment not found.");
+        }
+        selectedAppointment.setEstablishmentAppointment(selectedEstablishment);
     }
 
     private Timestamp createTimestampFromDateTime(Date date, String time) {
@@ -377,90 +573,7 @@ public class AppointmentAdministratorController implements Serializable {
         logger.log(Level.INFO, "Extracted Date: {0}, Extracted Time: {1}", new Object[]{selectedDate, selectedTime});
     }
 
-    public void onEditButtonClick(AppointmentTO appointment) {
-        selectedAppointment = appointment;
-
-        // Initialize selectedDate for the calendar component
-        if (selectedAppointment.getDateAppointment() != null) {
-            selectedDate = new Date(selectedAppointment.getDateAppointment().getTime());
-        }
-
-        // Initialize selectedTime for the dropdown
-        splitDateAndTimeFromAppointment(appointment);
-    }
-
-    public void processAppointmentUpdate() {
-        try {
-            // Validate required fields
-            if (selectedDate == null || selectedTime == null) {
-                showMessage("Error", "Debe seleccionar una fecha y hora.", FacesMessage.SEVERITY_ERROR);
-                return;
-            }
-
-            // Check time slot availability
-            if (!isTimeSlotAvaiable(selectedDate, selectedTime)) {
-                showMessage("Error", "El horario seleccionado ya no está disponible. Por favor seleccione otro horario.", FacesMessage.SEVERITY_ERROR);
-                updateAvailableTimeSlots();
-                return;
-            }
-
-            // Combine selectedDate and selectedTime into a Timestamp
-            Timestamp newTimestamp = createTimestampFromDateTime(selectedDate, selectedTime);
-            selectedAppointment.setDateAppointment(newTimestamp);
-
-            // Validate and set pet type
-            DetailTO selectedPetTypeDetail = detailService.detailByCode(selectedAppointment.getPetAppointment().getCodeDetail());
-            if (selectedPetTypeDetail == null) {
-                showMessage("Error", "Tipo de mascota no encontrado.", FacesMessage.SEVERITY_ERROR);
-                return;
-            }
-            selectedAppointment.setPetAppointment(selectedPetTypeDetail);
-
-            // Validate and set appointment type
-            DetailTO selectedAppointmentTypeDetail = detailService.detailByCode(selectedAppointment.getTypeAppointment().getCodeDetail());
-            if (selectedAppointmentTypeDetail == null) {
-                showMessage("Error", "Tipo de cita no encontrado.", FacesMessage.SEVERITY_ERROR);
-                return;
-            }
-            selectedAppointment.setTypeAppointment(selectedAppointmentTypeDetail);
-
-            // Validate and set appointment status
-            DetailTO selectedAppointmentStatusDetail = detailService.detailByCode(selectedAppointment.getStatusAppointment().getCodeDetail());
-            if (selectedAppointmentStatusDetail == null) {
-                showMessage("Error", "Estado de cita no encontrado.", FacesMessage.SEVERITY_ERROR);
-                return;
-            }
-            selectedAppointment.setStatusAppointment(selectedAppointmentStatusDetail);
-
-            // Validate and set establishment
-            EstablishmentTO selectedEstablishment = establishmentService.getEstablishmentById(selectedAppointment.getEstablishmentAppointment().getIdEstablishment());
-            if (selectedEstablishment == null) {
-                showMessage("Error", "Establecimiento no encontrado.", FacesMessage.SEVERITY_ERROR);
-                return;
-            }
-            selectedAppointment.setEstablishmentAppointment(selectedEstablishment);
-
-            // Set vaccine book information if applicable
-            if (showVaccineBook && vaccineBook != null) {
-                selectedAppointment.setVaccineInformationAppointment(vaccineBook.getFileName());
-            }
-
-            // Update the appointment via service
-            appointmentService.updateAppointment(selectedAppointment);
-
-            // Show success message
-            showMessage("Éxito", "La cita se actualizó correctamente.", FacesMessage.SEVERITY_INFO);
-
-            // Refresh table and close dialog
-            loadAdminAppointments();
-            PrimeFaces.current().executeScript("PF('editAppointmentDialog').hide()");
-        } catch (Exception e) {
-            logger.log(Level.SEVERE, "Error updating appointment: {0}", e.getMessage());
-            showMessage("Error", "No se pudo actualizar la cita.", FacesMessage.SEVERITY_ERROR);
-        }
-    }
-
-    private boolean isTimeSlotAvaiable(Date date, String time) {
+    private boolean isTimeSlotAvailable(Date date, String time) {
         try {
             Calendar cal = Calendar.getInstance();
             cal.setTime(date);
@@ -484,84 +597,6 @@ public class AppointmentAdministratorController implements Serializable {
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error checking time slot availability: {0}", e.getMessage());
             return false;
-        }
-    }
-
-    private void updateAvailableTimeSlots() {
-        try {
-            availableTimeSlots = new ArrayList<>(ALL_TIME_SLOTS);
-
-            if (selectedDate != null && selectedEstablishmentId != null) {
-                // Convertir la fecha seleccionada a Calendar para manipulación
-                Calendar cal = Calendar.getInstance();
-                cal.setTime(selectedDate);
-
-                // Establecer la hora específica si está seleccionada
-                if (selectedTime != null) {
-                    String[] timeParts = selectedTime.split(":");
-                    cal.set(Calendar.HOUR_OF_DAY, Integer.parseInt(timeParts[0]));
-                    cal.set(Calendar.MINUTE, Integer.parseInt(timeParts[1]));
-                }
-                cal.set(Calendar.SECOND, 0);
-                cal.set(Calendar.MILLISECOND, 0);
-
-                Timestamp queryTimestamp = new Timestamp(cal.getTimeInMillis());
-                logger.log(Level.INFO, "Consultando citas para fecha y hora: {0}", queryTimestamp);
-
-                // Obtener citas existentes
-                List<Timestamp> busySlots = appointmentService.existingAppointmentsByDate(
-                        queryTimestamp, selectedEstablishmentId);
-
-                if (busySlots != null && !busySlots.isEmpty()) {
-                    Set<String> busyTimes = busySlots.stream()
-                            .map(ts -> {
-                                Calendar busyCal = Calendar.getInstance();
-                                busyCal.setTimeInMillis(ts.getTime());
-                                return String.format("%02d:%02d",
-                                        busyCal.get(Calendar.HOUR_OF_DAY),
-                                        busyCal.get(Calendar.MINUTE));
-                            })
-                            .collect(Collectors.toSet());
-
-                    logger.log(Level.INFO, "Horarios ocupados encontrados: {0}", busyTimes);
-
-                    availableTimeSlots.removeIf(timeSlot -> {
-                        boolean isBusy = busyTimes.contains(timeSlot);
-                        if (isBusy) {
-                            logger.log(Level.INFO, "Removiendo horario ocupado: {0}", timeSlot);
-                        }
-                        return isBusy;
-                    });
-                }
-
-                // borrar horarios pasados si es hoy
-                Calendar todayCal = Calendar.getInstance();
-                boolean isToday = cal.get(Calendar.YEAR) == todayCal.get(Calendar.YEAR)
-                        && cal.get(Calendar.MONTH) == todayCal.get(Calendar.MONTH)
-                        && cal.get(Calendar.DAY_OF_MONTH) == todayCal.get(Calendar.DAY_OF_MONTH);
-
-                if (isToday) {
-                    final int currentHour = todayCal.get(Calendar.HOUR_OF_DAY);
-                    final int currentMinute = todayCal.get(Calendar.MINUTE);
-
-                    availableTimeSlots.removeIf(timeSlot -> {
-                        String[] parts = timeSlot.split(":");
-                        int slotHour = Integer.parseInt(parts[0]);
-                        int slotMinute = Integer.parseInt(parts[1]);
-                        return slotHour < currentHour
-                                || (slotHour == currentHour && slotMinute <= currentMinute);
-                    });
-                }
-
-                logger.log(Level.INFO, "Horarios disponibles finales: {0}", availableTimeSlots);
-            }
-
-        } catch (Exception e) {
-            logger.log(Level.SEVERE, "Error updating time slots: {0}", e.getMessage());
-            e.printStackTrace();
-            availableTimeSlots = new ArrayList<>();
-            showMessage("Error", "Error al cargar los horarios disponibles",
-                    FacesMessage.SEVERITY_ERROR);
         }
     }
 
@@ -621,6 +656,7 @@ public class AppointmentAdministratorController implements Serializable {
         firstExactlyDateTime = "";
         secondExactlyDateTime = "";
         appointmentTypeParam = "";
+        appointmentStatusParam = "";
         establishmentIdParam = null;
 
         // Load appointments with reset filters
@@ -630,6 +666,7 @@ public class AppointmentAdministratorController implements Serializable {
         PrimeFaces.current().resetInputs("filterForm:startDateFilter");
         PrimeFaces.current().resetInputs("filterForm:endDateFilter");
         PrimeFaces.current().resetInputs("filterForm:appointmentTypeFilter");
+        PrimeFaces.current().resetInputs("filterForm:appointmentStatusFilter");
         PrimeFaces.current().resetInputs("filterForm:establishmentFilter");
 
         // Force update of the entire form and table
@@ -641,14 +678,14 @@ public class AppointmentAdministratorController implements Serializable {
     }
 
     public Date getMaxDate() {
-        // Devolver fecha máxima (por ejemplo, 3 meses desde hoy)
+        // Devolver fecha mÃ¡xima (por ejemplo, 3 meses desde hoy)
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.MONTH, 3);
         return cal.getTime();
     }
 
     public List<Integer> getDisabledDays() {
-        // 0 = Domingo, 6 = Sábado
+        // 0 = Domingo, 6 = SÃ¡bado
         return Arrays.asList(0, 6);
     }
 
@@ -854,4 +891,13 @@ public class AppointmentAdministratorController implements Serializable {
         this.appointmentStatuses = appointmentStatuses;
     }
 
+    public int getSelectedEstablishmentIdToEdit() {
+        return selectedEstablishmentIdToEdit;
+    }
+
+    public void setSelectedEstablishmentIdToEdit(int selectedEstablishmentIdToEdit) {
+        this.selectedEstablishmentIdToEdit = selectedEstablishmentIdToEdit;
+    }
+
+    
 }

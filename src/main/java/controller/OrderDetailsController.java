@@ -71,7 +71,6 @@ public class OrderDetailsController implements Serializable {
                         .orElse(null);
 
                 if (order != null) {
-                    // Calcular el número de orden
                     calculateOrderNumber();
                     parseOrderProducts();
                 } else {
@@ -85,44 +84,38 @@ public class OrderDetailsController implements Serializable {
         }
     }
 
-    
     private void calculateOrderNumber() {
-    try {
-        // Obtener el usuario actual
-        FacesContext context = FacesContext.getCurrentInstance();
-        UserTO currentUser = (UserTO) context.getExternalContext().getSessionMap().get("userLogged");
+        try {
+            FacesContext context = FacesContext.getCurrentInstance();
+            UserTO currentUser = (UserTO) context.getExternalContext().getSessionMap().get("userLogged");
 
-        if (currentUser != null && order != null) {
-            // Obtener todas las órdenes usando orderService
-            List<OrderTO> allOrders = orderService.administrationOrders(
-                null,  
-                null,  
-                "EMPTY" 
-            );
+            if (currentUser != null && order != null) {
+                List<OrderTO> allOrders = orderService.administrationOrders(
+                        null,
+                        null,
+                        "EMPTY"
+                );
 
-            // Filtrar las órdenes del usuario actual y ordenar por fecha de más vieja a más reciente
-            List<OrderTO> userOrders = allOrders.stream()
-                .filter(o -> o.getUserOrder() != null && 
-                           o.getUserOrder().getIdUser() == currentUser.getIdUser())
-                .sorted((o1, o2) -> o1.getDateOrder().compareTo(o2.getDateOrder())) 
-                .collect(Collectors.toList());
+                List<OrderTO> userOrders = allOrders.stream()
+                        .filter(o -> o.getUserOrder() != null
+                        && o.getUserOrder().getIdUser() == currentUser.getIdUser())
+                        .sorted((o1, o2) -> o1.getDateOrder().compareTo(o2.getDateOrder()))
+                        .collect(Collectors.toList());
 
-            // Encontrar la posición de la orden actual
-            for (int i = 0; i < userOrders.size(); i++) {
-                if (userOrders.get(i).getIdOrder() == order.getIdOrder()) {
-                    userOrderNumber = i + 1; // La primera orden es#1
-                    LOGGER.log(Level.INFO, "Número de orden calculado: {0} para el pedido ID: {1}", 
-                             new Object[]{userOrderNumber, order.getIdOrder()});
-                    break;
+                for (int i = 0; i < userOrders.size(); i++) {
+                    if (userOrders.get(i).getIdOrder() == order.getIdOrder()) {
+                        userOrderNumber = i + 1;
+                        LOGGER.log(Level.INFO, "Número de orden calculado: {0} para el pedido ID: {1}",
+                                new Object[]{userOrderNumber, order.getIdOrder()});
+                        break;
+                    }
                 }
             }
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error calculating order number", e);
+            userOrderNumber = 0;
         }
-    } catch (Exception e) {
-        LOGGER.log(Level.SEVERE, "Error calculating order number", e);
-        userOrderNumber = 0;
     }
-}
-
 
     private void parseOrderProducts() {
         try {
@@ -131,12 +124,11 @@ public class OrderDetailsController implements Serializable {
                 String[] productEntries = order.getProductsOrder().split(",");
 
                 for (String entry : productEntries) {
-                    String[] parts = entry.split("/");
+                    String[] parts = entry.trim().split("/");
                     if (parts.length == 2) {
-                        int productId = Integer.parseInt(parts[0]);
-                        int quantity = Integer.parseInt(parts[1]);
+                        int productId = Integer.parseInt(parts[0].trim());
+                        int quantity = Integer.parseInt(parts[1].trim());
 
-                        // Obtener el producto completo del servicio
                         ProductTO product = productService.getProductById(productId);
                         if (product != null) {
                             ShoppingCartProduct cartProduct = new ShoppingCartProduct(product, quantity);
@@ -168,18 +160,13 @@ public class OrderDetailsController implements Serializable {
 
     public double calculateTotal(OrderTO order) {
         try {
-            if (order.getProductsOrder() == null || order.getProductsOrder().isEmpty()) {
+            if (orderProducts == null || orderProducts.isEmpty()) {
                 return 0.0;
             }
 
             double total = 0.0;
-            String[] productEntries = order.getProductsOrder().split(",");
-            for (String entry : productEntries) {
-                String[] parts = entry.split("/");
-                if (parts.length == 2) {
-                    int quantity = Integer.parseInt(parts[1]);
-                    total += quantity * 26000.0; // Precio fijo por producto
-                }
+            for (ShoppingCartProduct product : orderProducts) {
+                total += calculateSubtotal(product);
             }
             return total;
         } catch (Exception e) {
