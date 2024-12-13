@@ -1,6 +1,5 @@
 package controller;
 
-
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
@@ -81,33 +80,50 @@ public class OrderController implements Serializable {
 
     private void loadUserData() {
         try {
-            // Cargar carrito y calcular totales
+            // carga carrito y calcula totales
             currentCart = shoppingCartService.getShoppingCartByUser(currentUser);
             LOGGER.log(Level.INFO, "Carrito cargado: {0}", currentCart != null ? "OK" : "NULL");
             if (currentCart != null) {
-                // Convertir el string de productos a la lista
+                // convierte el string de productos a la lista
                 if (currentCart.getProductsShoppingCart() != null && !currentCart.getProductsShoppingCart().isEmpty()) {
                     List<ShoppingCartProduct> productList = new ArrayList<>();
-                    String[] productEntries = currentCart.getProductsShoppingCart().split(",");
-                    for (String entry : productEntries) {
-                        String[] parts = entry.trim().split("/");
-                        if (parts.length == 2) {
-                            int productId = Integer.parseInt(parts[0].trim());
-                            int quantity = Integer.parseInt(parts[1].trim());
-                            ProductTO product = productService.getProductById(productId);
-                            if (product != null) {
-                                productList.add(new ShoppingCartProduct(product, quantity));
+
+                    // limpiaa y formatea el string de productos
+                    String productsStr = currentCart.getProductsShoppingCart()
+                            .replaceAll("\\s*/\\s*", "/")
+                            .replaceAll("\\s*,\\s*", ",")
+                            .trim();
+
+                    if (!productsStr.isEmpty()) {
+                        String[] productEntries = productsStr.split(",");
+                        for (String entry : productEntries) {
+                            if (entry != null && !entry.trim().isEmpty()) {
+                                String[] parts = entry.trim().split("/");
+                                if (parts.length == 2) {
+                                    try {
+                                        int productId = Integer.parseInt(parts[0].trim());
+                                        int quantity = Integer.parseInt(parts[1].trim());
+                                        ProductTO product = productService.getProductById(productId);
+                                        if (product != null) {
+                                            productList.add(new ShoppingCartProduct(product, quantity));
+                                            LOGGER.log(Level.INFO, "Producto agregado: ID={0}, cantidad={1}",
+                                                    new Object[]{productId, quantity});
+                                        }
+                                    } catch (NumberFormatException e) {
+                                        LOGGER.log(Level.WARNING, "Error parsing product entry: {0}", entry);
+                                    }
+                                }
                             }
                         }
                     }
                     currentCart.setProductList(productList);
+                    LOGGER.log(Level.INFO, "String de productos: {0}", currentCart.getProductsShoppingCart());
+                    LOGGER.log(Level.INFO, "Productos en carrito: {0}",
+                            currentCart.getProductList() != null ? currentCart.getProductList().size() : "NULL");
                 }
-                LOGGER.log(Level.INFO, "String de productos: {0}", currentCart.getProductsShoppingCart());
-                LOGGER.log(Level.INFO, "Productos en carrito: {0}",
-                        currentCart.getProductList() != null ? currentCart.getProductList().size() : "NULL");
                 calculateTotals();
             } else {
-                LOGGER.log(Level.WARNING, "No se encontrÃ³ carrito para el usuario");
+                LOGGER.log(Level.WARNING, "No se encontró carrito para el usuario");
                 redirect("catalog.xhtml");
             }
         } catch (Exception e) {
@@ -182,7 +198,7 @@ public class OrderController implements Serializable {
 
             LOGGER.log(Level.INFO, "Productos a guardar: {0}", productsStr.toString());
 
-            // Establecer estado inicial
+            // establece estado inicial
             DetailTO status = new DetailTO();
             status.setCodeDetail("PENDING_ORDER");
             status.setValueDetail("Pendiente");
@@ -191,7 +207,7 @@ public class OrderController implements Serializable {
             status.setMasterDetail(masterDetail);
             order.setStatusOrder(status);
 
-            // Guardar la orden
+            // guarda la orden
             Integer orderId = orderService.createOrder(order);
 
             if (orderId != null && orderId > 0) {

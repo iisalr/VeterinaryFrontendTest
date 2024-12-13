@@ -20,7 +20,7 @@ import service.ShoppingCartService;
 
 /**
  *
- * @Author: isabella lozano ramos
+ * @Author: Isabella Lozano Ramos
  */
 @Named("shoppingCartController")
 @ViewScoped
@@ -58,7 +58,7 @@ public class ShoppingCartController implements Serializable {
 
     //carga los productos del carrito desde la base de datos 
     //procesa la cadena de productos y actualiza los mapas 
-    private void loadCartProducts() {
+    public void loadCartProducts() {
         try {
             UserTO userLogged = getUserFromSession();
             if (userLogged != null) {
@@ -72,27 +72,40 @@ public class ShoppingCartController implements Serializable {
                     if (productsStr != null && !productsStr.trim().isEmpty()) {
                         cartProducts.clear();
                         currentQuantity.clear();
-                        //procesa la cadena de productos "id/cantidad, id/cantidad"
-                        String[] items = productsStr.split(", ");
-                        for (String item : items) {
-                            String[] parts = item.split("/");
-                            if (parts.length == 2) {
-                                int productId = Integer.parseInt(parts[0]);
-                                int quantity = Integer.parseInt(parts[1]);
-                                LOGGER.log(Level.INFO, "Cargando producto ID: {0} cantidad: {1}", new Object[]{productId, quantity});
 
-                                ProductTO product = productService.getProductById(productId);
-                                if (product != null) {
-                                    cartProducts.put(product, quantity);
-                                    currentQuantity.put(product, quantity);
+                        // elimina los espacios extras y las comas vacías
+                        productsStr = productsStr.replaceAll("\\s*/\\s*", "/")
+                                .replaceAll("\\s*,\\s*", ",")
+                                .trim();
+                        if (!productsStr.isEmpty()) {
+                            String[] items = productsStr.split(",");
+                            for (String item : items) {
+                                if (item != null && !item.trim().isEmpty()) {
+                                    String[] parts = item.trim().split("/");
+                                    if (parts.length == 2) {
+                                        try {
+                                            int productId = Integer.parseInt(parts[0].trim());
+                                            int quantity = Integer.parseInt(parts[1].trim());
+                                            LOGGER.log(Level.INFO, "Cargando producto ID: {0} cantidad: {1}",
+                                                    new Object[]{productId, quantity});
+
+                                            ProductTO product = productService.getProductById(productId);
+                                            if (product != null) {
+                                                cartProducts.put(product, quantity);
+                                                currentQuantity.put(product, quantity);
+                                            }
+                                        } catch (NumberFormatException e) {
+                                            LOGGER.log(Level.WARNING, "Error parsing product entry: {0}", item);
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                    calculateTotals();
                 }
-                calculateTotals();
             }
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error cargando productos: {0}", e.getMessage());
         }
     }
@@ -103,7 +116,7 @@ public class ShoppingCartController implements Serializable {
             if (currentCart != null && cartProducts.containsKey(product)) {
                 cartProducts.remove(product);
                 currentQuantity.remove(product);
-  
+
                 //actualiza la base de datos
                 String updatedProducts = buildProductString();
                 LOGGER.log(Level.INFO, "Nueva cadena de productos: {0}", updatedProducts);
@@ -202,7 +215,7 @@ public class ShoppingCartController implements Serializable {
         boolean first = true;
         for (Map.Entry<ProductTO, Integer> entry : cartProducts.entrySet()) {
             if (!first) {
-                sb.append(", ");
+                sb.append(",");
             }
             sb.append(entry.getKey().getIdProduct())
                     .append("/")
@@ -237,7 +250,7 @@ public class ShoppingCartController implements Serializable {
         }
     }
 
-           //obtiene el usuario logueado de la sesion
+    //obtiene el usuario logueado de la sesion
     private UserTO getUserFromSession() {
         try {
             FacesContext context = FacesContext.getCurrentInstance();

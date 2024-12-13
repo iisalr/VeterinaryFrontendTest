@@ -33,7 +33,7 @@
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                background-color: var(--color-azul); /* Color azul */
+                background-color: #003B7E;
             }
 
             .veterinary-logo {
@@ -98,15 +98,18 @@
 
     <h:body>
         <div class="back-button-container">
-            <p:button value="Volver al catÃ¡logo" 
+            <p:button value="Volver al Catálogo" 
                       icon="pi pi-arrow-left"
-                      styleClass="back-button"
+                      styleClass="history-button"
+                      style="float: left;" 
                       outcome="/catalog"/>
-            
-             <p:button value="Historial de Citas" 
-                  icon="pi pi-calendar"
-                  styleClass="history-button"
-                  outcome="/appointmentHistory"/>
+
+
+            <p:button value="Historial de Citas" 
+                      icon="pi pi-calendar"
+                      styleClass="history-button"
+                      style="float: right;"
+                      outcome="/appointmentHistory"/>
         </div>
 
         <div class="appointment-container">
@@ -143,7 +146,8 @@
                                                        itemLabel="#{type.valueDetail}" 
                                                        itemValue="#{type.idDetail}" />
                                         <p:ajax listener="#{appointmentController.onAppointmentTypeChange}" 
-                                                update="@form" />
+                                                process="@this"
+                                                update=":appointmentForm:vaccineBookContainer" />
                                     </p:selectOneMenu>
                                 </div>
 
@@ -159,6 +163,7 @@
                                                        itemLabel="#{est.nameEstablishment}" 
                                                        itemValue="#{est.idEstablishment}" />
                                         <p:ajax listener="#{appointmentController.onEstablishmentChange}" 
+                                                process="@this"
                                                 update="date timeSlots" />
                                     </p:selectOneMenu>
                                 </div>
@@ -176,6 +181,7 @@
                                                   disabled="#{empty appointmentController.selectedEstablishmentId}">
                                         <p:ajax event="dateSelect" 
                                                 listener="#{appointmentController.onDateSelect}"
+                                                process="@this"
                                                 update="timeSlots" />
                                     </p:datePicker>
                                 </div>
@@ -197,14 +203,16 @@
 
                                 <!-- Libro de Vacunas -->
                                 <div class="ui-g-12">
-                                    <h:panelGroup rendered="#{appointmentController.showVaccineBook}">
-                                        <p:outputLabel for="vaccineFile" value="Libro de Vacunas" />
-                                        <p:fileUpload id="vaccineFile"
-                                                      value="#{appointmentController.vaccineBook}"
-                                                      mode="simple"
-                                                      skinSimple="true"
-                                                      required="true"
-                                                      allowTypes="/(\.|\/)(gif|jpe?g|png)$/" />
+                                    <h:panelGroup id="vaccineBookContainer">
+                                        <h:panelGroup rendered="#{appointmentController.showVaccineBook}">
+                                            <p:outputLabel for="vaccineFile" value="Libro de Vacunas" />
+                                            <p:fileUpload id="vaccineFile"
+                                                          value="#{appointmentController.vaccineBook}"
+                                                          mode="simple"
+                                                          skinSimple="true"
+                                                          required="true"
+                                                          allowTypes="/(\.|\/)(gif|jpe?g|png)$/" />
+                                        </h:panelGroup>
                                     </h:panelGroup>
                                 </div>
 
