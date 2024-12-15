@@ -196,7 +196,7 @@ body {
 
 .main-content {
     flex: 1;
-    
+    margin-top: 2rem;
     margin-right: 0;
     transition: margin-right 0.3s ease;
 }

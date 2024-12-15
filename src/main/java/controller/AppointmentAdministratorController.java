@@ -21,7 +21,6 @@ import java.util.stream.Collectors;
 import model.AppointmentTO;
 import model.DetailTO;
 import model.EstablishmentTO;
-import model.UserTO;
 import org.primefaces.PrimeFaces;
 import org.primefaces.model.file.UploadedFile;
 import service.AppointmentService;
@@ -64,8 +63,8 @@ public class AppointmentAdministratorController implements Serializable {
     private String vaccineBookUrl;
 
     private List<AppointmentTO> adminAppointments;
-    private String firstExactlyDateTime;
-    private String secondExactlyDateTime;
+    private Date firstExactlyDateTime;
+    private Date secondExactlyDateTime;
     private String appointmentTypeParam;
     private String appointmentStatusParam;
     private Integer establishmentIdParam;
@@ -106,7 +105,7 @@ public class AppointmentAdministratorController implements Serializable {
         establishmentIdParam = null;
         dateFilterType = "RANGE"; // Default to range filtering
 
-        selectedAppointment = new AppointmentTO();
+        selectedAppointment = null;
         timeStampToDate = null;
         appointmentHourToEdit = "";
         initialized = false;
@@ -156,28 +155,12 @@ public class AppointmentAdministratorController implements Serializable {
             // Convert dates based on filter type
             Timestamp startDate = null;
             Timestamp endDate = null;
-
-            if ("RANGE".equals(dateFilterType)) {
-                startDate = convertStringToTimestamp(firstExactlyDateTime);
-                endDate = convertStringToTimestamp(secondExactlyDateTime);
-            } else if ("EXACT".equals(dateFilterType)) {
-                Date exactDate = convertStringToDate(firstExactlyDateTime);
-                if (exactDate != null) {
-                    Calendar startCal = Calendar.getInstance();
-                    startCal.setTime(exactDate);
-                    startCal.set(Calendar.HOUR_OF_DAY, 0);
-                    startCal.set(Calendar.MINUTE, 0);
-                    startCal.set(Calendar.SECOND, 0);
-                    startCal.set(Calendar.MILLISECOND, 0);
-
-                    Calendar endCal = (Calendar) startCal.clone();
-                    endCal.set(Calendar.HOUR_OF_DAY, 23);
-                    endCal.set(Calendar.MINUTE, 59);
-                    endCal.set(Calendar.SECOND, 59);
-
-                    startDate = new Timestamp(startCal.getTimeInMillis());
-                    endDate = new Timestamp(endCal.getTimeInMillis());
-                }
+            if(secondExactlyDateTime != null){
+                startDate = convertDateToTimestamp(firstExactlyDateTime);
+                endDate = convertDateToTimestamp(secondExactlyDateTime);
+            }else{
+                startDate = convertDateToTimestamp(firstExactlyDateTime);
+                endDate = null;
             }
 
             // Prepare other parameters
@@ -206,13 +189,7 @@ public class AppointmentAdministratorController implements Serializable {
         }
     }
 
-    private Date convertStringToDate(String dateString) throws ParseException {
-        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-        return format.parse(dateString);
-    }
-
-    public void onAppointmentPreview(AppointmentTO appointment) {
-        this.selectedAppointment = appointment;
+    public void onAppointmentPreview() {
         System.out.println("Selected Appointment: " + selectedAppointment);  // Debugging line
     }
 
@@ -268,37 +245,18 @@ public class AppointmentAdministratorController implements Serializable {
         }
     }
 
-    public Timestamp convertStringToTimestamp(String dateString) {
-        if (dateString == null || dateString.isEmpty()) {
+    private Timestamp convertDateToTimestamp(Date date) {
+        if (date == null) {
             return null;
         }
-
-        try {
-            // Existing formats + new format for the date string "Sun Dec 15 18:00:00 CST 2024"
-            SimpleDateFormat[] formats = {
-                new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"), // Format 1: 2024-12-15 18:00:00
-                new SimpleDateFormat("dd/MM/yyyy HH:mm"), // Format 2: 15/12/2024 18:00
-                new SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.US), // Format 3: Sun Dec 15 18:00:00 CST 2024
-                new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX") // Format 4: 2024-12-15T18:00:00.000+00:00
-            };
-
-            for (SimpleDateFormat format : formats) {
-                try {
-                    Date parsedDate = format.parse(dateString);
-                    return new Timestamp(parsedDate.getTime());
-                } catch (ParseException e) {
-                    // Continue to next format if the current one fails
-                    continue;
-                }
-            }
-
-            // If no format works, throw an exception
-            throw new IllegalArgumentException("Unable to parse date: " + dateString);
-        } catch (Exception e) {
-            // Log the error
-            Logger.getLogger(getClass().getName()).log(Level.SEVERE, "Error converting date: " + dateString, e);
-            return null;
-        }
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Timestamp queryTimestamp = new Timestamp(cal.getTimeInMillis());
+        return queryTimestamp;
     }
 
     // Method to set the selected time based on the appointment timestamp
@@ -423,16 +381,11 @@ public class AppointmentAdministratorController implements Serializable {
         }
     }
 
-    public void onEditButtonClick(AppointmentTO appointment) {
-        selectedAppointment = appointment;
-
-        // Initialize selectedDate for the calendar component
+    public void onEditButtonClick() {
         if (selectedAppointment.getDateAppointment() != null) {
             selectedDate = new Date(selectedAppointment.getDateAppointment().getTime());
         }
-
-        // Initialize selectedTime for the dropdown
-        splitDateAndTimeFromAppointment(appointment);
+        splitDateAndTimeFromAppointment(selectedAppointment);
         setEstablishmentIdToEdit();
     }
 
@@ -651,28 +604,6 @@ public class AppointmentAdministratorController implements Serializable {
         availableTimeSlots = new ArrayList<>();
     }
 
-    public void clearFilterFields() {
-        // Reset filter-specific fields
-        firstExactlyDateTime = "";
-        secondExactlyDateTime = "";
-        appointmentTypeParam = "";
-        appointmentStatusParam = "";
-        establishmentIdParam = null;
-
-        // Load appointments with reset filters
-        loadAdminAppointments();
-
-        // Reset form inputs visually
-        PrimeFaces.current().resetInputs("filterForm:startDateFilter");
-        PrimeFaces.current().resetInputs("filterForm:endDateFilter");
-        PrimeFaces.current().resetInputs("filterForm:appointmentTypeFilter");
-        PrimeFaces.current().resetInputs("filterForm:appointmentStatusFilter");
-        PrimeFaces.current().resetInputs("filterForm:establishmentFilter");
-
-        // Force update of the entire form and table
-        PrimeFaces.current().ajax().update("appointmentForm:appointmentTable");
-    }
-
     public Date getMinDate() {
         return new Date();
     }
@@ -795,19 +726,19 @@ public class AppointmentAdministratorController implements Serializable {
         this.adminAppointments = adminAppointments;
     }
 
-    public String getFirstExactlyDateTime() {
+    public Date getFirstExactlyDateTime() {
         return firstExactlyDateTime;
     }
 
-    public void setFirstExactlyDateTime(String firstExactlyDateTime) {
+    public void setFirstExactlyDateTime(Date firstExactlyDateTime) {
         this.firstExactlyDateTime = firstExactlyDateTime;
     }
 
-    public String getSecondExactlyDateTime() {
+    public Date getSecondExactlyDateTime() {
         return secondExactlyDateTime;
     }
 
-    public void setSecondExactlyDateTime(String secondExactlyDateTime) {
+    public void setSecondExactlyDateTime(Date secondExactlyDateTime) {
         this.secondExactlyDateTime = secondExactlyDateTime;
     }
 
@@ -899,5 +830,4 @@ public class AppointmentAdministratorController implements Serializable {
         this.selectedEstablishmentIdToEdit = selectedEstablishmentIdToEdit;
     }
 
-    
 }

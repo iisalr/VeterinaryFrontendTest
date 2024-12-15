@@ -3,6 +3,7 @@ package controller;
 import jakarta.annotation.PostConstruct;
 import jakarta.inject.Named;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
@@ -72,15 +73,20 @@ public class CatalogController implements Serializable {
     }
 
     public void onPriceOrderChange(AjaxBehaviorEvent event) {
-        if (ascendingSelected) {
+        // Obtener el componente que disparó el evento
+        UIComponent component = event.getComponent();
+
+        // Determinar qué casilla fue seleccionada
+        if (component.getId().equals("orderAsc")) {
+            // Si se seleccionó la casilla ascendente
             descendingSelected = false;
-            orderByParam = "DESC";
-        } else if (descendingSelected) {
+            orderByParam = ascendingSelected ? "DESC" : "EMPTY";
+        } else if (component.getId().equals("orderDesc")) {
+            // Si se seleccionó la casilla descendente
             ascendingSelected = false;
-            orderByParam = "ASC";
-        } else {
-            orderByParam = "EMPTY";
+            orderByParam = descendingSelected ? "ASC" : "EMPTY";
         }
+
         loadProducts();
     }
 
@@ -101,82 +107,87 @@ public class CatalogController implements Serializable {
         }
     }
 
-    public void addProductToShoppingCart(ProductTO product) {
-        try {
-            UserTO userLogged = null;
-            // Obtener el usuario logueado desde la sesión
-            FacesContext context = FacesContext.getCurrentInstance();
-            if (context != null) {
-                HttpSession session = (HttpSession) context.getExternalContext().getSession(false);
-                if (session != null) {
-                    userLogged = (UserTO) session.getAttribute("userLogged");
-                }
+   public void addProductToShoppingCart(ProductTO product) {
+    try {
+        UserTO userLogged = null;
+        // Obtener el usuario logueado desde la sesión
+        FacesContext context = FacesContext.getCurrentInstance();
+        if (context != null) {
+            HttpSession session = (HttpSession) context.getExternalContext().getSession(false);
+            if (session != null) {
+                userLogged = (UserTO) session.getAttribute("userLogged");
             }
+        }
 
-            if (userLogged != null) {
-                // obtener el carrito de compras del usuario
-                ShoppingCartTO shoppingCart = shoppingCartService.getShoppingCartByUser(userLogged);
+        if (userLogged != null) {
+            // Obtener el carrito de compras del usuario
+            ShoppingCartTO shoppingCart = shoppingCartService.getShoppingCartByUser(userLogged);
 
-                // actualizar carrito
-                int idProduct = product.getIdProduct();
-                String productsString = shoppingCart.getProductsShoppingCart();
-                StringBuilder updatedProducts = new StringBuilder();
-                boolean productFound = false;
+            // Actualizar carrito
+            int idProduct = product.getIdProduct();
+            String productsString = shoppingCart.getProductsShoppingCart();
+            StringBuilder updatedProducts = new StringBuilder();
+            boolean productFound = false;
 
-                // Recorrer productos en el carrito actual
-                if (!productsString.isEmpty()) {
-                    String[] items = productsString.split(", ");
-                    for (String item : items) {
-                        String[] parts = item.split("/");
-                        int existingProductId = Integer.parseInt(parts[0]);
-                        int quantity = Integer.parseInt(parts[1]);
+            // Recorrer productos en el carrito actual
+            if (!productsString.isEmpty()) {
+                String[] items = productsString.split(", ");
+                for (String item : items) {
+                    String[] parts = item.split("/");
+                    int existingProductId = Integer.parseInt(parts[0]);
+                    int quantity = Integer.parseInt(parts[1]);
 
-                        if (existingProductId == idProduct) {
-                            // si el producto ya está en el carrito, aumenta su cantidad
-                            quantity += 1;
-                            productFound = true;
-                        }
-
-                        updatedProducts.append(existingProductId).append("/").append(quantity).append(", ");
+                    if (existingProductId == idProduct) {
+                        // Si el producto ya está en el carrito, aumenta su cantidad
+                        quantity += 1;
+                        productFound = true;
                     }
-                }
 
-                // Si el producto no estaba en el carrito, agrégalo con cantidad de 1
-                if (!productFound) {
-                    updatedProducts.append(idProduct).append("/1, ");
+                    updatedProducts.append(existingProductId).append("/").append(quantity).append(", ");
                 }
-
-                // elimina la última coma y espacio
-                if (updatedProducts.length() > 0) {
-                    updatedProducts.setLength(updatedProducts.length() - 2);
-                }
-
-                // Actualiza la cadena de productos en el carrito
-                shoppingCart.setProductsShoppingCart(updatedProducts.toString());
-
-                // Llama al servicio para actualizar el carrito en el backend
-                shoppingCart = shoppingCartService.updateShoppingCart(shoppingCart);
-                if (shoppingCart != null) {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_INFO, "Carrito Actualizado",
-                                    "El carrito de compras se ha actualizado exitosamente."));
-                } else {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, "Actualización Fallida",
-                                    "No se pudo actualizar el carrito de compras."));
-                }
-            } else {
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                                "Usuario no encontrado en la sesión."));
             }
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error al actualizar el carrito de compras", e);
+
+            // Si el producto no estaba en el carrito, agrégalo con cantidad de 1
+            if (!productFound) {
+                updatedProducts.append(idProduct).append("/1, ");
+            }
+
+            // Elimina la última coma y espacio
+            if (updatedProducts.length() > 0) {
+                updatedProducts.setLength(updatedProducts.length() - 2); // Elimina la última coma y espacio
+            }
+
+            // Actualiza la cadena de productos en el carrito
+            shoppingCart.setProductsShoppingCart(updatedProducts.toString());
+
+            // Llama al servicio para actualizar el carrito en el backend
+            shoppingCart = shoppingCartService.updateShoppingCart(shoppingCart);
+            if (shoppingCart != null) {
+                // Mensaje de éxito
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_INFO, "Carrito Actualizado",
+                                "El producto ha sido agregado o actualizado en el carrito."));
+            } else {
+                // Mensaje de advertencia si no se pudo actualizar
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN, "Actualización Fallida",
+                                "No se pudo actualizar el carrito de compras. Inténtalo nuevamente."));
+            }
+        } else {
+            // Mensaje de error si no hay usuario logueado
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
-                            "Error al actualizar el carrito de compras."));
+                            "Usuario no encontrado en la sesión. Por favor, inicia sesión."));
         }
+    } catch (Exception e) {
+        // Log y manejo de excepciones
+        LOGGER.log(Level.SEVERE, "Error al actualizar el carrito de compras", e);
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+                        "Error al actualizar el carrito de compras. Inténtalo nuevamente."));
     }
+}
+
 
     public void onSearch(AjaxBehaviorEvent event) {
         if (tempSearchText != null && !tempSearchText.trim().isEmpty()) {
@@ -187,7 +198,7 @@ public class CatalogController implements Serializable {
         loadProducts();
     }
 
-    public void loadProducts() {
+       public void loadProducts() {
         try {
             searchParam = (searchParam == null || searchParam.trim().isEmpty()) ? "EMPTY" : searchParam.trim();
             foodTypeParam = (foodTypeParam == null || foodTypeParam.trim().isEmpty()) ? "EMPTY" : foodTypeParam.trim().toUpperCase();
@@ -206,17 +217,18 @@ public class CatalogController implements Serializable {
 
             filteredProducts = products;
 
+            // Añadir mensaje de "Sin resultados" específicamente para búsquedas
             if (filteredProducts.isEmpty()) {
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_INFO, "Información", "No se encontraron productos con los filtros seleccionados"));
+                if (!searchParam.equals("EMPTY")) {
             }
-
+}
         } catch (Exception e) {
             filteredProducts = new ArrayList<>();
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Ocurrió un error al cargar los productos"));
         }
     }
+
 
     public String logout() {
         try {

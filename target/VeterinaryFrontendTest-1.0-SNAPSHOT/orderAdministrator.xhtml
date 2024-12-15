@@ -363,10 +363,30 @@
                                  onclick="toggleMenu()"
                                  value="Menú"/>
 
-                <div id="logoutMenu" class="logout-menu">
-                    <a href="#" class="menu-item">
+                    <div id="logoutMenu" class="logout-menu">
+                    <a href="userAdministrator.xhtml" class="menu-item">
                         <i class="pi pi-user"></i>
-                        Perfil
+                        Volver al Menu
+                    </a>
+
+                    <a href="appointmentAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-calendar"></i>
+                        Administración de Citas
+                    </a>
+
+                    <a href="productAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-shopping-bag"></i>
+                        Administración de Productos
+                    </a>
+
+                    <a href="userAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-users"></i>
+                        Administración de Usuarios
+                    </a>
+
+                    <a href="establishmentAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-building"></i>
+                        Administración de Establecimientos
                     </a>
                     <div class="menu-separator"></div>
                     <p:commandLink styleClass="menu-item" 
@@ -425,7 +445,6 @@
                             <p:commandButton value="Aplicar Filtros"
                                              action="#{orderAdministratorController.updateOrderData()}"
                                              update=":form:orderTable"
-                                             rendered="#{orderAdministratorController.dateFilterType == 'RANGE'}"
                                              styleClass="main-button"/>
                         </div>
                     </div>

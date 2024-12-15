@@ -36,9 +36,29 @@
                                  value="Menú"/>
 
                 <div id="logoutMenu" class="logout-menu">
-                    <a href="#" class="menu-item">
-                        <i class="pi pi-user"></i>
-                        Perfil
+                    <a href="userAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-users"></i>
+                        Administración de Usuarios
+                    </a>
+
+                    <a href="appointmentAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-calendar"></i>
+                        Administración de Citas
+                    </a>
+
+                    <a href="productAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-shopping-bag"></i>
+                        Administración de Productos
+                    </a>
+
+                    <a href="orderAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-shopping-cart"></i>
+                        Administración de Pedidos
+                    </a>
+
+                    <a href="establishmentAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-building"></i>
+                        Administración de Establecimientos
                     </a>
                     <div class="menu-separator"></div>
                     <p:commandLink styleClass="menu-item" 
@@ -55,8 +75,6 @@
             </div>
 
         <h:form>
-            
-
             <div class="menus-container">
 
                 
@@ -115,11 +133,6 @@
                     <!-- Button -->
                     <p:button value="Ir" styleClass="btn" outcome="establishmentAdministrator.xhtml" />
                 </div>
-
-                
-
-              
-
             </div>
 
         </h:form>

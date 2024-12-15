@@ -112,14 +112,14 @@ public class LoginController implements Serializable {
                 }
             } else {
                 FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error contrasena",
                                 "Credenciales inválidas. Por favor, verifique sus datos."));
                 return null;
             }
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error en el login", e);
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Contraseña Incorrecta",
                             "Error al iniciar sesión. Por favor, intente más tarde."));
             return null;
         }
@@ -179,6 +179,7 @@ public class LoginController implements Serializable {
                             "Por favor, ingrese su contraseña"));
             isValid = false;
         }
+        
 
         return isValid;
     }
