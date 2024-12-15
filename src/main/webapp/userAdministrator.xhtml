@@ -279,7 +279,7 @@
             }
 
             .dialog-field label {
-                margin-bottom: 0.5em; /* Espacio opcional entre el título y el campo */
+                margin-bottom: 0.5em; /* Espacio opcional entre el tÃ­tulo y el campo */
             }
 
 
@@ -341,6 +341,16 @@
                 document.getElementById('filterSidebar').classList.toggle('active');
                 document.querySelector('.main-content').classList.toggle('filter-active');
             }
+            
+            function toggleFilterSidebar() {
+                // Get the filter sidebar and main content elements
+                const filterSidebar = document.querySelector('.filter-sidebar');
+                const mainContent = document.querySelector('.main-content');
+
+                // Toggle the 'active' class on both elements
+                filterSidebar.classList.toggle('active');
+                mainContent.classList.toggle('filter-active');
+            }
 
             document.addEventListener('click', function (event) {
                 const menu = document.getElementById('logoutMenu');
@@ -362,7 +372,7 @@
                                  icon="pi pi-bars"
                                  styleClass="menu-toggle"
                                  onclick="toggleMenu()"
-                                 value="Menú"/>
+                                 value="MenÃº"/>
 
                 <div id="logoutMenu" class="logout-menu">
                 <a href="adminMenu.xhtml" class="menu-item">
@@ -372,22 +382,22 @@
 
                 <a href="appointmentAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-calendar"></i>
-                    Administración de Citas
+                    AdministraciÃ³n de Citas
                 </a>
 
                 <a href="productAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-shopping-bag"></i>
-                    Administración de Productos
+                    AdministraciÃ³n de Productos
                 </a>
 
                 <a href="orderAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-shopping-cart"></i>
-                    Administración de Pedidos
+                    AdministraciÃ³n de Pedidos
                 </a>
 
                 <a href="establishmentAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-building"></i>
-                    Administración de Establecimientos
+                    AdministraciÃ³n de Establecimientos
                 </a>
 
                 <div class="menu-separator"></div>
@@ -396,7 +406,7 @@
                                action="#{loginController.logout}"
                                style="color: var(--primary-color) !important">
                     <i class="pi pi-sign-out"></i>
-                    Cerrar Sesión
+                    Cerrar SesiÃ³n
                 </p:commandLink>
             </div>
 
@@ -406,8 +416,18 @@
                                  onclick="toggleFilters()"
                                  value="Filtros"/>
             </h:form>
+            
+            
             <div id="filterSidebar" class="filter-sidebar">
                 <h:form id="filterForm">
+                    
+                    <!-- Filter Toggle Button -->
+                <p:commandButton icon="pi pi-times" 
+                                 styleClass="filter-close-button" 
+                                 type="button" 
+                                 onclick="toggleFilterSidebar()" 
+                                 title="Toggle Filters"
+                                 value="Cerrar Filtros" />
                     <div class="filter-section">
                         <h3>Filtros</h3>
                         <div class="filter-item">

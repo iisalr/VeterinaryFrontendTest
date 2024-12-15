@@ -132,34 +132,36 @@
                                 <f:selectItem itemLabel="Fecha Exacta" itemValue="EXACT" />
                                 <p:ajax event="change" 
                                         listener="#{appointmentAdministratorController.onChangeTypeDateFilter}" 
-                                        update="startDateFilter endDateFilter" />
+                                        update="dateFilterSection" />
                             </p:selectOneMenu>
                         </div>
 
-                        <!-- Start Date -->
-                        <div class="filter-item">
-                            <p:outputLabel for="startDateFilter" 
-                                           value="#{appointmentAdministratorController.dateFilterType == 'EXACT' ? 'Fecha:' : 'Desde:'}" 
-                                           styleClass="filter-item-label" />
-                            <p:calendar id="startDateFilter" 
-                                        value="#{appointmentAdministratorController.firstExactlyDateTime}" 
-                                        pattern="dd/MM/yyyy"
-                                        styleClass="form-control"
-                                        widgetVar="startDateCalendar">
-                            </p:calendar>
-                        </div>
+                        <!-- Wrap date filters in a container -->
+                        <p:outputPanel id="dateFilterSection">
+                            <!-- Start Date -->
+                            <div class="filter-item">
+                                <p:outputLabel for="startDateFilter" 
+                                               value="#{appointmentAdministratorController.dateFilterType == 'EXACT' ? 'Fecha:' : 'Desde:'}" 
+                                               styleClass="filter-item-label" />
+                                <p:calendar id="startDateFilter" 
+                                            value="#{appointmentAdministratorController.firstExactlyDateTime}" 
+                                            pattern="dd/MM/yyyy"
+                                            styleClass="form-control"
+                                            widgetVar="startDateCalendar">
+                                </p:calendar>
+                            </div>
 
-                        <!-- End Date -->
-                        <div class="filter-item" rendered="#{appointmentAdministratorController.dateFilterType == 'RANGE'}">
-                            <p:outputLabel for="endDateFilter" value="Hasta:" styleClass="filter-item-label" />
-                            <p:calendar id="endDateFilter" 
-                                        value="#{appointmentAdministratorController.secondExactlyDateTime}" 
-                                        pattern="dd/MM/yyyy"
-                                        styleClass="form-control"
-                                        widgetVar="endDateCalendar">
-                            </p:calendar>
-                        </div>
-
+                            <!-- End Date -->
+                            <div class="filter-item" style="display: #{appointmentAdministratorController.dateFilterType == 'RANGE' ? 'block' : 'none'}">
+                                <p:outputLabel for="endDateFilter" value="Hasta:" styleClass="filter-item-label" />
+                                <p:calendar id="endDateFilter" 
+                                            value="#{appointmentAdministratorController.secondExactlyDateTime}" 
+                                            pattern="dd/MM/yyyy"
+                                            styleClass="form-control"
+                                            widgetVar="endDateCalendar">
+                                </p:calendar>
+                            </div>
+                        </p:outputPanel>
                         <!-- Appointment Type -->
                         <div class="filter-item">
                             <p:outputLabel value="Tipo de Cita" styleClass="filter-item-label" />

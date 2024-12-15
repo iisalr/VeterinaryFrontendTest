@@ -8,6 +8,7 @@
     <f:metadata>
         <f:event type="preRenderView" listener="#{productAdministratorController.onViewLoad}" />
     </f:metadata>
+    
     <h:head>
         <title>Administrar Inventario</title>
         <style type="text/css">
@@ -341,6 +342,16 @@
                 document.getElementById('filterSidebar').classList.toggle('active');
                 document.querySelector('.main-content').classList.toggle('filter-active');
             }
+            
+            function toggleFilterSidebar() {
+                // Get the filter sidebar and main content elements
+                const filterSidebar = document.querySelector('.filter-sidebar');
+                const mainContent = document.querySelector('.main-content');
+
+                // Toggle the 'active' class on both elements
+                filterSidebar.classList.toggle('active');
+                mainContent.classList.toggle('filter-active');
+            }
 
             document.addEventListener('click', function (event) {
                 const menu = document.getElementById('logoutMenu');
@@ -365,6 +376,7 @@
                              value="Menu"/>
 
             <div id="logoutMenu" class="logout-menu">
+                
                 <a href="adminMenu.xhtml" class="menu-item">
                     <i class="pi pi-user"></i>
                     Volver al Menu
@@ -398,6 +410,7 @@
                     <i class="pi pi-sign-out"></i>
                     Cerrar Sesión
                 </p:commandLink>
+                
             </div>
 
             <p:commandButton id="filterButton"
@@ -408,6 +421,14 @@
 
             <div id="filterSidebar" class="filter-sidebar">
                 <h:form id="filterForm">
+                    
+                     <!-- Filter Toggle Button -->
+                <p:commandButton icon="pi pi-times" 
+                                 styleClass="filter-close-button" 
+                                 type="button" 
+                                 onclick="toggleFilterSidebar()" 
+                                 title="Toggle Filters"
+                                 value="Cerrar Filtros" />
                     <div class="filter-section">
                         <h3>Filtros</h3>
 
