@@ -21,6 +21,16 @@
                 document.getElementById('filterSidebar').classList.toggle('active');
                 document.querySelector('.main-content').classList.toggle('filter-active');
             }
+            
+            function toggleFilterSidebar() {
+                // Get the filter sidebar and main content elements
+                const filterSidebar = document.querySelector('.filter-sidebar');
+                const mainContent = document.querySelector('.main-content');
+
+                // Toggle the 'active' class on both elements
+                filterSidebar.classList.toggle('active');
+                mainContent.classList.toggle('filter-active');
+            }
 
             function toggleFilterSidebar() {
                 const filterSidebar = document.querySelector('.filter-sidebar');
@@ -40,46 +50,46 @@
             <!-- Header Section -->
             <div class="header-section">
                 <p:commandButton id="menuButton"
-                             icon="pi pi-bars"
-                             styleClass="menu-toggle"
-                             onclick="toggleMenu()"
-                             value="Menu"/>
+                                 icon="pi pi-bars"
+                                 styleClass="menu-toggle"
+                                 onclick="toggleMenu()"
+                                 value="Menu"/>
 
-            <div id="logoutMenu" class="logout-menu">
-                <a href="adminMenu.xhtml" class="menu-item">
-                    <i class="pi pi-user"></i>
-                    Volver al Menu
-                </a>
+                <div id="logoutMenu" class="logout-menu">
+                    <a href="adminMenu.xhtml" class="menu-item">
+                        <i class="pi pi-user"></i>
+                        Volver al Menu
+                    </a>
 
-                <a href="appointmentAdministrator.xhtml" class="menu-item">
-                    <i class="pi pi-calendar"></i>
-                    Administración de Citas
-                </a>
+                    <a href="appointmentAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-calendar"></i>
+                        Administración de Citas
+                    </a>
 
-                <a href="userAdministrator.xhtml" class="menu-item">
-                    <i class="pi pi-users"></i>
-                    Administración de Usuarios
-                </a>
+                    <a href="userAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-users"></i>
+                        Administración de Usuarios
+                    </a>
 
-                <a href="orderAdministrator.xhtml" class="menu-item">
-                    <i class="pi pi-shopping-cart"></i>
-                    Administración de Pedidos
-                </a>
+                    <a href="orderAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-shopping-cart"></i>
+                        Administración de Pedidos
+                    </a>
 
-                <a href="productAdministrator.xhtml" class="menu-item">
-                    <i class="pi pi-shopping-bag"></i>
-                    Administración de Productos
-                </a>
+                    <a href="productAdministrator.xhtml" class="menu-item">
+                        <i class="pi pi-shopping-bag"></i>
+                        Administración de Productos
+                    </a>
 
-                <div class="menu-separator"></div>
+                    <div class="menu-separator"></div>
 
-                <p:commandLink styleClass="menu-item"
-                               action="#{loginController.logout}"
-                               style="color: var(--primary-color) !important">
-                    <i class="pi pi-sign-out"></i>
-                    Cerrar Sesión
-                </p:commandLink>
-            </div>
+                    <p:commandLink styleClass="menu-item"
+                                   action="#{loginController.logout}"
+                                   style="color: var(--primary-color) !important">
+                        <i class="pi pi-sign-out"></i>
+                        Cerrar Sesión
+                    </p:commandLink>
+                </div>
 
                 <h1 class="header-text">Administrar Establecimientos</h1>
 
@@ -93,12 +103,14 @@
             </div>
 
             <h:form id="filterForm" styleClass="filter-sidebar">
+
+                <!-- Filter Toggle Button -->
                 <p:commandButton icon="pi pi-times" 
                                  styleClass="filter-close-button" 
                                  type="button" 
                                  onclick="toggleFilterSidebar()" 
                                  title="Toggle Filters"
-                                 value="Cerrar Filtros"/>
+                                 value="Cerrar Filtros" />
 
                 <p:panel header="Filtros de Establecimientos" styleClass="filter-section">
                     <div class="p-grid p-fluid">
@@ -144,10 +156,10 @@
                                  emptyMessage="No hay establecimientos registrados"
                                  styleClass="product-table"
                                  paginatorPosition="bottom">
-                        
+
                         <p:ajax event="rowSelect" update=":establishmentTableForm:modifyButton :editEstablishmentForm"/>
                         <p:ajax event="rowUnselect" update=":establishmentTableForm:modifyButton"/>
-                        
+
                         <p:column headerText="Nombre">
                             <h:outputText value="#{establishment.nameEstablishment}" />
                         </p:column>
@@ -158,23 +170,23 @@
                             <h:outputText value="#{establishment.statusEstablishment.valueDetail}" />
                         </p:column>
                     </p:dataTable>
-                    
+
                     <div class="main-actions">
-                            <p:commandButton value="Agregar Establecimiento"
-                                             styleClass="add-button"
-                                             onclick="PF('createEstablishmentDialog').show()"
-                                             icon="pi pi-plus"
-                                             style="height: 52px"/>
+                        <p:commandButton value="Agregar Establecimiento"
+                                         styleClass="add-button"
+                                         onclick="PF('createEstablishmentDialog').show()"
+                                         icon="pi pi-plus"
+                                         style="height: 52px"/>
 
 
-                            <p:commandButton id="modifyButton" 
-                                             value="Modificar Establecimiento"
-                                             styleClass="add-button"
-                                             onclick="PF('editEstablishmentDialog').show()" 
-                                             icon="pi pi-pencil"
-                                             disabled="#{establishmentAdministratorController.selectedEstablishment == null}"
-                                             style="height:52px"/>
-                        </div>
+                        <p:commandButton id="modifyButton" 
+                                         value="Modificar Establecimiento"
+                                         styleClass="add-button"
+                                         onclick="PF('editEstablishmentDialog').show()" 
+                                         icon="pi pi-pencil"
+                                         disabled="#{establishmentAdministratorController.selectedEstablishment == null}"
+                                         style="height:52px"/>
+                    </div>
                 </div>
                 <p:growl id="tableMessages" showDetail="true" />
             </h:form>
@@ -229,7 +241,7 @@
                                              value="#{establishmentAdministratorController.newEstablishment.instagramEstablishment}" 
                                              required="false" />
                             </div>
-                            
+
                             <div class="dialog-field">
                                 <p:outputLabel for="establishmentStatusEdit" value="Estado:" />
                                 <p:selectOneMenu id="establishmentStatusEdit" 

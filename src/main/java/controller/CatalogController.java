@@ -4,7 +4,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.inject.Named;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.component.UIComponent;
-import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -20,6 +19,8 @@ import model.UserTO;
 import service.ProductService;
 import service.UserService;
 import service.ShoppingCartService;
+import jakarta.faces.context.FacesContext;
+import org.primefaces.PrimeFaces;
 
 @Named("catalogController")
 @ViewScoped
@@ -163,7 +164,8 @@ public class CatalogController implements Serializable {
             // Llama al servicio para actualizar el carrito en el backend
             shoppingCart = shoppingCartService.updateShoppingCart(shoppingCart);
             if (shoppingCart != null) {
-                // Mensaje de éxito
+                PrimeFaces.current().executeScript("animateCart()");
+    
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_INFO, "Carrito Actualizado",
                                 "El producto ha sido agregado o actualizado en el carrito."));

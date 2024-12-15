@@ -340,6 +340,16 @@
                 document.getElementById('filterSidebar').classList.toggle('active');
                 document.querySelector('.main-content').classList.toggle('filter-active');
             }
+            
+            function toggleFilterSidebar() {
+                // Get the filter sidebar and main content elements
+                const filterSidebar = document.querySelector('.filter-sidebar');
+                const mainContent = document.querySelector('.main-content');
+
+                // Toggle the 'active' class on both elements
+                filterSidebar.classList.toggle('active');
+                mainContent.classList.toggle('filter-active');
+            }
 
             document.addEventListener('click', function (event) {
                 const menu = document.getElementById('logoutMenu');
@@ -406,6 +416,13 @@
             <div id="filterSidebar" class="filter-sidebar">
                 <h:form id="filterForm">
                     <div class="filter-section">
+                        <!-- Filter Toggle Button -->
+                        <p:commandButton icon="pi pi-times" 
+                                         styleClass="filter-close-button" 
+                                         type="button" 
+                                         onclick="toggleFilterSidebar()" 
+                                         title="Toggle Filters"
+                                         value="Cerrar Filtros" />
                         <h3>Filtros</h3>
                         <div class="filter-item">
                             <label>Estado</label>
@@ -421,33 +438,41 @@
                             </p:selectOneMenu>
                         </div>
                         <div class="filter-item">
-                            <label>Tipo de Filtro de Fecha</label>
-                            <p:selectOneMenu value="#{orderAdministratorController.dateFilterType}"
-                                             style="width: 100%">
-                                <f:selectItem itemLabel="Fecha Exacta" itemValue="EXACT" />
+                            <p:outputLabel value="Tipo de Filtro de Fecha" styleClass="filter-item-label" />
+                            <p:selectOneMenu value="#{appointmentAdministratorController.dateFilterType}" 
+                                             id="dateFilterTypeSelect" 
+                                             styleClass="form-control" style="width: 12rem">
                                 <f:selectItem itemLabel="Rango de Fechas" itemValue="RANGE" />
+                                <f:selectItem itemLabel="Fecha Exacta" itemValue="EXACT" />
+                                <p:ajax event="change" 
+                                        listener="#{appointmentAdministratorController.onChangeTypeDateFilter}" 
+                                        update="dateFilterSection" />
                             </p:selectOneMenu>
                         </div>
-                        <div class="filter-item">
-                            <label>Fecha de Inicio</label>
-                            <p:calendar id="FirstDate" value="#{orderAdministratorController.firstDateFilter}" 
-                                        pattern="dd/MM/yyyy">
-                            </p:calendar>
+                       <p:outputPanel id="dateFilterSection">
+                            <div class="filter-item">
+                                <p:outputLabel for="FirstDate" 
+                                               value="#{appointmentAdministratorController.dateFilterType == 'EXACT' ? 'Fecha:' : 'Desde:'}" 
+                                               styleClass="filter-item-label" />
+                                <p:calendar id="FirstDate" value="#{orderAdministratorController.firstDateFilter}" 
+                                            pattern="dd/MM/yyyy">
+                                </p:calendar>
+                            </div>
+                            <div class="filter-item" style="display: #{appointmentAdministratorController.dateFilterType == 'RANGE' ? 'block' : 'none'}">
+                                <p:outputLabel for="SecondDate" value="Hasta:" styleClass="filter-item-label" />
+                                <p:calendar id="SecondDate" 
+                                            value="#{orderAdministratorController.secondDateFilter}"
+                                            pattern="dd/MM/yyyy">
+                                </p:calendar>
+                            </div>
+                        </p:outputPanel>
+                            <div class="filter-item">
+                                <p:commandButton value="Aplicar Filtros"
+                                                 action="#{orderAdministratorController.updateOrderData()}"
+                                                 update=":form:orderTable"
+                                                 styleClass="main-button"/>
+                            </div>
                         </div>
-                        <div class="filter-item">
-                            <label>Fecha Final</label>
-                            <p:calendar id="SecondDate" 
-                                        value="#{orderAdministratorController.secondDateFilter}"
-                                        pattern="dd/MM/yyyy">
-                            </p:calendar>
-                        </div>
-                        <div class="filter-item">
-                            <p:commandButton value="Aplicar Filtros"
-                                             action="#{orderAdministratorController.updateOrderData()}"
-                                             update=":form:orderTable"
-                                             styleClass="main-button"/>
-                        </div>
-                    </div>
                 </h:form>
             </div>
 
