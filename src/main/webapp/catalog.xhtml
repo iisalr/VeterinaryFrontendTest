@@ -9,10 +9,26 @@
         <f:event type="preRenderView" listener="#{catalogController.onViewLoad}" />
     </f:metadata>
     <h:head>
-        <title>CatÃ¡logo</title>
+        <title>Catálogo</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="stylesheet" href="resources/demo/styles/style.css" />
         <link rel="stylesheet" href="resources/demo/styles/pages/catalogo.css" />
+        <style>
+            .no-products-message {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background-color: white;
+                border: 2px solid black;
+                color: black;
+                padding: 20px;
+                z-index: 1000;
+                font-size: 24px;
+                font-weight: bold;
+                text-align: center;
+            }
+        </style>
     </h:head>
 
     <h:body>
@@ -27,7 +43,7 @@
                         <p:ajax event="keyup" 
                                 listener="#{catalogController.onSearch}" 
                                 delay="500"
-                                update="mainForm:productGrid" />
+                                update="mainForm:productGrid mainForm:catalogMessages" />
                     </p:inputText>
                     <div>
                         <p:button icon="pi pi-calendar" 
@@ -51,7 +67,6 @@
             </div>
         </h:form>
 
-
         <h:form id="mainForm">
             <div class="content">
                 <!-- Sidebar Filters -->
@@ -66,7 +81,7 @@
                                                          styleClass="sidebar-category-checkbox"
                                                          value="#{catalogController.foodFilterSelected}">
                                     <p:ajax listener="#{catalogController.onCategoryFilterChange}" 
-                                            update="productGrid" />
+                                            update="productGrid mainForm:catalogMessages" />
                                 </p:selectBooleanCheckbox>
                                 <h:outputLabel for="foodCheck" value="Alimento" 
                                                styleClass="checkbox-label" />
@@ -76,7 +91,7 @@
                                                          styleClass="sidebar-category-checkbox"
                                                          value="#{catalogController.suppliesFilterSelected}">
                                     <p:ajax listener="#{catalogController.onCategoryFilterChange}" 
-                                            update="productGrid" />
+                                            update="productGrid mainForm:catalogMessages" />
                                 </p:selectBooleanCheckbox>
                                 <h:outputLabel for="suppliesCheck" value="Accesorios" 
                                                styleClass="checkbox-label" />
@@ -86,7 +101,7 @@
                                                          styleClass="sidebar-category-checkbox"
                                                          value="#{catalogController.medicalFilterSelected}">
                                     <p:ajax listener="#{catalogController.onCategoryFilterChange}" 
-                                            update="productGrid" />
+                                            update="productGrid mainForm:catalogMessages" />
                                 </p:selectBooleanCheckbox>
                                 <h:outputLabel for="medicalCheck" value="Farmacia" 
                                                styleClass="checkbox-label" />
@@ -102,7 +117,7 @@
                                                          styleClass="sidebar-category-checkbox"
                                                          value="#{catalogController.ascendingSelected}">
                                     <p:ajax listener="#{catalogController.onPriceOrderChange}" 
-                                            update="orderDesc productGrid" />
+                                            update="orderDesc productGrid mainForm:catalogMessages" />
                                 </p:selectBooleanCheckbox>
                                 <h:outputLabel for="orderAsc" value="De mayor a menor" 
                                                styleClass="checkbox-label" />
@@ -112,7 +127,7 @@
                                                          styleClass="sidebar-category-checkbox"
                                                          value="#{catalogController.descendingSelected}">
                                     <p:ajax listener="#{catalogController.onPriceOrderChange}" 
-                                            update="orderAsc productGrid" />
+                                            update="orderAsc productGrid mainForm:catalogMessages" />
                                 </p:selectBooleanCheckbox>
                                 <h:outputLabel for="orderDesc" value="De menor a mayor" 
                                                styleClass="checkbox-label" />
@@ -123,6 +138,12 @@
 
                 <!-- Product Grid -->
                 <p:outputPanel id="productGrid" styleClass="products-container">
+                    <h:panelGroup rendered="#{empty catalogController.filteredProducts}">
+                        <div class="no-products-message">
+                            Este Producto No Existe
+                        </div>
+                    </h:panelGroup>
+                    
                     <ui:repeat value="#{catalogController.filteredProducts}" var="product">
                         <div class="product-card">
                             <p:graphicImage name="#{product.imageProduct}" 
@@ -139,10 +160,13 @@
                                 <p:commandButton value="Agregar" 
                                                  styleClass="product-add-btn" 
                                                  actionListener="#{catalogController.addProductToShoppingCart(product)}"/>
+                                
                             </div>
                         </div>
                     </ui:repeat>
                 </p:outputPanel>
+                
+                <p:messages id="catalogMessages" showDetail="true" closable="true" />
             </div>
         </h:form>
     </h:body>

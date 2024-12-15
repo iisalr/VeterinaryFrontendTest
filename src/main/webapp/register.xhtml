@@ -328,7 +328,7 @@
                             <p:password id="passwordUser" 
                                         value="#{registerController.userRegister.passwordUser}"
                                         required="true"
-                                        requiredMessage="La contraseña es requerida"
+                                        requiredMessage="La contraseña es requerida y debe ser de mínimo 8 caracteres "
                                         placeholder="Ingrese su contraseña"
                                         toggleMask="true">
                                 <p:ajax event="blur" update=":registerForm:messages"/>
