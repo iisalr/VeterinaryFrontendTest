@@ -65,15 +65,15 @@ public class EstablishmentAdministratorController implements Serializable {
     
     public void getAllStatus() {
         try {
-            List<DetailTO> statusProductList = detailService.detailsByMaster("STATUS_ESTABLISHMENT");
+            List<DetailTO> statusEstablishmentList = detailService.detailsByMaster("STATUS_ESTABLISHMENT");
 
-            if (statusProductList != null) {
-                this.statusTypes = statusProductList;
+            if (statusEstablishmentList != null) {
+                this.statusTypes = statusEstablishmentList;
             } else {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Información", "No se encontraron detalles de establecimientos para cargar."));
             }
         } catch (Exception e) {
-            logger.log(Level.SEVERE, "Error al obtener el estado de los productos", e);
+            logger.log(Level.SEVERE, "Error al obtener el estado de los establecimientos", e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Ocurrió un error al intentar cargar los detalles de establecimiento. Inténtelo de nuevo."));
         }
     }
