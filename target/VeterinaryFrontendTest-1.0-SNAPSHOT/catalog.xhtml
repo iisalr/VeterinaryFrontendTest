@@ -72,8 +72,9 @@
                                  value="#{catalogController.tempSearchText}">
                         <p:ajax event="keyup" 
                                 listener="#{catalogController.onSearch}" 
-                                delay="500"
+                                delay="200"
                                 update="mainForm:productGrid mainForm:catalogMessages" />
+                            <f:passThroughAttribute name="onkeypress" value="return event.keyCode !== 13;" />
                     </p:inputText>
                     <div>
                         <p:button icon="pi pi-calendar" 
