@@ -825,7 +825,7 @@
 
                         <div class="dialog-buttons">
                             <p:commandButton value="Cancelar"
-                                             onclick="PF('addDialog').hide()"
+                                             onclick="PF('editDialog').hide()"
                                              type="button"
                                              styleClass="ui-button-secondary"
                                              immediate="true"
@@ -846,18 +846,18 @@
 
                 <!-- DiÃ¡logos de ConfirmaciÃ³n -->
                 <h:form id="confirmForm">
-                    <p:dialog header="Confirmar ActivaciÃ³n" 
+                    <p:dialog header="Confirmar Activación" 
                               widgetVar="activateProductDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>Â¿EstÃ¡ seguro que desea activar este producto?</p>
+                            <p>¿Está seguro que desea activar este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('activateProductDialog').hide()" 
-                                                 type="button"
-                                                 styleClass="ui-button-secondary"/>
+                                                 styleClass="ui-button-secondary"
+                                                 type="button"/>
                                 <p:commandButton value="Activar" 
                                                  action="#{productAdministratorController.switchStatus('ACTIVE')}"
                                                  oncomplete="PF('activateProductDialog').hide()"
@@ -867,13 +867,13 @@
                         </div>
                     </p:dialog>
 
-                    <p:dialog header="Confirmar DesactivaciÃ³n" 
+                    <p:dialog header="Confirmar Desactivación" 
                               widgetVar="deactivateProductDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>Â¿EstÃ¡ seguro que desea desactivar este producto?</p>
+                            <p>¿Está seguro que desea desactivar este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('deactivateProductDialog').hide()" 
@@ -888,13 +888,13 @@
                         </div>
                     </p:dialog>
 
-                    <p:dialog header="Confirmar ActivaciÃ³n de Existencias" 
+                    <p:dialog header="Confirmar Activación de Existencias" 
                               widgetVar="activateStockDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>Â¿EstÃ¡ seguro que desea activar las existencias de este producto?</p>
+                            <p>¿Está seguro que desea activar las existencias de este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('activateStockDialog').hide()" 
@@ -909,13 +909,13 @@
                         </div>
                     </p:dialog>
 
-                    <p:dialog header="Confirmar DesactivaciÃ³n de Existencias" 
+                    <p:dialog header="Confirmar Desactivación de Existencias" 
                               widgetVar="deactivateStockDialog" 
                               modal="true" 
                               width="20%"
                               styleClass="confirm-dialog">
                         <div class="dialog-content">
-                            <p>Â¿EstÃ¡ seguro que desea desactivar las existencias de este producto?</p>
+                            <p>¿Está seguro que desea desactivar las existencias de este producto?</p>
                             <div class="dialog-buttons">
                                 <p:commandButton value="Cancelar" 
                                                  onclick="PF('deactivateStockDialog').hide()" 
