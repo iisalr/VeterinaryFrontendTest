@@ -250,7 +250,7 @@
 
                         <p:column headerText="Fecha">
                             <h:outputText value="#{appointment.dateAppointment}">
-                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
                             </h:outputText>
                         </p:column>
 
@@ -296,67 +296,74 @@
 
             <h:form id="previewAppointmentForm">
                 <p:dialog header="Vista Previa de Cita" widgetVar="viewInformationDialog" 
-                          modal="true" resizable="false" styleClass="product-dialog">
+                          modal="true" resizable="false" styleClass="product-dialog"
+                          style="width: 700px;">
                     <p:outputPanel id="appointmentPreviewDetailDialog" styleClass="dialog-content">
-                        <div class="dialog-grid">
-                            <div class="dialog-field">
-                                <p:outputLabel for="petTypePreview" value="Mascota:" />
-                                <h:outputText id="petTypePreview" value="#{appointmentAdministratorController.selectedAppointment.petAppointment.valueDetail}" />
+                        <div class="dialog-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; min-height: 400px;">
+                            <!-- First Column: Appointment Details -->
+                            <div class="dialog-details-column" style="display: flex; flex-direction: column; justify-content: space-between;">
+                                <div class="dialog-field">
+                                    <p:outputLabel for="petTypePreview" value="Mascota:" />
+                                    <h:outputText id="petTypePreview" value="#{appointmentAdministratorController.selectedAppointment.petAppointment.valueDetail}" />
+                                </div>
+
+                                <div class="dialog-field">
+                                    <p:outputLabel for="appointmentTypePreview" value="Tipo de Cita:" />
+                                    <h:outputText id="appointmentTypePreview" value="#{appointmentAdministratorController.selectedAppointment.typeAppointment.valueDetail}" />
+                                </div>
+
+                                <div class="dialog-field">
+                                    <p:outputLabel for="establishmentNamePreview" value="Establecimiento:" />
+                                    <h:outputText id="establishmentNamePreview" value="#{appointmentAdministratorController.selectedAppointment.establishmentAppointment.nameEstablishment}" />
+                                </div>
+
+                                <div class="dialog-field">
+                                    <p:outputLabel for="appointmentStatusPreview" value="Estado de Cita:" />
+                                    <h:outputText id="appointmentStatusPreview" value="#{appointmentAdministratorController.selectedAppointment.statusAppointment.valueDetail}" />
+                                </div>
+
+                                <div class="dialog-field">
+                                    <p:outputLabel for="appointmentDatePreview" value="Fecha de la Cita:" />
+                                    <h:outputText id="appointmentDatePreview" value="#{appointmentAdministratorController.selectedAppointment.dateAppointment}">
+                                        <f:convertDateTime pattern="dd-MM-yyyy HH:mm:ss" />
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="dialog-field">
-                                <p:outputLabel for="appointmentTypePreview" value="Tipo de Cita:" />
-                                <h:outputText id="appointmentTypePreview" value="#{appointmentAdministratorController.selectedAppointment.typeAppointment.valueDetail}" />
+                            <!-- Second Column: Vaccine Book Information -->
+                            <div class="dialog-vaccine-column" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 350px;">
+                                <div class="dialog-field" style="text-align: center; width: 100%; height: 350px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <p:outputLabel 
+                                        for="vaccineBookPreview" 
+                                        value="Libro de Vacunas:" 
+                                        rendered="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment != null}"
+                                        style="display: block; margin-bottom: 10px; font-weight: bold;"/>
+
+                                    <div style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; border-radius: 8px;">
+                                        <h:graphicImage 
+                                            id="vaccineBookPreview"
+                                            name="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment}"
+                                            rendered="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment != null}"
+                                            alt="#{appointmentAdministratorController.selectedAppointment.idAppointment}"
+                                            library="demo"
+                                            style="max-width: 100%; max-height: 280px; object-fit: contain;"/>
+
+                                        <h:outputText 
+                                            value="No hay información de vacunas disponible" 
+                                            rendered="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment == null}"
+                                            style="color: #888; font-style: italic; text-align: center;"/>
+                                    </div>
+                                </div>
                             </div>
-
-                            <div class="dialog-field">
-                                <p:outputLabel for="establishmentNamePreview" value="Establecimiento:" />
-                                <h:outputText id="establishmentNamePreview" value="#{appointmentAdministratorController.selectedAppointment.establishmentAppointment.nameEstablishment}" />
-                            </div>
-
-                            <div class="dialog-field">
-                                <p:outputLabel for="appointmentStatusPreview" value="Estado de Cita:" />
-                                <h:outputText id="appointmentStatusPreview" value="#{appointmentAdministratorController.selectedAppointment.statusAppointment.valueDetail}" />
-                            </div>
-
-                            <div class="dialog-field">
-                                <p:outputLabel for="appointmentDatePreview" value="Fecha de la Cita:" />
-                                <h:outputText id="appointmentDatePreview" value="#{appointmentAdministratorController.selectedAppointment.dateAppointment}">
-                                    <f:convertDateTime pattern="dd-MM-yyyy HH:mm:ss" />
-                                </h:outputText>
-                            </div>
-
-                            <div class="dialog-field">
-                                <!-- Label del libro de vacunas -->
-                                <p:outputLabel 
-                                    for="vaccineBookPreview" 
-                                    value="Libro de Vacunas:" 
-                                    rendered="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment != null}"/>
-
-                                <!-- Imagen del libro de vacunas -->
-                                <h:graphicImage 
-                                    id="vaccineBookPreview"
-                                    value="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment}"
-                                    rendered="#{appointmentAdministratorController.selectedAppointment.vaccineInformationAppointment != null}"
-                                    alt="#{appointmentAdministratorController.selectedAppointment.idAppointment}"
-                                    style="max-width: 100%; max-height: 200px;"
-                                    library="demo"/>
-                            </div>
-
-
                         </div>
 
-                        <div class="dialog-buttons">
-                            <p:commandButton value="Cerrar" onclick="PF('viewAppointmentDialog').hide()" 
+                        <div class="dialog-buttons" style="margin-top: 20px; text-align: center;">
+                            <p:commandButton value="Cerrar" onclick="PF('viewInformationDialog').hide()" 
                                              immediate="true" styleClass="secondary-button" icon="pi pi-times" />
                         </div>
-
                     </p:outputPanel>
                 </p:dialog>
             </h:form>
-
-
-
 
             <h:form id="editAppointmentForm">
                 <p:dialog header="Editar Cita" 

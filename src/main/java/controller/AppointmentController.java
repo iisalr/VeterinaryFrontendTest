@@ -6,7 +6,11 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpSession;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.Serializable;
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -67,7 +71,7 @@ public class AppointmentController implements Serializable {
     private static final List<String> ALL_TIME_SLOTS = Arrays.asList(
             "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
             "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
-            "16:00", "16:30", "17:00", "17:30"
+            "16:00"
     );
 
     @PostConstruct
@@ -356,7 +360,26 @@ public class AppointmentController implements Serializable {
 
                 // 7. Información de vacunas si aplica
                 if (showVaccineBook && vaccineBook != null) {
-                    appointment.setVaccineInformationAppointment("/images/" + vaccineBook.getFileName());
+                    ServletContext servletContext = (ServletContext) FacesContext.getCurrentInstance()
+                            .getExternalContext().getContext();
+                    String imagesPath = servletContext.getRealPath("/resources/demo/images");
+                    File directory = new File(imagesPath);
+                    if (!directory.exists()) {
+                        directory.mkdirs();
+                    }
+                    String fileName = System.currentTimeMillis() + "_"
+                            + vaccineBook.getFileName().replaceAll("\\s+", "_");
+                    File file = new File(imagesPath + File.separator + fileName);
+                    try ( InputStream input = vaccineBook.getInputStream();  
+                          FileOutputStream output = new FileOutputStream(file)) {
+
+                            byte[] buffer = new byte[1024];
+                            int length;
+                            while ((length = input.read(buffer)) > 0) {
+                                output.write(buffer, 0, length);
+                            }
+                        appointment.setVaccineInformationAppointment("/images/" + fileName);
+                    }
                 }
 
                 // 8. Crear la cita
