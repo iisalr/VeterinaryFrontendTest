@@ -18,10 +18,16 @@
     <h:body>
         <div class="header">
             <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+            <p:button value="Volver a Agendar Cita" 
+                          outcome="/appointment" 
+                          icon="pi pi-arrow-left"
+                          styleClass="history-button" style="margin-left: -1000px; background-color: transparent; border-color: white"/>
             <div class="header-buttons">
+                
                 <p:commandButton value="Filtrar" 
                                  icon="pi pi-filter"
                                  styleClass="filter-button"
+                                 style="background-color: transparent; border-color: white"
                                  onclick="PF('filterDialog').show()"/>
             </div>
         </div>
@@ -29,10 +35,6 @@
         <div class="main-container">
             <div class="ui-button-secondary.ui-button">
                 <br> </br>
-                <p:button value="Volver a Agendar Cita" 
-                          outcome="/appointment" 
-                          icon="pi pi-arrow-left"
-                          styleClass="history-button"/>
             </div>
 
             <h1 class="page-title">Historial de Citas</h1>
