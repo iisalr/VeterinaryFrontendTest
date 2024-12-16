@@ -18,9 +18,14 @@
     <h:body>
         <div class="header">
             <p:graphicImage value="/resources/demo/images/logo.png" height="65"/>
+            <h:link outcome="/shoppingCart" styleClass="back-button" style="margin-left: -725px; background-color: transparent; border-color: white">
+                <i class="pi pi-arrow-left"></i>
+                Volver al carrito
+            </h:link>
             <p:commandButton value="Filtrar" 
                              icon="pi pi-filter"
                              styleClass="filter-button"
+                             style="background-color: transparent; border-color: white"
                              oncomplete="PF('filterDialog').show()"
                              update=":filterForm"/>
         </div>
@@ -28,14 +33,7 @@
             <p:autoUpdate />
         </p:messages>
 
-        <h:outputText value="No hay órdenes disponibles" 
-                      rendered="#{empty orderHistoryController.orders}" />
-
         <div class="main-container">
-            <h:link outcome="/shoppingCart" styleClass="back-button">
-                <i class="pi pi-arrow-left"></i>
-                Volver al carrito
-            </h:link>
             <h1 class="page-title">Historial de Pedidos</h1>
 
             <h:form id="ordersForm">

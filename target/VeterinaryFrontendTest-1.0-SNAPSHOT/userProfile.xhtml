@@ -22,7 +22,7 @@
                 <p:button value="Volver al Catálogo" 
                           outcome="/catalog" 
                           icon="pi pi-arrow-left"
-                          styleClass="ui-button-secondary"/>
+                          style="background-color: #003B7E; border-color: #003B7E" />
             </div>
         </div>
 
@@ -92,7 +92,7 @@
                                         icon="pi pi-pencil" 
                                         actionListener="#{userProfileController.startEditing}"
                                         update="profileForm"
-                                        styleClass="edit-button"
+                                        style="background-color: #003B7E; border-color: #003B7E"
                                         rendered="#{!userProfileController.editing}"/>
 
                         <p:commandButton value="Guardar" 
