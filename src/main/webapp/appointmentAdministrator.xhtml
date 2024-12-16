@@ -324,8 +324,8 @@
 
                                 <div class="dialog-field">
                                     <p:outputLabel for="appointmentDatePreview" value="Fecha de la Cita:" />
-                                    <h:outputText id="appointmentDatePreview" value="#{appointmentAdministratorController.selectedAppointment.dateAppointment}">
-                                        <f:convertDateTime pattern="dd-MM-yyyy HH:mm:ss" />
+                                    <h:outputText id="appointmentDatePreview" value="#{appointmentAdministratorController.selectedAppointment.dateAppointment} #{appointmentAdministratorController.selectedTime}">
+                                        <f:convertDateTime pattern="dd-MM-yyyy" />
                                     </h:outputText>
                                 </div>
                             </div>
