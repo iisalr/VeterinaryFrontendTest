@@ -372,7 +372,7 @@
                                  icon="pi pi-bars"
                                  styleClass="menu-toggle"
                                  onclick="toggleMenu()"
-                                 value="MenÃº"/>
+                                 value="Menú"/>
 
                 <div id="logoutMenu" class="logout-menu">
                 <a href="adminMenu.xhtml" class="menu-item">
@@ -382,22 +382,22 @@
 
                 <a href="appointmentAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-calendar"></i>
-                    AdministraciÃ³n de Citas
+                    Administración de Citas
                 </a>
 
                 <a href="productAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-shopping-bag"></i>
-                    AdministraciÃ³n de Productos
+                    Administración de Productos
                 </a>
 
                 <a href="orderAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-shopping-cart"></i>
-                    AdministraciÃ³n de Pedidos
+                    Administración de Pedidos
                 </a>
 
                 <a href="establishmentAdministrator.xhtml" class="menu-item">
                     <i class="pi pi-building"></i>
-                    AdministraciÃ³n de Establecimientos
+                    Administración de Establecimientos
                 </a>
 
                 <div class="menu-separator"></div>
@@ -533,9 +533,15 @@
                             <p:scrollPanel style="height:500px; border-color: transparent">
                             <div class="dialog-grid">
                                 <div class="dialog-field">
-                                    <p:graphicImage name="#{empty userAdministratorController.selectedUser.imageUser ? '/images/noimage.jpg' : userAdministratorController.selectedUser.imageUser}" 
-                                                    library="demo" 
-                                                    styleClass="product-image"/>
+                                    <img src="data:image/jpeg;base64,#{userAdministratorController.selectedUser.imageUser}" 
+                                            class="profile-image" 
+                                            alt="Foto de perfil"
+                                            style="width: 200px; 
+                                                   height: 200px; 
+                                                   object-fit: cover; 
+                                                   border-radius: 50%; 
+                                                   display: block; 
+                                                   margin: 0 auto;"/>
                                 </div>
                                 <div class="dialog-field">
                                     <p:outputLabel for="name" value="Nombre"  style="font-weight: bold;"/>
