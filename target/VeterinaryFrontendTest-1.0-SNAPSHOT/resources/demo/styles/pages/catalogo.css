@@ -156,71 +156,77 @@ body {
 
 
 
-.product-card{
+.product-card {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
+    justify-content: space-between;
     height: 500px;
     width: 275px;
     padding: 1rem;
     border-radius: 5px;
-
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
 
-    & .product-image{
-        flex-basis:40%;
-        width: 100%;
+.product-image {
+    flex-basis: 40%;
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+.product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    * {
+        text-align: center;
+        color: var(--color-azul);
     }
 
-    & .product-info{
-        flex-basis:60%;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 1.5rem;
-
-        *{
-            text-align: center;
-            color: var(--color-azul);
-        }
-
-        & .product-price{
-            font-size: 30px;
-        }
-
-        & .product-name{
-            font-size: 24px;
-        }
-
-        & .product-description{
-            font-size: 16px;
-            color: var(--color-negro-30);
-        }
-
-        & .product-add-btn{
-            padding: .5rem 3rem;
-            border: none;
-            border-radius: 100px;
-            background-color: var(--color-verde);
-
-            & span{
-                color: var(--color-blanco-100);
-                font-weight: normal;
-            }
-        }
+    & .product-price {
+        font-size: 30px;
     }
 
-    .logout-button {
-        background: transparent !important;
-        border: none !important;
-        color: white !important;
+    & .product-name {
+        font-size: 24px;
     }
 
-    .logout-button .ui-button-icon-left {
-        font-size: 1.5em;
+    & .product-description {
+        font-size: 16px;
+        color: var(--color-negro-30);
+        max-height: 60px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
     }
+
+    & .product-add-btn {
+        padding: .5rem 3rem;
+        border: none;
+        border-radius: 100px;
+        background-color: var(--color-verde);
+        align-self: center;
+        margin-top: auto;
+
+        & span {
+            color: var(--color-blanco-100);
+            font-weight: normal;
+        }
+    }
+}
+
+.logout-button {
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+}
+
+.logout-button .ui-button-icon-left {
+    font-size: 1.5em;
 }
