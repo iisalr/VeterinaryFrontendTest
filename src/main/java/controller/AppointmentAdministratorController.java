@@ -190,7 +190,7 @@ public class AppointmentAdministratorController implements Serializable {
     }
 
     public void onAppointmentPreview() {
-        System.out.println("Selected Appointment: " + selectedAppointment);  // Debugging line
+        selectedTime = getTimeFromTimestamp(this.selectedAppointment.getDateAppointment());
     }
 
     public void onChangeTypeDateFilter() {
